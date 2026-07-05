@@ -17,15 +17,21 @@ export default defineConfig(({ mode }) => {
     },
     build: isLib
       ? {
+          outDir: 'dist',
+          emptyOutDir: true,
+          minify: 'esbuild',
+          cssMinify: true,
+          sourcemap: false,
           lib: {
             entry: path.resolve(__dirname, 'src/index.ts'),
             name: 'EjibuWidget',
-            fileName: 'index',
+            fileName: (format) => (format === 'es' ? 'index.min' : 'index.umd.min'),
             formats: ['es', 'umd'],
           },
           rollupOptions: {
             external: ['react', 'react-dom', 'react-dom/client'],
             output: {
+              compact: true,
               globals: {
                 react: 'React',
                 'react-dom': 'ReactDOM',

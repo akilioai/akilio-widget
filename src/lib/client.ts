@@ -44,7 +44,6 @@ export class EjibuClient {
         Accept: 'application/json',
       },
     })
-    console.log("getProjectConfig")
     return parseJsonResponse<EjibuProjectConfig>(response)
   }
 

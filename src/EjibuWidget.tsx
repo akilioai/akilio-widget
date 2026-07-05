@@ -186,7 +186,6 @@ export function EjibuWidget({
         }
       })
       .catch((error: Error) => {
-        console.log(error)
         if (!cancelled) {
           setConfigError(error.message)
           onError?.(error)

@@ -1,8 +1,15 @@
 # eJibu React Widget
 
-Standalone React frontend package for the eJibu Django SaaS backend.
+Standalone frontend widget for the eJibu Django SaaS backend.
 
-It is designed to work with the backend endpoints generated in the eJibu Django project:
+It supports two integration modes:
+
+```txt
+1. React package integration
+2. Vanilla JavaScript / script-tag integration
+```
+
+Backend endpoints expected:
 
 ```txt
 GET  /api/v1/projects/{project_key}/config/
@@ -26,6 +33,9 @@ POST /api/v1/messages/{message_id}/feedback/
 - Brand/theme config from backend Project.theme_config
 - Optional local copy/theme overrides
 - Driver.js app tour
+- Minified production build
+- React package build
+- Vanilla JS / script-tag build
 - No Next.js dependency
 - No Tailwind dependency in the package CSS
 ```
@@ -40,11 +50,37 @@ npm run dev
 
 Then open the Vite URL and make sure your backend is running.
 
-## Basic usage
+## Build
+
+```bash
+npm run build
+```
+
+This generates minified outputs:
+
+```txt
+dist/index.min.js              # React ESM package build
+dist/index.umd.min.cjs         # React UMD package build
+dist/index.d.ts                # TypeScript declarations
+dist/style.css                 # CSS for React package consumers
+dist/ejibu-widget.min.js       # Vanilla JS browser build with CSS injected at runtime
+```
+
+The package build is minified through Vite/esbuild:
+
+```ts
+build: {
+  minify: 'esbuild',
+  cssMinify: true,
+  sourcemap: false
+}
+```
+
+## React usage
 
 ```tsx
 import { EjibuWidget } from '@hachther/ejibu-widget'
-import '@hachther/ejibu-widget/dist/style.css'
+import '@hachther/ejibu-widget/style.css'
 
 export function App() {
   return (
@@ -62,7 +98,7 @@ export function App() {
 }
 ```
 
-## Usage with page context
+## React usage with page context
 
 ```tsx
 <EjibuWidget
@@ -96,6 +132,147 @@ The widget sends this backend request:
 }
 ```
 
+## Vanilla JavaScript integration
+
+Use this for WordPress, static HTML, Webflow, plain PHP/Laravel templates, or any website that does not use React.
+
+After building, upload this file to your CDN or public assets:
+
+```txt
+dist/ejibu-widget.min.js
+```
+
+Then add this before `</body>`:
+
+```html
+<script
+  data-ejibu-widget
+  src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js"
+  data-api-base-url="https://assist.hachther.com"
+  data-project-key="ask_pk_xxx"
+  data-locale="fr"
+  data-mode="hybrid"
+  data-channel="website"
+  data-audience="visitor"
+  data-enable-tour="true">
+</script>
+```
+
+The vanilla build bundles React, ReactDOM, Markdown rendering, syntax highlighting, Driver.js, and the widget CSS. The CSS is injected automatically at runtime, so the host website does not need to load `style.css` separately.
+
+## Vanilla JavaScript options
+
+Supported script attributes:
+
+```txt
+data-api-base-url="https://assist.hachther.com"      required
+data-project-key="ask_pk_xxx"                       required
+data-locale="fr"                                    optional, default: html lang or en
+data-mode="hybrid"                                  optional: hybrid | side-panel | drawer
+data-default-open="false"                           optional
+data-persist-open-state="true"                      optional
+data-enable-tour="true"                             optional
+data-enable-local-history="true"                    optional
+data-enable-server-history-sync="true"              optional
+data-anonymous-id="visitor-123"                     optional
+data-external-user-id="user-123"                    optional
+data-channel="website"                              optional
+data-audience="visitor"                             optional
+data-product-area="public-website"                  optional
+data-theme='{"primary":"#0891b2","radius":"22px"}' optional JSON
+```
+
+Boolean values can be:
+
+```txt
+true, false, 1, 0, yes, no, on, off
+```
+
+## Manual vanilla mounting
+
+Disable automatic initialization:
+
+```html
+<script src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js" data-auto-init="false"></script>
+```
+
+Then mount manually:
+
+```html
+<div id="ejibu-root"></div>
+
+<script>
+  window.Ejibu.mount({
+    target: '#ejibu-root',
+    apiBaseUrl: 'https://assist.hachther.com',
+    projectKey: 'ask_pk_xxx',
+    locale: 'en',
+    mode: 'hybrid',
+    channel: 'website',
+    audience: 'visitor',
+    pageContext: function () {
+      return {
+        url: window.location.href,
+        title: document.title,
+        productArea: 'public-website'
+      }
+    },
+    theme: {
+      primary: '#0891b2',
+      accent: '#2563eb',
+      radius: '22px',
+      launcherLabel: 'Ask eJibu'
+    }
+  })
+</script>
+```
+
+The returned instance can be destroyed:
+
+```js
+const instance = window.Ejibu.mount({
+  apiBaseUrl: 'https://assist.hachther.com',
+  projectKey: 'ask_pk_xxx'
+})
+
+instance.destroy()
+```
+
+Or globally:
+
+```js
+window.Ejibu.destroy(instance.id)
+window.Ejibu.destroyAll()
+```
+
+## WordPress integration
+
+For a quick WordPress pilot, inject the script through a header/footer scripts plugin or the theme footer:
+
+```html
+<script
+  data-ejibu-widget
+  src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js"
+  data-api-base-url="https://assist.hachther.com"
+  data-project-key="ask_pk_obnl_xxx"
+  data-locale="fr"
+  data-mode="hybrid"
+  data-channel="website"
+  data-audience="visitor">
+</script>
+```
+
+For production, a small WordPress plugin should expose these fields in the admin:
+
+```txt
+- Project key
+- API base URL
+- Language
+- Widget mode
+- Theme color
+- Enable/disable tour
+```
+
 ## Theme config from backend
 
 The Django backend `Project.theme_config` can contain:
@@ -112,7 +289,7 @@ The Django backend `Project.theme_config` can contain:
 }
 ```
 
-You can also override locally:
+You can also override locally in React:
 
 ```tsx
 <EjibuWidget
@@ -124,6 +301,18 @@ You can also override locally:
     launcherLabel: 'Ask our assistant',
   }}
 />
+```
+
+Or in vanilla JS:
+
+```html
+<script
+  data-ejibu-widget
+  src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js"
+  data-api-base-url="https://assist.hachther.com"
+  data-project-key="ask_pk_xxx"
+  data-theme='{"primary":"#16a34a","accent":"#0f766e","launcherLabel":"Ask us"}'>
+</script>
 ```
 
 ## Feedback endpoint
@@ -152,21 +341,6 @@ Body:
 }
 ```
 
-## Build package
-
-```bash
-npm run build
-```
-
-Output:
-
-```txt
-dist/index.js
-dist/index.umd.cjs
-dist/index.d.ts
-dist/style.css
-```
-
 ## Backend CORS / allowed domains
 
 The backend validates the request origin against the project allowed domains. For local dev, add the Vite dev origin/domain to your eJibu project configuration.
@@ -176,4 +350,11 @@ Example origins/domains to allow during development:
 ```txt
 localhost:5173
 127.0.0.1:5173
+```
+
+For a production vanilla integration, add the website domain, for example:
+
+```txt
+example.org
+www.example.org
 ```
