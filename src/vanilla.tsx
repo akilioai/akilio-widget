@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { EjibuWidget } from './EjibuWidget'
 import type { EjibuMode, EjibuThemeConfig, EjibuWidgetProps } from './types'
+import driverCss from 'driver.js/dist/driver.css?inline'
 import widgetCss from './styles.css?inline'
 
 type Nullable<T> = T | null | undefined
@@ -46,7 +47,7 @@ function injectStyles() {
   const style = document.createElement('style')
   style.id = STYLE_ID
   style.setAttribute('data-ejibu', 'true')
-  style.textContent = widgetCss
+  style.textContent = `${driverCss}\n${widgetCss}`
   document.head.appendChild(style)
 }
 
