@@ -358,3 +358,36 @@ For a production vanilla integration, add the website domain, for example:
 example.org
 www.example.org
 ```
+
+## Fix: `ReferenceError: Can\'t find variable: process`
+
+The vanilla bundle is built with browser-safe replacements for Node globals:
+
+```ts
+define: {
+  'process.env.NODE_ENV': '"production"',
+  'process.env': '{"NODE_ENV":"production"}',
+  process: '{"env":{"NODE_ENV":"production"}}',
+  global: 'globalThis',
+}
+```
+
+If you see this error after deploying `ejibu-widget.min.js`, rebuild and redeploy the latest file from `dist/ejibu-widget.min.js`. Also clear CDN/browser cache, because the old bundle may still be served.
+
+```bash
+npm run build
+grep -n "process.env" dist/ejibu-widget.min.js || true
+grep -n "process" dist/ejibu-widget.min.js | head || true
+```
+
+For a plain HTML site, do not load the React library build. Use only:
+
+```html
+<script
+  data-ejibu-widget
+  src="https://cdn.ejibu.ai/ejibu/v1/ejibu-widget.min.js"
+  data-api-base-url="https://api.ejibu.ai"
+  data-project-key="ask_pk_xxx"
+  data-locale="fr">
+</script>
+```

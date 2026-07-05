@@ -2,11 +2,19 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 
+const productionDefines = {
+  'process.env.NODE_ENV': JSON.stringify('production'),
+  'process.env': JSON.stringify({ NODE_ENV: 'production' }),
+  process: JSON.stringify({ env: { NODE_ENV: 'production' } }),
+  global: 'globalThis',
+}
+
 export default defineConfig(({ mode }) => {
   const isLib = mode === 'production'
 
   return {
     plugins: [react()],
+    define: productionDefines,
     css: {
       modules: false,
     },
@@ -32,6 +40,7 @@ export default defineConfig(({ mode }) => {
             external: ['react', 'react-dom', 'react-dom/client'],
             output: {
               compact: true,
+              intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
               globals: {
                 react: 'React',
                 'react-dom': 'ReactDOM',
