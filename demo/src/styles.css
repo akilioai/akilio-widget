@@ -1,0 +1,64 @@
+body {
+  margin: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.demo-page {
+  min-height: 100vh;
+  padding: 64px min(8vw, 96px);
+}
+
+.demo-hero {
+  max-width: 820px;
+}
+
+.eyebrow {
+  color: #0891b2;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.demo-hero h1 {
+  margin: 0;
+  max-width: 780px;
+  font-size: clamp(44px, 6vw, 78px);
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+}
+
+.demo-hero p:not(.eyebrow) {
+  max-width: 680px;
+  color: #475569;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.demo-card {
+  margin-top: 48px;
+  max-width: 760px;
+  border: 1px solid #e2e8f0;
+  border-radius: 28px;
+  background: white;
+  padding: 28px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+}
+
+.demo-card h2 {
+  margin-top: 0;
+}
+
+.demo-card p {
+  color: #475569;
+  line-height: 1.7;
+}
+
+.demo-card pre {
+  overflow-x: auto;
+  border-radius: 18px;
+  background: #020617;
+  color: #e2e8f0;
+  padding: 18px;
+}
