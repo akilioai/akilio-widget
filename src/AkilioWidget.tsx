@@ -5,17 +5,17 @@ import { driver } from 'driver.js'
 import 'driver.js/dist/driver.css'
 import './styles.css'
 import type {
-  EjibuChatMessage,
-  EjibuChatResponse,
-  EjibuFeedbackRating,
-  EjibuPageContext,
-  EjibuProjectConfig,
-  EjibuWidgetProps,
+  AkilioChatMessage,
+  AkilioChatResponse,
+  AkilioFeedbackRating,
+  AkilioPageContext,
+  AkilioProjectConfig,
+  AkilioWidgetProps,
 } from './types'
-import { EjibuClient } from './lib/client'
+import { AkilioClient } from './lib/client'
 import { resolveCopy } from './lib/copy'
 import { useIsDesktop } from './hooks/responsive'
-import { MAX_EJIBU_HISTORY_MESSAGES, useLocalMessages, useLocalString } from './hooks/storage'
+import { MAX_AKILIO_HISTORY_MESSAGES, useLocalMessages, useLocalString } from './hooks/storage'
 import { ChatPanel } from './components/ChatPanel'
 import { Launcher } from './components/Launcher'
 
@@ -28,7 +28,7 @@ function nowIso(): string {
   return new Date().toISOString()
 }
 
-function getCurrentPageContext(input?: EjibuPageContext | (() => EjibuPageContext)): EjibuPageContext {
+function getCurrentPageContext(input?: AkilioPageContext | (() => AkilioPageContext)): AkilioPageContext {
   const base = typeof input === 'function' ? input() : input || {}
   if (typeof window === 'undefined') return base
   return {
@@ -38,17 +38,17 @@ function getCurrentPageContext(input?: EjibuPageContext | (() => EjibuPageContex
   }
 }
 
-function resolveTheme(config?: EjibuProjectConfig | null, override?: EjibuWidgetProps['theme']): Record<string, string> {
+function resolveTheme(config?: AkilioProjectConfig | null, override?: AkilioWidgetProps['theme']): Record<string, string> {
   const theme = { ...(config?.theme_config || {}), ...(override || {}) }
   const panelWidth = Number(theme.panelWidth || 440)
   const zIndex = Number(theme.zIndex || 2147483000)
   return {
-    '--ejibu-primary': String(theme.primary || '#0891b2'),
-    '--ejibu-primary-foreground': String(theme.primaryForeground || '#ffffff'),
-    '--ejibu-accent': String(theme.accent || '#2563eb'),
-    '--ejibu-radius': String(theme.radius || '22px'),
-    '--ejibu-panel-width': `${panelWidth}px`,
-    '--ejibu-z-index': String(zIndex),
+    '--akilio-primary': String(theme.primary || '#0891b2'),
+    '--akilio-primary-foreground': String(theme.primaryForeground || '#ffffff'),
+    '--akilio-accent': String(theme.accent || '#2563eb'),
+    '--akilio-radius': String(theme.radius || '22px'),
+    '--akilio-panel-width': `${panelWidth}px`,
+    '--akilio-z-index': String(zIndex),
   }
 }
 
@@ -57,21 +57,21 @@ function useBodyPush(open: boolean, enabled: boolean) {
     if (typeof document === 'undefined') return
     const root = document.documentElement
     if (open && enabled) {
-      root.classList.add('ejibu-panel-open')
-      return () => root.classList.remove('ejibu-panel-open')
+      root.classList.add('akilio-panel-open')
+      return () => root.classList.remove('akilio-panel-open')
     }
-    root.classList.remove('ejibu-panel-open')
+    root.classList.remove('akilio-panel-open')
   }, [open, enabled])
 }
 
 function useTour(enabled: boolean, title: string, description: string) {
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return
-    const storageKey = 'ejibu:tour-seen:v1'
+    const storageKey = 'akilio:tour-seen:v1'
 
     const startTour = (force = false) => {
       if (!force && window.localStorage.getItem(storageKey) === 'true') return
-      const launcher = document.querySelector('#ejibu-launcher')
+      const launcher = document.querySelector('#akilio-launcher')
       if (!launcher) return
       const tour = driver({
         showProgress: false,
@@ -79,10 +79,10 @@ function useTour(enabled: boolean, title: string, description: string) {
         overlayClickBehavior: 'close',
         nextBtnText: 'Got it',
         doneBtnText: 'Start asking',
-        popoverClass: 'ejibu-tour',
+        popoverClass: 'akilio-tour',
         steps: [
           {
-            element: '#ejibu-launcher',
+            element: '#akilio-launcher',
             popover: {
               title,
               description,
@@ -98,15 +98,15 @@ function useTour(enabled: boolean, title: string, description: string) {
 
     const timer = window.setTimeout(() => startTour(false), 1400)
     const handler = () => startTour(true)
-    window.addEventListener('ejibu:start-tour', handler)
+    window.addEventListener('akilio:start-tour', handler)
     return () => {
       window.clearTimeout(timer)
-      window.removeEventListener('ejibu:start-tour', handler)
+      window.removeEventListener('akilio:start-tour', handler)
     }
   }, [enabled, title, description])
 }
 
-function mapBackendMessage(response: EjibuChatResponse): EjibuChatMessage {
+function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
   return {
     id: createMessageId(),
     role: 'assistant',
@@ -122,7 +122,7 @@ function mapBackendMessage(response: EjibuChatResponse): EjibuChatMessage {
   }
 }
 
-export function EjibuWidget({
+export function AkilioWidget({
   apiBaseUrl,
   projectKey,
   locale = 'en',
@@ -144,17 +144,17 @@ export function EjibuWidget({
   onOpenChange,
   onMessage,
   onError,
-}: EjibuWidgetProps) {
-  const client = useMemo(() => new EjibuClient({ apiBaseUrl }), [apiBaseUrl])
+}: AkilioWidgetProps) {
+  const client = useMemo(() => new AkilioClient({ apiBaseUrl }), [apiBaseUrl])
   const isDesktop = useIsDesktop()
-  const [projectConfig, setProjectConfig] = useState<EjibuProjectConfig | null>(null)
+  const [projectConfig, setProjectConfig] = useState<AkilioProjectConfig | null>(null)
   const [configError, setConfigError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [query, setQuery] = useState('')
   const [messages, setMessages] = useLocalMessages({ enabled: enableLocalHistory, projectKey, locale })
-  const conversationStorageKey = `ejibu:${projectKey}:${locale}:conversation-id:v1`
+  const conversationStorageKey = `akilio:${projectKey}:${locale}:conversation-id:v1`
   const [conversationId, setConversationId] = useLocalString({ enabled: enableLocalHistory, key: conversationStorageKey })
-  const openStorageKey = `ejibu:${projectKey}:panel-open:v1`
+  const openStorageKey = `akilio:${projectKey}:panel-open:v1`
   const [storedOpen, setStoredOpen] = useLocalString({ enabled: persistOpenState, key: openStorageKey, initialValue: defaultOpen ? 'true' : '' })
   const [openState, setOpenState] = useState(defaultOpen)
 
@@ -203,7 +203,7 @@ export function EjibuWidget({
       .getConversation(projectKey, conversationId)
       .then((conversation) => {
         if (cancelled) return
-        const mapped: EjibuChatMessage[] = conversation.messages.map((message) => ({
+        const mapped: AkilioChatMessage[] = conversation.messages.map((message) => ({
           id: message.id,
           backendMessageId: message.role === 'assistant' ? message.id : undefined,
           conversationId: conversation.id,
@@ -213,7 +213,7 @@ export function EjibuWidget({
           confidence: message.confidence,
           createdAt: message.created_at,
         }))
-        setMessages(mapped.slice(-MAX_EJIBU_HISTORY_MESSAGES))
+        setMessages(mapped.slice(-MAX_AKILIO_HISTORY_MESSAGES))
       })
       .catch(() => {
         setConversationId('')
@@ -236,7 +236,7 @@ export function EjibuWidget({
       if (!trimmed || loading) return
 
       const context = getCurrentPageContext(pageContext)
-      const userMessage: EjibuChatMessage = {
+      const userMessage: AkilioChatMessage = {
         id: createMessageId(),
         role: 'user',
         content: trimmed,
@@ -244,7 +244,7 @@ export function EjibuWidget({
         conversationId: conversationId || undefined,
       }
 
-      setMessages((current) => [...current, userMessage].slice(-MAX_EJIBU_HISTORY_MESSAGES))
+      setMessages((current) => [...current, userMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES))
       onMessage?.(userMessage)
       setQuery('')
       setLoading(true)
@@ -268,18 +268,18 @@ export function EjibuWidget({
         })
         setConversationId(response.conversation_id)
         const assistantMessage = mapBackendMessage(response)
-        setMessages((current) => [...current, assistantMessage].slice(-MAX_EJIBU_HISTORY_MESSAGES))
+        setMessages((current) => [...current, assistantMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES))
         onMessage?.(assistantMessage)
       } catch (error) {
         const err = error instanceof Error ? error : new Error(copy.requestFailed)
-        const errorMessage: EjibuChatMessage = {
+        const errorMessage: AkilioChatMessage = {
           id: createMessageId(),
           role: 'assistant',
           content: err.message || copy.requestFailed,
           createdAt: nowIso(),
           error: true,
         }
-        setMessages((current) => [...current, errorMessage].slice(-MAX_EJIBU_HISTORY_MESSAGES))
+        setMessages((current) => [...current, errorMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES))
         onError?.(err)
       } finally {
         setLoading(false)
@@ -307,7 +307,7 @@ export function EjibuWidget({
   )
 
   const sendFeedback = useCallback(
-    async (message: EjibuChatMessage, rating: EjibuFeedbackRating) => {
+    async (message: AkilioChatMessage, rating: AkilioFeedbackRating) => {
       if (!message.backendMessageId) return
       setMessages((current) => current.map((item) => (item.id === message.id ? { ...item, feedback: rating } : item)))
       try {
@@ -330,10 +330,10 @@ export function EjibuWidget({
   )
 
   return (
-    <div className={clsx('ejibu-root', className)} style={styleVars as CSSProperties} data-ejibu-mode={desktopPanel ? 'side-panel' : 'drawer'}>
+    <div className={clsx('akilio-root', className)} style={styleVars as CSSProperties} data-akilio-mode={desktopPanel ? 'side-panel' : 'drawer'}>
       <Launcher label={copy.launcher} onClick={() => setOpen(true)} />
 
-      {!desktopPanel && panelOpen && <button type="button" className="ejibu-overlay" aria-label={copy.close} onClick={() => setOpen(false)} />}
+      {!desktopPanel && panelOpen && <button type="button" className="akilio-overlay" aria-label={copy.close} onClick={() => setOpen(false)} />}
 
       <ChatPanel
         open={panelOpen}

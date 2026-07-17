@@ -1,6 +1,6 @@
-# eJibu React Widget
+# Akilio React Widget
 
-Standalone frontend widget for the eJibu Django SaaS backend.
+Standalone frontend widget for the Akilio Django SaaS backend.
 
 It supports two integration modes:
 
@@ -63,7 +63,7 @@ dist/index.min.js              # React ESM package build
 dist/index.umd.min.cjs         # React UMD package build
 dist/index.d.ts                # TypeScript declarations
 dist/style.css                 # CSS for React package consumers
-dist/ejibu-widget.min.js       # Vanilla JS browser build with CSS injected at runtime
+dist/akilio-widget.min.js       # Vanilla JS browser build with CSS injected at runtime
 ```
 
 The package build is minified through Vite/esbuild:
@@ -79,8 +79,8 @@ build: {
 ## React usage
 
 ```tsx
-import { EjibuWidget } from '@hachther/ejibu-widget'
-import '@hachther/ejibu-widget/style.css'
+import { EjibuWidget } from '@hachther/akilio-widget'
+import '@hachther/akilio-widget/style.css'
 
 export function App() {
   return (
@@ -139,15 +139,15 @@ Use this for WordPress, static HTML, Webflow, plain PHP/Laravel templates, or an
 After building, upload this file to your CDN or public assets:
 
 ```txt
-dist/ejibu-widget.min.js
+dist/akilio-widget.min.js
 ```
 
 Then add this before `</body>`:
 
 ```html
 <script
-  data-ejibu-widget
-  src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js"
+  data-akilio-widget
+  src="https://cdn.hachther.com/akilio/akilio-widget.min.js"
   data-api-base-url="https://assist.hachther.com"
   data-project-key="ask_pk_xxx"
   data-locale="fr"
@@ -193,17 +193,17 @@ true, false, 1, 0, yes, no, on, off
 Disable automatic initialization:
 
 ```html
-<script src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js" data-auto-init="false"></script>
+<script src="https://cdn.hachther.com/akilio/akilio-widget.min.js" data-auto-init="false"></script>
 ```
 
 Then mount manually:
 
 ```html
-<div id="ejibu-root"></div>
+<div id="akilio-root"></div>
 
 <script>
   window.Ejibu.mount({
-    target: '#ejibu-root',
+    target: '#akilio-root',
     apiBaseUrl: 'https://assist.hachther.com',
     projectKey: 'ask_pk_xxx',
     locale: 'en',
@@ -221,7 +221,7 @@ Then mount manually:
       primary: '#0891b2',
       accent: '#2563eb',
       radius: '22px',
-      launcherLabel: 'Ask eJibu'
+      launcherLabel: 'Ask Akilio'
     }
   })
 </script>
@@ -251,8 +251,8 @@ For a quick WordPress pilot, inject the script through a header/footer scripts p
 
 ```html
 <script
-  data-ejibu-widget
-  src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js"
+  data-akilio-widget
+  src="https://cdn.hachther.com/akilio/akilio-widget.min.js"
   data-api-base-url="https://assist.hachther.com"
   data-project-key="ask_pk_obnl_xxx"
   data-locale="fr"
@@ -285,7 +285,7 @@ The Django backend `Project.theme_config` can contain:
   "radius": "22px",
   "panelWidth": 440,
   "zIndex": 2147483000,
-  "launcherLabel": "Ask eJibu"
+  "launcherLabel": "Ask Akilio"
 }
 ```
 
@@ -307,8 +307,8 @@ Or in vanilla JS:
 
 ```html
 <script
-  data-ejibu-widget
-  src="https://cdn.hachther.com/ejibu/ejibu-widget.min.js"
+  data-akilio-widget
+  src="https://cdn.hachther.com/akilio/akilio-widget.min.js"
   data-api-base-url="https://assist.hachther.com"
   data-project-key="ask_pk_xxx"
   data-theme='{"primary":"#16a34a","accent":"#0f766e","launcherLabel":"Ask us"}'>
@@ -343,7 +343,7 @@ Body:
 
 ## Backend CORS / allowed domains
 
-The backend validates the request origin against the project allowed domains. For local dev, add the Vite dev origin/domain to your eJibu project configuration.
+The backend validates the request origin against the project allowed domains. For local dev, add the Vite dev origin/domain to your Akilio project configuration.
 
 Example origins/domains to allow during development:
 
@@ -372,21 +372,21 @@ define: {
 }
 ```
 
-If you see this error after deploying `ejibu-widget.min.js`, rebuild and redeploy the latest file from `dist/ejibu-widget.min.js`. Also clear CDN/browser cache, because the old bundle may still be served.
+If you see this error after deploying `akilio-widget.min.js`, rebuild and redeploy the latest file from `dist/akilio-widget.min.js`. Also clear CDN/browser cache, because the old bundle may still be served.
 
 ```bash
 npm run build
-grep -n "process.env" dist/ejibu-widget.min.js || true
-grep -n "process" dist/ejibu-widget.min.js | head || true
+grep -n "process.env" dist/akilio-widget.min.js || true
+grep -n "process" dist/akilio-widget.min.js | head || true
 ```
 
 For a plain HTML site, do not load the React library build. Use only:
 
 ```html
 <script
-  data-ejibu-widget
-  src="https://cdn.ejibu.ai/ejibu/v1/ejibu-widget.min.js"
-  data-api-base-url="https://api.ejibu.ai"
+  data-akilio-widget
+  src="https://cdn.akilio.ai/akilio/v1/akilio-widget.min.js"
+  data-api-base-url="https://api.akilio.ai"
   data-project-key="ask_pk_xxx"
   data-locale="fr">
 </script>

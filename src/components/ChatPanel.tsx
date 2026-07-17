@@ -1,33 +1,33 @@
 import { FormEvent, KeyboardEvent, useEffect, useRef } from 'react'
 import clsx from 'clsx'
-import type { EjibuChatMessage, EjibuFeedbackRating } from '../types'
-import type { EjibuResolvedCopy } from '../lib/copy'
+import type { AkilioChatMessage, AkilioFeedbackRating } from '../types'
+import type { AkilioResolvedCopy } from '../lib/copy'
 import { CloseIcon, SendIcon, SparklesIcon, TrashIcon } from './Icons'
 import { MessageBubble } from './MessageBubble'
 
 interface ChatPanelProps {
   open: boolean
   isDesktop: boolean
-  copy: EjibuResolvedCopy
-  messages: EjibuChatMessage[]
+  copy: AkilioResolvedCopy
+  messages: AkilioChatMessage[]
   query: string
   loading: boolean
   onClose: () => void
   onClear: () => void
   onQueryChange: (value: string) => void
   onSubmit: (event: FormEvent) => void
-  onFeedback: (message: EjibuChatMessage, rating: EjibuFeedbackRating) => void
+  onFeedback: (message: AkilioChatMessage, rating: AkilioFeedbackRating) => void
 }
 
-function ThinkingBubble({ copy }: { copy: EjibuResolvedCopy }) {
+function ThinkingBubble({ copy }: { copy: AkilioResolvedCopy }) {
   return (
-    <div className="ejibu-message-row ejibu-message-row--assistant">
-      <div className="ejibu-bubble ejibu-bubble--thinking">
-        <div className="ejibu-bubble-meta">
-          <SparklesIcon className="ejibu-mini-icon" />
+    <div className="akilio-message-row akilio-message-row--assistant">
+      <div className="akilio-bubble akilio-bubble--thinking">
+        <div className="akilio-bubble-meta">
+          <SparklesIcon className="akilio-mini-icon" />
           <span>{copy.loading}</span>
         </div>
-        <div className="ejibu-dots" aria-hidden="true">
+        <div className="akilio-dots" aria-hidden="true">
           <span />
           <span />
           <span />
@@ -37,15 +37,15 @@ function ThinkingBubble({ copy }: { copy: EjibuResolvedCopy }) {
   )
 }
 
-function EmptyState({ copy, onSuggestion }: { copy: EjibuResolvedCopy; onSuggestion: (suggestion: string) => void }) {
+function EmptyState({ copy, onSuggestion }: { copy: AkilioResolvedCopy; onSuggestion: (suggestion: string) => void }) {
   return (
-    <div className="ejibu-empty">
-      <div className="ejibu-empty-icon">
+    <div className="akilio-empty">
+      <div className="akilio-empty-icon">
         <SparklesIcon />
       </div>
       <h3>{copy.title}</h3>
       <p>{copy.emptyState}</p>
-      <div className="ejibu-suggestions">
+      <div className="akilio-suggestions">
         {copy.suggestions.slice(0, 4).map((suggestion) => (
           <button key={suggestion} type="button" onClick={() => onSuggestion(suggestion)}>
             {suggestion}
@@ -91,20 +91,20 @@ export function ChatPanel({
   }
 
   return (
-    <aside className={clsx('ejibu-panel', isDesktop && 'ejibu-panel--desktop', open && 'ejibu-panel--open')} aria-hidden={!open}>
-      <div className="ejibu-panel-glow" />
-      <header className="ejibu-panel-header">
-        <div className="ejibu-logo">
+    <aside className={clsx('akilio-panel', isDesktop && 'akilio-panel--desktop', open && 'akilio-panel--open')} aria-hidden={!open}>
+      <div className="akilio-panel-glow" />
+      <header className="akilio-panel-header">
+        <div className="akilio-logo">
           <SparklesIcon />
         </div>
-        <div className="ejibu-header-copy">
-          <div className="ejibu-header-line">
+        <div className="akilio-header-copy">
+          <div className="akilio-header-line">
             <h2>{copy.title}</h2>
-            <span className="ejibu-online"><i />{copy.online}</span>
+            <span className="akilio-online"><i />{copy.online}</span>
           </div>
           <p>{copy.description}</p>
         </div>
-        <div className="ejibu-header-actions">
+        <div className="akilio-header-actions">
           <button type="button" onClick={onClear} title={copy.clearHistory} aria-label={copy.clearHistory}>
             <TrashIcon />
           </button>
@@ -114,7 +114,7 @@ export function ChatPanel({
         </div>
       </header>
 
-      <div ref={scrollRef} className="ejibu-thread">
+      <div ref={scrollRef} className="akilio-thread">
         {messages.length === 0 && !loading ? (
           <EmptyState copy={copy} onSuggestion={onQueryChange} />
         ) : (
@@ -123,8 +123,8 @@ export function ChatPanel({
         {loading && <ThinkingBubble copy={copy} />}
       </div>
 
-      <form onSubmit={onSubmit} className="ejibu-composer">
-        <div className="ejibu-composer-box">
+      <form onSubmit={onSubmit} className="akilio-composer">
+        <div className="akilio-composer-box">
           <textarea
             ref={inputRef}
             value={query}
@@ -133,7 +133,7 @@ export function ChatPanel({
             onKeyDown={onKeyDown}
             placeholder={copy.placeholder}
           />
-          <div className="ejibu-composer-footer">
+          <div className="akilio-composer-footer">
             <span>{copy.helper}</span>
             <button type="submit" disabled={loading || !query.trim()}>
               {loading ? copy.loading : copy.submit}

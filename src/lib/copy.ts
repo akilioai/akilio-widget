@@ -1,6 +1,6 @@
-import type { EjibuCopyOverrides, EjibuProjectConfig } from '../types'
+import type { AkilioCopyOverrides, AkilioProjectConfig } from '../types'
 
-export interface EjibuResolvedCopy {
+export interface AkilioResolvedCopy {
   launcher: string
   title: string
   description: string
@@ -26,14 +26,14 @@ export interface EjibuResolvedCopy {
 
 export function resolveCopy(params: {
   locale?: string
-  projectConfig?: EjibuProjectConfig | null
-  overrides?: EjibuCopyOverrides
-}): EjibuResolvedCopy {
+  projectConfig?: AkilioProjectConfig | null
+  overrides?: AkilioCopyOverrides
+}): AkilioResolvedCopy {
   const isFrench = (params.locale || '').toLowerCase().startsWith('fr')
   const base = isFrench
     ? {
-        launcher: 'Demander à eJibu',
-        title: 'Demander à eJibu',
+        launcher: 'Demander à Akilio',
+        title: 'Demander à Akilio',
         description: 'Posez vos questions à partir des contenus validés de cette organisation.',
         placeholder: 'Posez votre question...',
         helper: 'Entrée pour envoyer. Maj + Entrée pour une nouvelle ligne.',
@@ -50,7 +50,7 @@ export function resolveCopy(params: {
         voteUp: 'Utile',
         voteDown: 'Pas utile',
         requestFailed: 'Impossible d’obtenir une réponse pour le moment.',
-        configFailed: 'Impossible de charger la configuration eJibu.',
+        configFailed: 'Impossible de charger la configuration Akilio.',
         newChat: 'Nouvelle conversation',
         suggestions: [
           'Quels services offrez-vous ?',
@@ -60,8 +60,8 @@ export function resolveCopy(params: {
         ],
       }
     : {
-        launcher: 'Ask eJibu',
-        title: 'Ask eJibu',
+        launcher: 'Ask Akilio',
+        title: 'Ask Akilio',
         description: 'Ask questions using this organization’s verified content.',
         placeholder: 'Ask your question...',
         helper: 'Press Enter to send. Shift + Enter for a new line.',
@@ -78,7 +78,7 @@ export function resolveCopy(params: {
         voteUp: 'Useful',
         voteDown: 'Not useful',
         requestFailed: 'Unable to get an answer right now.',
-        configFailed: 'Unable to load eJibu configuration.',
+        configFailed: 'Unable to load Akilio configuration.',
         newChat: 'New chat',
         suggestions: [
           'What services do you offer?',

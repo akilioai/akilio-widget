@@ -1,38 +1,38 @@
 :root {
-  --ejibu-primary: #0891b2;
-  --ejibu-primary-foreground: #ffffff;
-  --ejibu-accent: #2563eb;
-  --ejibu-radius: 22px;
-  --ejibu-panel-width: 440px;
-  --ejibu-z-index: 2147483000;
+  --akilio-primary: #0891b2;
+  --akilio-primary-foreground: #ffffff;
+  --akilio-accent: #2563eb;
+  --akilio-radius: 22px;
+  --akilio-panel-width: 440px;
+  --akilio-z-index: 2147483000;
 }
 
 @media (min-width: 1280px) {
-  html.ejibu-panel-open body {
-    padding-right: var(--ejibu-panel-width);
+  html.akilio-panel-open body {
+    padding-right: var(--akilio-panel-width);
     transition: padding-right 260ms ease;
   }
 
-  html.ejibu-panel-open #ejibu-launcher {
-    transform: translateX(calc(-1 * var(--ejibu-panel-width)));
+  html.akilio-panel-open #akilio-launcher {
+    transform: translateX(calc(-1 * var(--akilio-panel-width)));
   }
 }
 
-.ejibu-root,
-.ejibu-root * {
+.akilio-root,
+.akilio-root * {
   box-sizing: border-box;
 }
 
-.ejibu-root {
+.akilio-root {
   color: #18181b;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-.ejibu-launcher {
+.akilio-launcher {
   position: fixed;
   right: 22px;
   bottom: 22px;
-  z-index: calc(var(--ejibu-z-index) - 10);
+  z-index: calc(var(--akilio-z-index) - 10);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -46,48 +46,48 @@
   transition: transform 260ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
-.ejibu-launcher:hover {
+.akilio-launcher:hover {
   transform: translateY(-2px);
   box-shadow: 0 28px 70px rgba(8, 145, 178, 0.25), 0 0 0 1px rgba(9, 9, 11, 0.08);
 }
 
-.ejibu-launcher span {
+.akilio-launcher span {
   display: grid;
   width: 28px;
   height: 28px;
   place-items: center;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--ejibu-primary), var(--ejibu-accent));
+  background: linear-gradient(135deg, var(--akilio-primary), var(--akilio-accent));
 }
 
-.ejibu-launcher svg {
+.akilio-launcher svg {
   width: 17px;
   height: 17px;
 }
 
-.ejibu-launcher strong {
+.akilio-launcher strong {
   font-size: 14px;
   font-weight: 750;
   letter-spacing: -0.01em;
 }
 
-.ejibu-overlay {
+.akilio-overlay {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--ejibu-z-index) - 2);
+  z-index: calc(var(--akilio-z-index) - 2);
   border: 0;
   background: rgba(9, 9, 11, 0.46);
   backdrop-filter: blur(5px);
   cursor: default;
 }
 
-.ejibu-panel {
+.akilio-panel {
   position: fixed;
   top: 0;
   right: 0;
-  z-index: var(--ejibu-z-index);
+  z-index: var(--akilio-z-index);
   display: flex;
-  width: min(100vw, var(--ejibu-panel-width));
+  width: min(100vw, var(--akilio-panel-width));
   height: 100dvh;
   transform: translateX(103%);
   flex-direction: column;
@@ -98,21 +98,21 @@
   transition: transform 260ms cubic-bezier(.2,.8,.2,1);
 }
 
-.ejibu-panel--open {
+.akilio-panel--open {
   transform: translateX(0);
 }
 
-.ejibu-panel-glow {
+.akilio-panel-glow {
   position: absolute;
   inset: 0 0 auto 0;
   height: 185px;
   pointer-events: none;
   background:
-    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--ejibu-primary) 35%, transparent), transparent 36%),
+    radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--akilio-primary) 35%, transparent), transparent 36%),
     radial-gradient(circle at 100% 0%, rgba(37, 99, 235, 0.22), transparent 34%);
 }
 
-.ejibu-panel-header {
+.akilio-panel-header {
   position: relative;
   display: flex;
   align-items: center;
@@ -123,41 +123,41 @@
   backdrop-filter: blur(16px);
 }
 
-.ejibu-logo,
-.ejibu-empty-icon {
+.akilio-logo,
+.akilio-empty-icon {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  border-radius: calc(var(--ejibu-radius) - 6px);
-  background: linear-gradient(135deg, var(--ejibu-primary), var(--ejibu-accent), #7c3aed);
-  color: var(--ejibu-primary-foreground);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--ejibu-primary) 25%, transparent);
+  border-radius: calc(var(--akilio-radius) - 6px);
+  background: linear-gradient(135deg, var(--akilio-primary), var(--akilio-accent), #7c3aed);
+  color: var(--akilio-primary-foreground);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--akilio-primary) 25%, transparent);
 }
 
-.ejibu-logo {
+.akilio-logo {
   width: 42px;
   height: 42px;
 }
 
-.ejibu-logo svg,
-.ejibu-empty-icon svg {
+.akilio-logo svg,
+.akilio-empty-icon svg {
   width: 22px;
   height: 22px;
 }
 
-.ejibu-header-copy {
+.akilio-header-copy {
   min-width: 0;
   flex: 1;
 }
 
-.ejibu-header-line {
+.akilio-header-line {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 8px;
 }
 
-.ejibu-header-line h2 {
+.akilio-header-line h2 {
   overflow: hidden;
   margin: 0;
   color: #09090b;
@@ -168,7 +168,7 @@
   white-space: nowrap;
 }
 
-.ejibu-online {
+.akilio-online {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -181,14 +181,14 @@
   white-space: nowrap;
 }
 
-.ejibu-online i {
+.akilio-online i {
   width: 6px;
   height: 6px;
   border-radius: 999px;
   background: #10b981;
 }
 
-.ejibu-header-copy p {
+.akilio-header-copy p {
   display: -webkit-box;
   margin: 4px 0 0;
   overflow: hidden;
@@ -199,13 +199,13 @@
   -webkit-line-clamp: 2;
 }
 
-.ejibu-header-actions {
+.akilio-header-actions {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.ejibu-header-actions button {
+.akilio-header-actions button {
   display: grid;
   width: 36px;
   height: 36px;
@@ -218,17 +218,17 @@
   transition: background 160ms ease, color 160ms ease;
 }
 
-.ejibu-header-actions button:hover {
+.akilio-header-actions button:hover {
   background: #f4f4f5;
   color: #09090b;
 }
 
-.ejibu-header-actions svg {
+.akilio-header-actions svg {
   width: 18px;
   height: 18px;
 }
 
-.ejibu-thread {
+.akilio-thread {
   position: relative;
   display: flex;
   flex: 1;
@@ -238,20 +238,20 @@
   padding: 18px 16px 22px;
 }
 
-.ejibu-message-row {
+.akilio-message-row {
   display: flex;
   width: 100%;
 }
 
-.ejibu-message-row--user {
+.akilio-message-row--user {
   justify-content: flex-end;
 }
 
-.ejibu-message-row--assistant {
+.akilio-message-row--assistant {
   justify-content: flex-start;
 }
 
-.ejibu-bubble {
+.akilio-bubble {
   max-width: 88%;
   overflow: hidden;
   border: 1px solid rgba(212, 212, 216, 0.86);
@@ -263,7 +263,7 @@
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
 }
 
-.ejibu-bubble--user {
+.akilio-bubble--user {
   border-color: rgba(255, 255, 255, 0.15);
   border-bottom-right-radius: 8px;
   border-bottom-left-radius: 26px;
@@ -271,82 +271,82 @@
   color: #fff;
 }
 
-.ejibu-bubble--error {
+.akilio-bubble--error {
   border-color: rgba(248, 113, 113, 0.35);
   background: #fef2f2;
   color: #991b1b;
 }
 
-.ejibu-bubble-meta {
+.akilio-bubble-meta {
   display: flex;
   align-items: center;
   gap: 7px;
   margin-bottom: 8px;
-  color: var(--ejibu-primary);
+  color: var(--akilio-primary);
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 
-.ejibu-mini-icon {
+.akilio-mini-icon {
   width: 14px;
   height: 14px;
 }
 
-.ejibu-confidence {
+.akilio-confidence {
   margin-left: auto;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ejibu-primary) 11%, transparent);
+  background: color-mix(in srgb, var(--akilio-primary) 11%, transparent);
   padding: 2px 7px;
-  color: var(--ejibu-primary);
+  color: var(--akilio-primary);
   letter-spacing: 0;
   text-transform: none;
 }
 
-.ejibu-answer {
+.akilio-answer {
   color: inherit;
   font-size: 14px;
   line-height: 1.7;
 }
 
-.ejibu-answer p {
+.akilio-answer p {
   margin: 0.5rem 0;
 }
 
-.ejibu-answer p:first-child {
+.akilio-answer p:first-child {
   margin-top: 0;
 }
 
-.ejibu-answer p:last-child {
+.akilio-answer p:last-child {
   margin-bottom: 0;
 }
 
-.ejibu-answer ul,
-.ejibu-answer ol {
+.akilio-answer ul,
+.akilio-answer ol {
   margin: 0.625rem 0 0.625rem 1.25rem;
   padding-left: 0.75rem;
 }
 
-.ejibu-answer ul { list-style: disc; }
-.ejibu-answer ol { list-style: decimal; }
-.ejibu-answer li { margin: 0.25rem 0; }
+.akilio-answer ul { list-style: disc; }
+.akilio-answer ol { list-style: decimal; }
+.akilio-answer li { margin: 0.25rem 0; }
 
-.ejibu-answer a {
-  color: var(--ejibu-primary);
+.akilio-answer a {
+  color: var(--akilio-primary);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.ejibu-answer code {
+.akilio-answer code {
   border-radius: 7px;
   background: rgba(15, 23, 42, 0.08);
   padding: 0.12rem 0.35rem;
   font-size: 0.86em;
 }
 
-.ejibu-answer pre {
+.akilio-answer pre {
   margin: 0.75rem 0;
   overflow-x: auto;
   border: 1px solid rgba(148, 163, 184, 0.2);
@@ -355,34 +355,34 @@
   padding: 13px;
 }
 
-.ejibu-answer pre code {
+.akilio-answer pre code {
   background: transparent;
   color: #e2e8f0;
   padding: 0;
 }
 
-.ejibu-answer .hljs-keyword,
-.ejibu-answer .hljs-selector-tag,
-.ejibu-answer .hljs-built_in { color: #f0abfc; }
-.ejibu-answer .hljs-string,
-.ejibu-answer .hljs-attr,
-.ejibu-answer .hljs-symbol { color: #86efac; }
-.ejibu-answer .hljs-number,
-.ejibu-answer .hljs-literal { color: #fcd34d; }
-.ejibu-answer .hljs-comment { color: #64748b; font-style: italic; }
-.ejibu-answer .hljs-title,
-.ejibu-answer .hljs-function { color: #7dd3fc; }
-.ejibu-answer .hljs-variable { color: #fdba74; }
+.akilio-answer .hljs-keyword,
+.akilio-answer .hljs-selector-tag,
+.akilio-answer .hljs-built_in { color: #f0abfc; }
+.akilio-answer .hljs-string,
+.akilio-answer .hljs-attr,
+.akilio-answer .hljs-symbol { color: #86efac; }
+.akilio-answer .hljs-number,
+.akilio-answer .hljs-literal { color: #fcd34d; }
+.akilio-answer .hljs-comment { color: #64748b; font-style: italic; }
+.akilio-answer .hljs-title,
+.akilio-answer .hljs-function { color: #7dd3fc; }
+.akilio-answer .hljs-variable { color: #fdba74; }
 
-.ejibu-answer--user {
+.akilio-answer--user {
   white-space: pre-wrap;
 }
 
-.ejibu-answer--user code {
+.akilio-answer--user code {
   background: rgba(255, 255, 255, 0.16);
 }
 
-.ejibu-sources {
+.akilio-sources {
   margin-top: 11px;
   overflow: hidden;
   border: 1px solid rgba(212, 212, 216, 0.85);
@@ -390,7 +390,7 @@
   background: rgba(244, 244, 245, 0.78);
 }
 
-.ejibu-sources summary {
+.akilio-sources summary {
   cursor: pointer;
   padding: 9px 11px;
   color: #52525b;
@@ -398,14 +398,14 @@
   font-weight: 800;
 }
 
-.ejibu-sources-list {
+.akilio-sources-list {
   display: grid;
   gap: 8px;
   border-top: 1px solid rgba(212, 212, 216, 0.85);
   padding: 8px;
 }
 
-.ejibu-source-card {
+.akilio-source-card {
   display: grid;
   gap: 3px;
   border: 1px solid rgba(212, 212, 216, 0.82);
@@ -415,22 +415,22 @@
   font-size: 12px;
 }
 
-.ejibu-source-card strong {
+.akilio-source-card strong {
   color: #18181b;
 }
 
-.ejibu-source-card span {
+.akilio-source-card span {
   color: #71717a;
 }
 
-.ejibu-source-card a {
+.akilio-source-card a {
   overflow: hidden;
-  color: var(--ejibu-primary);
+  color: var(--akilio-primary);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ejibu-feedback {
+.akilio-feedback {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -439,11 +439,11 @@
   font-size: 11px;
 }
 
-.ejibu-feedback span {
+.akilio-feedback span {
   margin-right: auto;
 }
 
-.ejibu-feedback button {
+.akilio-feedback button {
   display: grid;
   width: 28px;
   height: 28px;
@@ -455,40 +455,40 @@
   cursor: pointer;
 }
 
-.ejibu-feedback button:hover,
-.ejibu-feedback .ejibu-feedback-active {
-  border-color: color-mix(in srgb, var(--ejibu-primary) 35%, #d4d4d8);
-  color: var(--ejibu-primary);
+.akilio-feedback button:hover,
+.akilio-feedback .akilio-feedback-active {
+  border-color: color-mix(in srgb, var(--akilio-primary) 35%, #d4d4d8);
+  color: var(--akilio-primary);
 }
 
-.ejibu-feedback svg {
+.akilio-feedback svg {
   width: 14px;
   height: 14px;
 }
 
-.ejibu-dots {
+.akilio-dots {
   display: flex;
   gap: 6px;
   padding: 2px 0;
 }
 
-.ejibu-dots span {
+.akilio-dots span {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--ejibu-primary);
-  animation: ejibu-bounce 900ms infinite ease-in-out;
+  background: var(--akilio-primary);
+  animation: akilio-bounce 900ms infinite ease-in-out;
 }
 
-.ejibu-dots span:nth-child(2) { animation-delay: 100ms; }
-.ejibu-dots span:nth-child(3) { animation-delay: 200ms; }
+.akilio-dots span:nth-child(2) { animation-delay: 100ms; }
+.akilio-dots span:nth-child(3) { animation-delay: 200ms; }
 
-@keyframes ejibu-bounce {
+@keyframes akilio-bounce {
   0%, 80%, 100% { transform: translateY(0); opacity: .45; }
   40% { transform: translateY(-4px); opacity: 1; }
 }
 
-.ejibu-empty {
+.akilio-empty {
   margin: auto;
   display: flex;
   max-width: 340px;
@@ -498,13 +498,13 @@
   text-align: center;
 }
 
-.ejibu-empty-icon {
+.akilio-empty-icon {
   width: 58px;
   height: 58px;
   margin-bottom: 16px;
 }
 
-.ejibu-empty h3 {
+.akilio-empty h3 {
   margin: 0;
   color: #09090b;
   font-size: 17px;
@@ -512,21 +512,21 @@
   letter-spacing: -0.02em;
 }
 
-.ejibu-empty p {
+.akilio-empty p {
   margin: 8px 0 0;
   color: #71717a;
   font-size: 14px;
   line-height: 1.65;
 }
 
-.ejibu-suggestions {
+.akilio-suggestions {
   display: grid;
   width: 100%;
   gap: 9px;
   margin-top: 18px;
 }
 
-.ejibu-suggestions button {
+.akilio-suggestions button {
   border: 1px solid rgba(212, 212, 216, 0.9);
   border-radius: 16px;
   background: #fff;
@@ -540,13 +540,13 @@
   transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.ejibu-suggestions button:hover {
+.akilio-suggestions button:hover {
   transform: translateY(-1px);
-  border-color: color-mix(in srgb, var(--ejibu-primary) 35%, #d4d4d8);
+  border-color: color-mix(in srgb, var(--akilio-primary) 35%, #d4d4d8);
   box-shadow: 0 12px 22px rgba(15, 23, 42, 0.08);
 }
 
-.ejibu-composer {
+.akilio-composer {
   position: relative;
   border-top: 1px solid rgba(212, 212, 216, 0.85);
   background: rgba(255, 255, 255, 0.86);
@@ -554,7 +554,7 @@
   backdrop-filter: blur(16px);
 }
 
-.ejibu-composer-box {
+.akilio-composer-box {
   border: 1px solid rgba(212, 212, 216, 0.95);
   border-radius: 24px;
   background: #f8fafc;
@@ -563,13 +563,13 @@
   transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
 }
 
-.ejibu-composer-box:focus-within {
-  border-color: color-mix(in srgb, var(--ejibu-primary) 55%, #d4d4d8);
+.akilio-composer-box:focus-within {
+  border-color: color-mix(in srgb, var(--akilio-primary) 55%, #d4d4d8);
   background: #fff;
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ejibu-primary) 13%, transparent), inset 0 1px 2px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--akilio-primary) 13%, transparent), inset 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
-.ejibu-composer textarea {
+.akilio-composer textarea {
   width: 100%;
   min-height: 48px;
   max-height: 148px;
@@ -584,11 +584,11 @@
   line-height: 1.55;
 }
 
-.ejibu-composer textarea::placeholder {
+.akilio-composer textarea::placeholder {
   color: #a1a1aa;
 }
 
-.ejibu-composer-footer {
+.akilio-composer-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -596,12 +596,12 @@
   padding: 0 2px 2px 7px;
 }
 
-.ejibu-composer-footer span {
+.akilio-composer-footer span {
   color: #71717a;
   font-size: 11px;
 }
 
-.ejibu-composer-footer button {
+.akilio-composer-footer button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -617,45 +617,45 @@
   transition: transform 150ms ease, opacity 150ms ease;
 }
 
-.ejibu-composer-footer button:hover:not(:disabled) {
+.akilio-composer-footer button:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
-.ejibu-composer-footer button:disabled {
+.akilio-composer-footer button:disabled {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
-.ejibu-composer-footer svg {
+.akilio-composer-footer svg {
   width: 15px;
   height: 15px;
 }
 
-.ejibu-tour {
+.akilio-tour {
   max-width: 360px;
   border-radius: 18px !important;
 }
 
 @media (max-width: 640px) {
-  .ejibu-launcher {
+  .akilio-launcher {
     right: 16px;
     bottom: 16px;
     padding: 10px 12px;
   }
 
-  .ejibu-launcher strong {
+  .akilio-launcher strong {
     display: none;
   }
 
-  .ejibu-panel {
+  .akilio-panel {
     width: 100vw;
   }
 
-  .ejibu-bubble {
+  .akilio-bubble {
     max-width: 94%;
   }
 
-  .ejibu-composer-footer span {
+  .akilio-composer-footer span {
     display: none;
   }
 }

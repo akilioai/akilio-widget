@@ -1,9 +1,9 @@
-export type EjibuMode = 'hybrid' | 'side-panel' | 'drawer'
-export type EjibuLocale = string
-export type EjibuMessageRole = 'user' | 'assistant'
-export type EjibuFeedbackRating = 'up' | 'down'
+export type AkilioMode = 'hybrid' | 'side-panel' | 'drawer'
+export type AkilioLocale = string
+export type AkilioMessageRole = 'user' | 'assistant'
+export type AkilioFeedbackRating = 'up' | 'down'
 
-export interface EjibuThemeConfig {
+export interface AkilioThemeConfig {
   primary?: string
   primaryForeground?: string
   accent?: string
@@ -19,7 +19,7 @@ export interface EjibuThemeConfig {
   [key: string]: unknown
 }
 
-export interface EjibuPageContext {
+export interface AkilioPageContext {
   url?: string
   title?: string
   audience?: string
@@ -28,26 +28,26 @@ export interface EjibuPageContext {
   metadata?: Record<string, unknown>
 }
 
-export interface EjibuSource {
+export interface AkilioSource {
   title?: string | null
   url?: string | null
   section_path?: unknown
   score?: number
 }
 
-export interface EjibuProjectConfig {
+export interface AkilioProjectConfig {
   project_key: string
   name: string
   slug: string
   title: string
   placeholder: string
   starter_questions: string[]
-  theme_config: EjibuThemeConfig
+  theme_config: AkilioThemeConfig
   default_language: string
   supported_languages: string[]
 }
 
-export interface EjibuChatRequest {
+export interface AkilioChatRequest {
   project_key: string
   conversation_id?: string
   message: string
@@ -64,54 +64,54 @@ export interface EjibuChatRequest {
   external_user_id?: string
 }
 
-export interface EjibuChatResponse {
+export interface AkilioChatResponse {
   conversation_id: string
   message_id: string
   answer: string
   confidence?: string | number | null
-  sources: EjibuSource[]
+  sources: AkilioSource[]
   provider?: string
   model?: string
   cost_usd?: string
 }
 
-export interface EjibuConversationMessageResponse {
+export interface AkilioConversationMessageResponse {
   id: string
-  role: EjibuMessageRole
+  role: AkilioMessageRole
   content: string
-  sources?: EjibuSource[]
+  sources?: AkilioSource[]
   confidence?: string | number | null
   metadata?: Record<string, unknown>
   created_at: string
 }
 
-export interface EjibuConversationResponse {
+export interface AkilioConversationResponse {
   id: string
   locale: string
   page_url?: string | null
   page_title?: string
   metadata?: Record<string, unknown>
   created_at: string
-  messages: EjibuConversationMessageResponse[]
+  messages: AkilioConversationMessageResponse[]
 }
 
-export interface EjibuChatMessage {
+export interface AkilioChatMessage {
   id: string
-  role: EjibuMessageRole
+  role: AkilioMessageRole
   content: string
   createdAt: string
   backendMessageId?: string
   conversationId?: string
   confidence?: string | number | null
-  sources?: EjibuSource[]
+  sources?: AkilioSource[]
   provider?: string
   model?: string
   costUsd?: string
   error?: boolean
-  feedback?: EjibuFeedbackRating
+  feedback?: AkilioFeedbackRating
 }
 
-export interface EjibuCopyOverrides {
+export interface AkilioCopyOverrides {
   launcher?: string
   title?: string
   description?: string
@@ -134,11 +134,11 @@ export interface EjibuCopyOverrides {
   newChat?: string
 }
 
-export interface EjibuWidgetProps {
+export interface AkilioWidgetProps {
   apiBaseUrl: string
   projectKey: string
-  locale?: EjibuLocale
-  mode?: EjibuMode
+  locale?: AkilioLocale
+  mode?: AkilioMode
   defaultOpen?: boolean
   persistOpenState?: boolean
   enableTour?: boolean
@@ -149,11 +149,11 @@ export interface EjibuWidgetProps {
   channel?: string
   audience?: string
   productArea?: string
-  pageContext?: EjibuPageContext | (() => EjibuPageContext)
-  copy?: EjibuCopyOverrides
-  theme?: EjibuThemeConfig
+  pageContext?: AkilioPageContext | (() => AkilioPageContext)
+  copy?: AkilioCopyOverrides
+  theme?: AkilioThemeConfig
   className?: string
   onOpenChange?: (open: boolean) => void
-  onMessage?: (message: EjibuChatMessage) => void
+  onMessage?: (message: AkilioChatMessage) => void
   onError?: (error: Error) => void
 }

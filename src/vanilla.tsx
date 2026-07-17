@@ -1,43 +1,43 @@
 import React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { EjibuWidget } from './EjibuWidget'
-import type { EjibuMode, EjibuThemeConfig, EjibuWidgetProps } from './types'
+import { AkilioWidget } from './AkilioWidget'
+import type { AkilioMode, AkilioThemeConfig, AkilioWidgetProps } from './types'
 import driverCss from 'driver.js/dist/driver.css?inline'
 import widgetCss from './styles.css?inline'
 
 type Nullable<T> = T | null | undefined
 
-export interface EjibuVanillaOptions extends Omit<EjibuWidgetProps, 'pageContext'> {
+export interface AkilioVanillaOptions extends Omit<AkilioWidgetProps, 'pageContext'> {
   target?: string | HTMLElement
-  pageContext?: EjibuWidgetProps['pageContext']
+  pageContext?: AkilioWidgetProps['pageContext']
 }
 
-export interface EjibuVanillaInstance {
+export interface AkilioVanillaInstance {
   id: string
   element: HTMLElement
   root: Root
   destroy: () => void
 }
 
-export interface EjibuVanillaApi {
-  mount: (options: EjibuVanillaOptions) => EjibuVanillaInstance
-  init: (options: EjibuVanillaOptions) => EjibuVanillaInstance
+export interface AkilioVanillaApi {
+  mount: (options: AkilioVanillaOptions) => AkilioVanillaInstance
+  init: (options: AkilioVanillaOptions) => AkilioVanillaInstance
   destroy: (id: string) => void
   destroyAll: () => void
 }
 
 declare global {
   interface Window {
-    Ejibu?: EjibuVanillaApi
+    Akilio?: AkilioVanillaApi
   }
 }
 
-const STYLE_ID = 'ejibu-widget-runtime-styles'
-const instances = new Map<string, EjibuVanillaInstance>()
+const STYLE_ID = 'akilio-widget-runtime-styles'
+const instances = new Map<string, AkilioVanillaInstance>()
 
 function createId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
-  return `ejibu-${Date.now()}-${Math.random().toString(16).slice(2)}`
+  return `akilio-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
 function injectStyles() {
@@ -46,7 +46,7 @@ function injectStyles() {
 
   const style = document.createElement('style')
   style.id = STYLE_ID
-  style.setAttribute('data-ejibu', 'true')
+  style.setAttribute('data-akilio', 'true')
   style.textContent = `${driverCss}\n${widgetCss}`
   document.head.appendChild(style)
 }
@@ -56,12 +56,12 @@ function resolveTarget(target?: string | HTMLElement): HTMLElement {
 
   if (typeof target === 'string') {
     const existing = document.querySelector<HTMLElement>(target)
-    if (!existing) throw new Error(`eJibu target not found: ${target}`)
+    if (!existing) throw new Error(`Akilio target not found: ${target}`)
     return existing
   }
 
   const element = document.createElement('div')
-  element.setAttribute('data-ejibu-root', 'true')
+  element.setAttribute('data-akilio-root', 'true')
   document.body.appendChild(element)
   return element
 }
@@ -71,34 +71,34 @@ function parseBoolean(value: Nullable<string>, defaultValue = false): boolean {
   return ['1', 'true', 'yes', 'on'].includes(value.toLowerCase())
 }
 
-function parseTheme(value: Nullable<string>): EjibuThemeConfig | undefined {
+function parseTheme(value: Nullable<string>): AkilioThemeConfig | undefined {
   if (!value) return undefined
 
   try {
-    return JSON.parse(value) as EjibuThemeConfig
+    return JSON.parse(value) as AkilioThemeConfig
   } catch {
     return undefined
   }
 }
 
-function parseScriptOptions(script: HTMLScriptElement): EjibuVanillaOptions {
+function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
   const dataset = script.dataset
   const apiBaseUrl = dataset.apiBaseUrl || dataset.apiUrl
   const projectKey = dataset.projectKey
 
   if (!apiBaseUrl) {
-    throw new Error('Missing data-api-base-url on eJibu script tag')
+    throw new Error('Missing data-api-base-url on Akilio script tag')
   }
 
   if (!projectKey) {
-    throw new Error('Missing data-project-key on eJibu script tag')
+    throw new Error('Missing data-project-key on Akilio script tag')
   }
 
   return {
     apiBaseUrl,
     projectKey,
     locale: dataset.locale || document.documentElement.lang || 'en',
-    mode: (dataset.mode as EjibuMode | undefined) || 'hybrid',
+    mode: (dataset.mode as AkilioMode | undefined) || 'hybrid',
     defaultOpen: parseBoolean(dataset.defaultOpen),
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
@@ -120,9 +120,9 @@ function parseScriptOptions(script: HTMLScriptElement): EjibuVanillaOptions {
   }
 }
 
-function mount(options: EjibuVanillaOptions): EjibuVanillaInstance {
+function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
   if (typeof document === 'undefined') {
-    throw new Error('eJibu can only be mounted in a browser environment')
+    throw new Error('Akilio can only be mounted in a browser environment')
   }
 
   injectStyles()
@@ -134,16 +134,16 @@ function mount(options: EjibuVanillaOptions): EjibuVanillaInstance {
   const root = createRoot(element)
   const { target: _target, ...props } = options
 
-  root.render(<EjibuWidget {...props} />)
+  root.render(<AkilioWidget {...props} />)
 
-  const instance: EjibuVanillaInstance = {
+  const instance: AkilioVanillaInstance = {
     id,
     element,
     root,
     destroy: () => {
       root.unmount()
       instances.delete(id)
-      if (element.getAttribute('data-ejibu-root') === 'true') {
+      if (element.getAttribute('data-akilio-root') === 'true') {
         element.remove()
       }
     },
@@ -163,7 +163,7 @@ function destroyAll() {
   }
 }
 
-const api: EjibuVanillaApi = {
+const api: AkilioVanillaApi = {
   mount,
   init: mount,
   destroy,
@@ -171,18 +171,18 @@ const api: EjibuVanillaApi = {
 }
 
 if (typeof window !== 'undefined') {
-  window.Ejibu = api
+  window.Akilio = api
 
   const autoMount = () => {
     const script = document.currentScript as HTMLScriptElement | null
-    const candidate = script || document.querySelector<HTMLScriptElement>('script[data-ejibu-widget]')
+    const candidate = script || document.querySelector<HTMLScriptElement>('script[data-akilio-widget]')
     if (!candidate) return
     if (candidate.dataset.autoInit === 'false') return
 
     try {
       mount(parseScriptOptions(candidate))
     } catch (error) {
-      console.error('[eJibu] Widget initialization failed:', error)
+      console.error('[Akilio] Widget initialization failed:', error)
     }
   }
 

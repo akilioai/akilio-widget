@@ -1,12 +1,12 @@
 import type {
-  EjibuChatRequest,
-  EjibuChatResponse,
-  EjibuConversationResponse,
-  EjibuFeedbackRating,
-  EjibuProjectConfig,
+  AkilioChatRequest,
+  AkilioChatResponse,
+  AkilioConversationResponse,
+  AkilioFeedbackRating,
+  AkilioProjectConfig,
 } from '../types'
 
-export interface EjibuClientOptions {
+export interface AkilioClientOptions {
   apiBaseUrl: string
   fetchImpl?: typeof fetch
 }
@@ -27,16 +27,16 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
   return payload as T
 }
 
-export class EjibuClient {
+export class AkilioClient {
   private apiBaseUrl: string
   private fetchImpl: typeof fetch
 
-  constructor(options: EjibuClientOptions) {
+  constructor(options: AkilioClientOptions) {
     this.apiBaseUrl = options.apiBaseUrl
     this.fetchImpl = options.fetchImpl || fetch
   }
 
-  async getProjectConfig(projectKey: string): Promise<EjibuProjectConfig> {
+  async getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
     const response = await fetch(joinUrl(this.apiBaseUrl, `/api/v1/projects/${projectKey}/config/`), {
       method: 'GET',
       credentials: 'omit',
@@ -44,10 +44,10 @@ export class EjibuClient {
         Accept: 'application/json',
       },
     })
-    return parseJsonResponse<EjibuProjectConfig>(response)
+    return parseJsonResponse<AkilioProjectConfig>(response)
   }
 
-  async sendMessage(request: EjibuChatRequest): Promise<EjibuChatResponse> {
+  async sendMessage(request: AkilioChatRequest): Promise<AkilioChatResponse> {
     const response = await fetch(joinUrl(this.apiBaseUrl, '/api/v1/chat/'), {
       method: 'POST',
       credentials: 'omit',
@@ -57,10 +57,10 @@ export class EjibuClient {
       },
       body: JSON.stringify(request),
     })
-    return parseJsonResponse<EjibuChatResponse>(response)
+    return parseJsonResponse<AkilioChatResponse>(response)
   }
 
-  async getConversation(projectKey: string, conversationId: string): Promise<EjibuConversationResponse> {
+  async getConversation(projectKey: string, conversationId: string): Promise<AkilioConversationResponse> {
     const searchParams = new URLSearchParams({ project_key: projectKey })
     const response = await fetch(joinUrl(this.apiBaseUrl, `/api/v1/conversations/${conversationId}/?${searchParams}`), {
       method: 'GET',
@@ -69,13 +69,13 @@ export class EjibuClient {
         Accept: 'application/json',
       },
     })
-    return parseJsonResponse<EjibuConversationResponse>(response)
+    return parseJsonResponse<AkilioConversationResponse>(response)
   }
 
   async sendFeedback(params: {
     projectKey: string
     messageId: string
-    rating: EjibuFeedbackRating
+    rating: AkilioFeedbackRating
     comment?: string
     metadata?: Record<string, unknown>
   }): Promise<{ ok: boolean; feedback_id: string }> {

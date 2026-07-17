@@ -1,7 +1,7 @@
 {
-  "name": "@hachther/ejibu-widget",
+  "name": "@hachther/akilio-widget",
   "version": "0.1.0",
-  "description": "Embeddable React AI assistant widget for eJibu backend.",
+  "description": "Embeddable React AI assistant widget for Akilio backend.",
   "license": "UNLICENSED",
   "type": "module",
   "main": "dist/index.umd.min.cjs",
@@ -40,8 +40,8 @@
     "typescript": "^5.8.0",
     "vite": "^7.0.0"
   },
-  "unpkg": "dist/ejibu-widget.min.js",
-  "jsdelivr": "dist/ejibu-widget.min.js",
+  "unpkg": "dist/akilio-widget.min.js",
+  "jsdelivr": "dist/akilio-widget.min.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -49,6 +49,6 @@
       "require": "./dist/index.umd.min.cjs"
     },
     "./style.css": "./dist/style.css",
-    "./vanilla": "./dist/ejibu-widget.min.js"
+    "./vanilla": "./dist/akilio-widget.min.js"
   }
 }

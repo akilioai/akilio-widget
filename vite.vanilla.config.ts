@@ -30,7 +30,7 @@ export default defineConfig({
       entry: path.resolve(__dirname, 'src/vanilla.tsx'),
       name: 'Ejibu',
       formats: ['iife'],
-      fileName: () => 'ejibu-widget.min.js',
+      fileName: () => 'akilio-widget.min.js',
     },
     rollupOptions: {
       output: {

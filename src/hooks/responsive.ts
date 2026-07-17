@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-export const EJIBU_DESKTOP_QUERY = '(min-width: 1280px)'
+export const AKILIO_DESKTOP_QUERY = '(min-width: 1280px)'
 
-export function useIsDesktop(query = EJIBU_DESKTOP_QUERY): boolean {
+export function useIsDesktop(query = AKILIO_DESKTOP_QUERY): boolean {
   const [isDesktop, setIsDesktop] = useState(false)
 
   useEffect(() => {

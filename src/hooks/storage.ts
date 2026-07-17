@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import type { EjibuChatMessage } from '../types'
+import type { AkilioChatMessage } from '../types'
 
-export const MAX_EJIBU_HISTORY_MESSAGES = 60
+export const MAX_AKILIO_HISTORY_MESSAGES = 60
 
 export function safeJsonParse<T>(raw: string | null, fallback: T): T {
   if (!raw) return fallback
@@ -17,12 +17,12 @@ export function useLocalMessages(options: {
   enabled: boolean
   projectKey: string
   locale: string
-}): [EjibuChatMessage[], Dispatch<SetStateAction<EjibuChatMessage[]>>, string] {
+}): [AkilioChatMessage[], Dispatch<SetStateAction<AkilioChatMessage[]>>, string] {
   const storageKey = useMemo(
-    () => `ejibu:${options.projectKey}:${options.locale || 'default'}:messages:v1`,
+    () => `akilio:${options.projectKey}:${options.locale || 'default'}:messages:v1`,
     [options.projectKey, options.locale]
   )
-  const [messages, setMessages] = useState<EjibuChatMessage[]>([])
+  const [messages, setMessages] = useState<AkilioChatMessage[]>([])
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -31,14 +31,14 @@ export function useLocalMessages(options: {
       return
     }
 
-    const parsed = safeJsonParse<EjibuChatMessage[]>(window.localStorage.getItem(storageKey), [])
-    setMessages(Array.isArray(parsed) ? parsed.slice(-MAX_EJIBU_HISTORY_MESSAGES) : [])
+    const parsed = safeJsonParse<AkilioChatMessage[]>(window.localStorage.getItem(storageKey), [])
+    setMessages(Array.isArray(parsed) ? parsed.slice(-MAX_AKILIO_HISTORY_MESSAGES) : [])
     setLoaded(true)
   }, [options.enabled, storageKey])
 
   useEffect(() => {
     if (!options.enabled || !loaded || typeof window === 'undefined') return
-    window.localStorage.setItem(storageKey, JSON.stringify(messages.slice(-MAX_EJIBU_HISTORY_MESSAGES)))
+    window.localStorage.setItem(storageKey, JSON.stringify(messages.slice(-MAX_AKILIO_HISTORY_MESSAGES)))
   }, [messages, options.enabled, storageKey, loaded])
 
   return [messages, setMessages, storageKey]

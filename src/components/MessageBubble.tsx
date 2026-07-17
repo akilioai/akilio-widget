@@ -1,23 +1,23 @@
 import clsx from 'clsx'
-import type { EjibuChatMessage, EjibuFeedbackRating, EjibuSource } from '../types'
-import type { EjibuResolvedCopy } from '../lib/copy'
+import type { AkilioChatMessage, AkilioFeedbackRating, AkilioSource } from '../types'
+import type { AkilioResolvedCopy } from '../lib/copy'
 import { MarkdownAnswer } from './MarkdownAnswer'
 import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons'
 
-function normalizeSources(sources?: EjibuSource[]): EjibuSource[] {
+function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
   return Array.isArray(sources) ? sources.filter((source) => source?.title || source?.url) : []
 }
 
-function confidenceLabel(confidence: EjibuChatMessage['confidence']) {
+function confidenceLabel(confidence: AkilioChatMessage['confidence']) {
   if (typeof confidence === 'number') return `${Math.round(confidence * 100)}%`
   if (typeof confidence === 'string' && confidence.trim()) return confidence
   return null
 }
 
 interface MessageBubbleProps {
-  message: EjibuChatMessage
-  copy: EjibuResolvedCopy
-  onFeedback?: (message: EjibuChatMessage, rating: EjibuFeedbackRating) => void
+  message: AkilioChatMessage
+  copy: AkilioResolvedCopy
+  onFeedback?: (message: AkilioChatMessage, rating: AkilioFeedbackRating) => void
 }
 
 export function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps) {
@@ -26,28 +26,28 @@ export function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps)
   const confidence = confidenceLabel(message.confidence)
 
   return (
-    <div className={clsx('ejibu-message-row', isUser ? 'ejibu-message-row--user' : 'ejibu-message-row--assistant')}>
-      <div className={clsx('ejibu-bubble', isUser && 'ejibu-bubble--user', message.error && 'ejibu-bubble--error')}>
+    <div className={clsx('akilio-message-row', isUser ? 'akilio-message-row--user' : 'akilio-message-row--assistant')}>
+      <div className={clsx('akilio-bubble', isUser && 'akilio-bubble--user', message.error && 'akilio-bubble--error')}>
         {!isUser && !message.error && (
-          <div className="ejibu-bubble-meta">
-            <SparklesIcon className="ejibu-mini-icon" />
+          <div className="akilio-bubble-meta">
+            <SparklesIcon className="akilio-mini-icon" />
             <span>{copy.online}</span>
-            {confidence && <span className="ejibu-confidence">{confidence}</span>}
+            {confidence && <span className="akilio-confidence">{confidence}</span>}
           </div>
         )}
 
-        <div className={clsx('ejibu-answer', isUser && 'ejibu-answer--user')}>
+        <div className={clsx('akilio-answer', isUser && 'akilio-answer--user')}>
           {isUser ? <p>{message.content}</p> : <MarkdownAnswer content={message.content} />}
         </div>
 
         {!isUser && sources.length > 0 && (
-          <details className="ejibu-sources">
+          <details className="akilio-sources">
             <summary>
               {copy.sources} · {sources.length}
             </summary>
-            <div className="ejibu-sources-list">
+            <div className="akilio-sources-list">
               {sources.map((source, index) => (
-                <div key={`${source.url || source.title}-${index}`} className="ejibu-source-card">
+                <div key={`${source.url || source.title}-${index}`} className="akilio-source-card">
                   <strong>{source.title || 'Untitled source'}</strong>
                   {typeof source.section_path === 'string' && <span>{source.section_path}</span>}
                   {source.url && (
@@ -62,11 +62,11 @@ export function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps)
         )}
 
         {!isUser && !message.error && message.backendMessageId && (
-          <div className="ejibu-feedback">
+          <div className="akilio-feedback">
             <span>{message.feedback ? copy.feedbackThanks : copy.feedbackQuestion}</span>
             <button
               type="button"
-              className={clsx(message.feedback === 'up' && 'ejibu-feedback-active')}
+              className={clsx(message.feedback === 'up' && 'akilio-feedback-active')}
               onClick={() => onFeedback?.(message, 'up')}
               aria-label={copy.voteUp}
             >
@@ -74,7 +74,7 @@ export function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps)
             </button>
             <button
               type="button"
-              className={clsx(message.feedback === 'down' && 'ejibu-feedback-active')}
+              className={clsx(message.feedback === 'down' && 'akilio-feedback-active')}
               onClick={() => onFeedback?.(message, 'down')}
               aria-label={copy.voteDown}
             >
