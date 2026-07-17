@@ -53,16 +53,19 @@
 
 .akilio-launcher span {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   place-items: center;
+  overflow: hidden;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--akilio-primary), var(--akilio-accent));
+  background: #ffffff;
 }
 
-.akilio-launcher svg {
-  width: 17px;
-  height: 17px;
+.akilio-launcher-logo {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .akilio-launcher strong {
@@ -128,21 +131,35 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  border-radius: calc(var(--akilio-radius) - 6px);
-  background: linear-gradient(135deg, var(--akilio-primary), var(--akilio-accent), #7c3aed);
-  color: var(--akilio-primary-foreground);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--akilio-primary) 25%, transparent);
 }
 
 .akilio-logo {
-  width: 42px;
-  height: 42px;
+  width: 94px;
+  height: 34px;
 }
 
-.akilio-logo svg,
-.akilio-empty-icon svg {
-  width: 22px;
-  height: 22px;
+.akilio-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.akilio-empty-icon {
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(124, 58, 237, 0.12);
+  border-radius: calc(var(--akilio-radius) - 4px);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 18px 42px rgba(109, 40, 217, 0.16);
+}
+
+.akilio-empty-icon img {
+  display: block;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
 }
 
 .akilio-header-copy {
@@ -752,4 +769,11 @@
 }
 .akilio-root[data-akilio-color-mode="dark"] .akilio-composer-box:focus-within {
   background: #18181b;
+}
+
+@media (max-width: 420px) {
+  .akilio-logo {
+    width: 78px;
+    height: 30px;
+  }
 }

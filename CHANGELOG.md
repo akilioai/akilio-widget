@@ -1,3 +1,10 @@
+## 0.3.1
+
+- Replaced the generic sparkle branding with the official Akilio mark and wordmark.
+- Uses the compact mark in the floating launcher and empty state.
+- Uses the long wordmark in the chat header.
+- Added transparent, optimized logo assets for light and dark widget surfaces.
+
 ## 0.2.1
 
 - Fixed dark-mode textarea text and caret contrast.

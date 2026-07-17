@@ -4,6 +4,7 @@ import type { AkilioChatMessage, AkilioFeedbackRating } from '../types'
 import type { AkilioResolvedCopy } from '../lib/copy'
 import { CloseIcon, MoonIcon, SendIcon, SparklesIcon, SunIcon, TrashIcon } from './Icons'
 import { MessageBubble } from './MessageBubble'
+import { BrandLogo } from './BrandLogo'
 
 interface ChatPanelProps {
   open: boolean
@@ -78,7 +79,7 @@ function ThinkingBubble({ copy }: { copy: AkilioResolvedCopy }) {
 }
 
 function EmptyState({ copy, onSuggestion }: { copy: AkilioResolvedCopy; onSuggestion: (suggestion: string) => void }) {
-  return <div className="akilio-empty"><div className="akilio-empty-icon"><SparklesIcon /></div><h3>{copy.title}</h3><p>{copy.emptyState}</p><div className="akilio-suggestions">{copy.suggestions.slice(0, 4).map((suggestion) => <button key={suggestion} type="button" onClick={() => onSuggestion(suggestion)}>{suggestion}</button>)}</div></div>
+  return <div className="akilio-empty"><div className="akilio-empty-icon"><BrandLogo variant="mark" /></div><h3>{copy.title}</h3><p>{copy.emptyState}</p><div className="akilio-suggestions">{copy.suggestions.slice(0, 4).map((suggestion) => <button key={suggestion} type="button" onClick={() => onSuggestion(suggestion)}>{suggestion}</button>)}</div></div>
 }
 
 export function ChatPanel(props: ChatPanelProps) {
@@ -94,7 +95,7 @@ export function ChatPanel(props: ChatPanelProps) {
     <aside className={clsx('akilio-panel', isDesktop && 'akilio-panel--desktop', inline && 'akilio-panel--inline', open && 'akilio-panel--open')} aria-hidden={!open} aria-label={copy.title}>
       <div className="akilio-panel-glow" />
       <header className="akilio-panel-header">
-        <div className="akilio-logo"><SparklesIcon /></div>
+        <div className="akilio-logo"><BrandLogo variant="wordmark" /></div>
         <div className="akilio-header-copy"><div className="akilio-header-line"><h2>{copy.title}</h2><span className="akilio-online"><i />{copy.online}</span></div><p>{copy.description}</p></div>
         <div className="akilio-header-actions">{allowColorModeToggle && <button type="button" onClick={onToggleColorMode} title={colorMode === 'dark' ? copy.switchToLightMode : copy.switchToDarkMode} aria-label={colorMode === 'dark' ? copy.switchToLightMode : copy.switchToDarkMode}>{colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}</button>}<button type="button" onClick={onClear} title={copy.clearHistory} aria-label={copy.clearHistory}><TrashIcon /></button>{!inline && <button type="button" onClick={onClose} title={copy.close} aria-label={copy.close}><CloseIcon /></button>}</div>
       </header>

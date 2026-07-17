@@ -1,10 +1,10 @@
-import { SparklesIcon } from './Icons'
+import { BrandLogo } from './BrandLogo'
 
 export function Launcher({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button id="akilio-launcher" type="button" className="akilio-launcher" onClick={onClick}>
       <span>
-        <SparklesIcon />
+        <BrandLogo variant="mark" className="akilio-launcher-logo" />
       </span>
       <strong>{label}</strong>
     </button>
