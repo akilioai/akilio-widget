@@ -1,7 +1,25 @@
-export type AkilioMode = 'hybrid' | 'side-panel' | 'drawer'
+export type AkilioMode = 'floating' | 'inline' | 'side-panel' | 'drawer' | 'hybrid'
+export type AkilioColorMode = 'light' | 'dark' | 'system'
 export type AkilioLocale = string
 export type AkilioMessageRole = 'user' | 'assistant'
 export type AkilioFeedbackRating = 'up' | 'down'
+export type AkilioCredentialsMode = 'omit' | 'same-origin' | 'include'
+export type AkilioTokenProvider = () => string | null | undefined | Promise<string | null | undefined>
+
+export interface AkilioAuthConfig {
+  /** Bearer token issued by the Akilio backend for this widget/session. */
+  accessToken?: string
+  /** Async token resolver, useful when the host application refreshes short-lived tokens. */
+  getAccessToken?: AkilioTokenProvider
+  /** Optional API/widget key for deployments using key-based authentication. */
+  apiKey?: string
+  /** Header used for apiKey. Defaults to X-Akilio-Key. */
+  apiKeyHeader?: string
+  /** Authentication scheme used with accessToken. Defaults to Bearer. */
+  tokenScheme?: string
+  credentials?: AkilioCredentialsMode
+  headers?: Record<string, string>
+}
 
 export interface AkilioThemeConfig {
   primary?: string
@@ -16,6 +34,7 @@ export interface AkilioThemeConfig {
   zIndex?: number
   logoUrl?: string
   brandName?: string
+  colorMode?: AkilioColorMode
   [key: string]: unknown
 }
 
@@ -33,6 +52,7 @@ export interface AkilioSource {
   url?: string | null
   section_path?: unknown
   score?: number
+  excerpt?: string | null
 }
 
 export interface AkilioProjectConfig {
@@ -45,6 +65,9 @@ export interface AkilioProjectConfig {
   theme_config: AkilioThemeConfig
   default_language: string
   supported_languages: string[]
+  privacy_notice?: string
+  privacy_notice_url?: string
+  require_consent?: boolean
 }
 
 export interface AkilioChatRequest {
@@ -55,13 +78,10 @@ export interface AkilioChatRequest {
   channel?: string
   audience?: string
   product_area?: string
-  page?: {
-    url?: string
-    title?: string
-    [key: string]: unknown
-  }
+  page?: { url?: string; title?: string; [key: string]: unknown }
   anonymous_id?: string
   external_user_id?: string
+  consent?: { granted: boolean; granted_at?: string; notice_version?: string }
 }
 
 export interface AkilioChatResponse {
@@ -132,6 +152,13 @@ export interface AkilioCopyOverrides {
   requestFailed?: string
   configFailed?: string
   newChat?: string
+  privacyTitle?: string
+  privacyAccept?: string
+  privacyDecline?: string
+  privacyRequired?: string
+  privacyDefaultNotice?: string
+  switchToLightMode?: string
+  switchToDarkMode?: string
 }
 
 export interface AkilioWidgetProps {
@@ -139,6 +166,9 @@ export interface AkilioWidgetProps {
   projectKey: string
   locale?: AkilioLocale
   mode?: AkilioMode
+  colorMode?: AkilioColorMode
+  /** Show a header control that lets visitors override the configured/system theme. */
+  allowColorModeToggle?: boolean
   defaultOpen?: boolean
   persistOpenState?: boolean
   enableTour?: boolean
@@ -150,6 +180,15 @@ export interface AkilioWidgetProps {
   audience?: string
   productArea?: string
   pageContext?: AkilioPageContext | (() => AkilioPageContext)
+  auth?: AkilioAuthConfig
+  /** Convenience alias for auth.accessToken. */
+  accessToken?: string
+  privacyNotice?: string
+  privacyNoticeUrl?: string
+  requireConsent?: boolean
+  consentNoticeVersion?: string
+  initialConsent?: boolean
+  onConsentChange?: (granted: boolean) => void
   copy?: AkilioCopyOverrides
   theme?: AkilioThemeConfig
   className?: string

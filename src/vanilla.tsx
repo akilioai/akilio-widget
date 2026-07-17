@@ -1,7 +1,7 @@
 import React from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { AkilioWidget } from './AkilioWidget'
-import type { AkilioMode, AkilioThemeConfig, AkilioWidgetProps } from './types'
+import type { AkilioColorMode, AkilioMode, AkilioThemeConfig, AkilioWidgetProps } from './types'
 import driverCss from 'driver.js/dist/driver.css?inline'
 import widgetCss from './styles.css?inline'
 
@@ -98,7 +98,9 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     apiBaseUrl,
     projectKey,
     locale: dataset.locale || document.documentElement.lang || 'en',
-    mode: (dataset.mode as AkilioMode | undefined) || 'hybrid',
+    mode: (dataset.mode as AkilioMode | undefined) || 'floating',
+    colorMode: (dataset.colorMode as AkilioColorMode | undefined) || 'system',
+    allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
     defaultOpen: parseBoolean(dataset.defaultOpen),
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
@@ -106,6 +108,12 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     enableServerHistorySync: parseBoolean(dataset.enableServerHistorySync, true),
     anonymousId: dataset.anonymousId,
     externalUserId: dataset.externalUserId,
+    accessToken: dataset.accessToken || dataset.widgetToken,
+    auth: dataset.apiKey ? { apiKey: dataset.apiKey, apiKeyHeader: dataset.apiKeyHeader } : undefined,
+    privacyNotice: dataset.privacyNotice,
+    privacyNoticeUrl: dataset.privacyNoticeUrl,
+    requireConsent: parseBoolean(dataset.requireConsent),
+    consentNoticeVersion: dataset.consentNoticeVersion || 'v1',
     channel: dataset.channel || 'website',
     audience: dataset.audience || 'visitor',
     productArea: dataset.productArea,
@@ -194,4 +202,3 @@ if (typeof window !== 'undefined') {
 }
 
 export { mount, destroy, destroyAll }
-export default api

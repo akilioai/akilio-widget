@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import clsx from 'clsx'
 import type { AkilioChatMessage, AkilioFeedbackRating, AkilioSource } from '../types'
 import type { AkilioResolvedCopy } from '../lib/copy'
@@ -20,7 +21,7 @@ interface MessageBubbleProps {
   onFeedback?: (message: AkilioChatMessage, rating: AkilioFeedbackRating) => void
 }
 
-export function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps) {
+export const MessageBubble = memo(function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps) {
   const isUser = message.role === 'user'
   const sources = normalizeSources(message.sources)
   const confidence = confidenceLabel(message.confidence)
@@ -85,4 +86,4 @@ export function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps)
       </div>
     </div>
   )
-}
+})

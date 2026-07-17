@@ -1,393 +1,129 @@
-# Akilio React Widget
+# Akilio Widget
 
-Standalone frontend widget for the Akilio Django SaaS backend.
+Production React and standalone JavaScript widget for the Akilio backend.
 
-It supports two integration modes:
+## Included modes
 
-```txt
-1. React package integration
-2. Vanilla JavaScript / script-tag integration
-```
-
-Backend endpoints expected:
-
-```txt
-GET  /api/v1/projects/{project_key}/config/
-POST /api/v1/chat/
-GET  /api/v1/conversations/{conversation_id}/?project_key=ask_pk_xxx
-POST /api/v1/messages/{message_id}/feedback/
-```
-
-## Features
-
-```txt
-- Hybrid UX: persistent right panel on desktop, drawer overlay on mobile/tablet
-- Public project config loading from backend
-- Chat endpoint integration
-- Backend conversation ID persistence
-- Optional server history sync
-- LocalStorage message history
-- Answer feedback: useful / not useful
-- Source/citation display
-- Markdown rendering with syntax highlighting
-- Brand/theme config from backend Project.theme_config
-- Optional local copy/theme overrides
-- Driver.js app tour
-- Minified production build
-- React package build
-- Vanilla JS / script-tag build
-- No Next.js dependency
-- No Tailwind dependency in the package CSS
-```
-
-## Install for development
-
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Then open the Vite URL and make sure your backend is running.
+- `floating`: floating launcher with an overlay drawer.
+- `side-panel`: persistent desktop side panel with a mobile drawer fallback.
+- `inline`: renders inside the supplied container.
+- `hybrid`: backward-compatible alias for side panel on desktop and drawer on mobile.
+- `drawer`: backward-compatible floating drawer mode.
 
 ## Build
 
 ```bash
+npm install
+npm run typecheck
 npm run build
 ```
 
-This generates minified outputs:
+Production files:
 
-```txt
-dist/index.min.js              # React ESM package build
-dist/index.umd.min.cjs         # React UMD package build
-dist/index.d.ts                # TypeScript declarations
-dist/style.css                 # CSS for React package consumers
-dist/akilio-widget.min.js       # Vanilla JS browser build with CSS injected at runtime
-```
-
-The package build is minified through Vite/esbuild:
-
-```ts
-build: {
-  minify: 'esbuild',
-  cssMinify: true,
-  sourcemap: false
-}
-```
-
-## React usage
-
-```tsx
-import { EjibuWidget } from '@hachther/akilio-widget'
-import '@hachther/akilio-widget/style.css'
-
-export function App() {
-  return (
-    <>
-      <YourWebsite />
-
-      <EjibuWidget
-        apiBaseUrl="https://assist.hachther.com"
-        projectKey="ask_pk_xxx"
-        locale="en"
-        mode="hybrid"
-      />
-    </>
-  )
-}
-```
-
-## React usage with page context
-
-```tsx
-<EjibuWidget
-  apiBaseUrl="https://assist.hachther.com"
-  projectKey="ask_pk_xxx"
-  locale="fr"
-  channel="website"
-  audience="visitor"
-  pageContext={() => ({
-    url: window.location.href,
-    title: document.title,
-    productArea: 'public-website',
-  })}
-/>
-```
-
-The widget sends this backend request:
-
-```json
-{
-  "project_key": "ask_pk_xxx",
-  "conversation_id": "optional-existing-id",
-  "message": "How can I volunteer?",
-  "locale": "fr",
-  "channel": "website",
-  "audience": "visitor",
-  "page": {
-    "url": "https://example.org/volunteer",
-    "title": "Volunteer"
-  }
-}
-```
-
-## Vanilla JavaScript integration
-
-Use this for WordPress, static HTML, Webflow, plain PHP/Laravel templates, or any website that does not use React.
-
-After building, upload this file to your CDN or public assets:
-
-```txt
+```text
+dist/index.min.js
+dist/index.umd.min.cjs
+dist/index.d.ts
+dist/style.css
 dist/akilio-widget.min.js
 ```
 
-Then add this before `</body>`:
+## React
+
+```tsx
+import { AkilioWidget } from '@hachther/akilio-widget'
+import '@hachther/akilio-widget/style.css'
+
+<AkilioWidget
+  apiBaseUrl="https://api.akilio-ai.com"
+  projectKey="ask_pk_xxx"
+  mode="floating"
+  colorMode="system"
+  auth={{
+    getAccessToken: async () => sessionStorage.getItem('akilio_access_token'),
+  }}
+  requireConsent
+  privacyNotice="Questions are processed to provide an AI-generated answer."
+  privacyNoticeUrl="https://example.com/privacy"
+/>
+```
+
+Authentication supports:
+
+```tsx
+auth={{ accessToken: 'short-lived-jwt' }}
+auth={{ getAccessToken: refreshAndReturnToken }}
+auth={{ apiKey: 'widget-key', apiKeyHeader: 'X-Akilio-Key' }}
+auth={{ credentials: 'include' }}
+```
+
+The token resolver is evaluated for every request, so a host application can rotate short-lived backend tokens without remounting the widget.
+
+## Standalone script
 
 ```html
 <script
   data-akilio-widget
-  src="https://cdn.hachther.com/akilio/akilio-widget.min.js"
-  data-api-base-url="https://assist.hachther.com"
+  src="/assets/akilio-widget.min.js"
+  data-api-base-url="https://api.akilio-ai.com"
   data-project-key="ask_pk_xxx"
-  data-locale="fr"
-  data-mode="hybrid"
-  data-channel="website"
-  data-audience="visitor"
-  data-enable-tour="true">
+  data-mode="floating"
+  data-color-mode="system"
+  data-access-token="short-lived-widget-token"
+  data-require-consent="true"
+  data-privacy-notice="Questions are processed to provide an AI-generated answer."
+  data-privacy-notice-url="https://example.com/privacy">
 </script>
 ```
 
-The vanilla build bundles React, ReactDOM, Markdown rendering, syntax highlighting, Driver.js, and the widget CSS. The CSS is injected automatically at runtime, so the host website does not need to load `style.css` separately.
-
-## Vanilla JavaScript options
-
-Supported script attributes:
-
-```txt
-data-api-base-url="https://assist.hachther.com"      required
-data-project-key="ask_pk_xxx"                       required
-data-locale="fr"                                    optional, default: html lang or en
-data-mode="hybrid"                                  optional: hybrid | side-panel | drawer
-data-default-open="false"                           optional
-data-persist-open-state="true"                      optional
-data-enable-tour="true"                             optional
-data-enable-local-history="true"                    optional
-data-enable-server-history-sync="true"              optional
-data-anonymous-id="visitor-123"                     optional
-data-external-user-id="user-123"                    optional
-data-channel="website"                              optional
-data-audience="visitor"                             optional
-data-product-area="public-website"                  optional
-data-theme='{"primary":"#0891b2","radius":"22px"}' optional JSON
-```
-
-Boolean values can be:
-
-```txt
-true, false, 1, 0, yes, no, on, off
-```
-
-## Manual vanilla mounting
-
-Disable automatic initialization:
+For an inline widget:
 
 ```html
-<script src="https://cdn.hachther.com/akilio/akilio-widget.min.js" data-auto-init="false"></script>
-```
-
-Then mount manually:
-
-```html
-<div id="akilio-root"></div>
-
+<div id="support-assistant" style="height: 680px"></div>
+<script src="/assets/akilio-widget.min.js" data-auto-init="false"></script>
 <script>
-  window.Ejibu.mount({
-    target: '#akilio-root',
-    apiBaseUrl: 'https://assist.hachther.com',
+  window.Akilio.mount({
+    target: '#support-assistant',
+    apiBaseUrl: 'https://api.akilio-ai.com',
     projectKey: 'ask_pk_xxx',
-    locale: 'en',
-    mode: 'hybrid',
-    channel: 'website',
-    audience: 'visitor',
-    pageContext: function () {
-      return {
-        url: window.location.href,
-        title: document.title,
-        productArea: 'public-website'
-      }
-    },
-    theme: {
-      primary: '#0891b2',
-      accent: '#2563eb',
-      radius: '22px',
-      launcherLabel: 'Ask Akilio'
-    }
+    mode: 'inline',
+    colorMode: 'system',
+    accessToken: 'short-lived-widget-token'
   })
 </script>
 ```
 
-The returned instance can be destroyed:
+Supported authentication attributes are `data-access-token`, `data-widget-token`, `data-api-key`, and `data-api-key-header`.
 
-```js
-const instance = window.Ejibu.mount({
-  apiBaseUrl: 'https://assist.hachther.com',
-  projectKey: 'ask_pk_xxx'
-})
+## Backend contract
 
-instance.destroy()
-```
-
-Or globally:
-
-```js
-window.Ejibu.destroy(instance.id)
-window.Ejibu.destroyAll()
-```
-
-## WordPress integration
-
-For a quick WordPress pilot, inject the script through a header/footer scripts plugin or the theme footer:
-
-```html
-<script
-  data-akilio-widget
-  src="https://cdn.hachther.com/akilio/akilio-widget.min.js"
-  data-api-base-url="https://assist.hachther.com"
-  data-project-key="ask_pk_obnl_xxx"
-  data-locale="fr"
-  data-mode="hybrid"
-  data-channel="website"
-  data-audience="visitor">
-</script>
-```
-
-For production, a small WordPress plugin should expose these fields in the admin:
-
-```txt
-- Project key
-- API base URL
-- Language
-- Widget mode
-- Theme color
-- Enable/disable tour
-```
-
-## Theme config from backend
-
-The Django backend `Project.theme_config` can contain:
-
-```json
-{
-  "primary": "#0891b2",
-  "accent": "#2563eb",
-  "primaryForeground": "#ffffff",
-  "radius": "22px",
-  "panelWidth": 440,
-  "zIndex": 2147483000,
-  "launcherLabel": "Ask Akilio"
-}
-```
-
-You can also override locally in React:
-
-```tsx
-<EjibuWidget
-  apiBaseUrl="https://assist.hachther.com"
-  projectKey="ask_pk_xxx"
-  theme={{
-    primary: '#16a34a',
-    accent: '#0f766e',
-    launcherLabel: 'Ask our assistant',
-  }}
-/>
-```
-
-Or in vanilla JS:
-
-```html
-<script
-  data-akilio-widget
-  src="https://cdn.hachther.com/akilio/akilio-widget.min.js"
-  data-api-base-url="https://assist.hachther.com"
-  data-project-key="ask_pk_xxx"
-  data-theme='{"primary":"#16a34a","accent":"#0f766e","launcherLabel":"Ask us"}'>
-</script>
-```
-
-## Feedback endpoint
-
-When a user clicks useful / not useful, the widget calls:
-
-```http
+```text
+GET  /api/v1/projects/{project_key}/config/
+POST /api/v1/chat/
+GET  /api/v1/conversations/{conversation_id}/?project_key=...
 POST /api/v1/messages/{message_id}/feedback/
 ```
 
-Body:
+Every request uses the configured authentication headers. Chat requests also include consent metadata when available.
 
-```json
-{
-  "project_key": "ask_pk_xxx",
-  "rating": "up",
-  "comment": "",
-  "metadata": {
-    "conversation_id": "...",
-    "locale": "en",
-    "page": {
-      "url": "https://...",
-      "title": "..."
-    }
-  }
-}
+## Rendering performance
+
+The composer maintains its own local input state. Typing therefore does not update the widget root or re-render the message history. Message bubbles and Markdown answers are memoized, and automatic scrolling depends on message count rather than text input changes.
+
+Local history retains the latest 60 messages. Server history is restored from the persisted conversation ID when the local message cache is empty.
+
+
+## Manual light/dark switch
+
+The widget displays an accessible light/dark toggle in its header by default. The visitor's choice is persisted per project in local storage. When no manual choice exists, `colorMode="system"` follows the operating-system preference.
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.example.com"
+  projectKey="project-key"
+  colorMode="system"
+  allowColorModeToggle
+/>
 ```
 
-## Backend CORS / allowed domains
-
-The backend validates the request origin against the project allowed domains. For local dev, add the Vite dev origin/domain to your Akilio project configuration.
-
-Example origins/domains to allow during development:
-
-```txt
-localhost:5173
-127.0.0.1:5173
-```
-
-For a production vanilla integration, add the website domain, for example:
-
-```txt
-example.org
-www.example.org
-```
-
-## Fix: `ReferenceError: Can\'t find variable: process`
-
-The vanilla bundle is built with browser-safe replacements for Node globals:
-
-```ts
-define: {
-  'process.env.NODE_ENV': '"production"',
-  'process.env': '{"NODE_ENV":"production"}',
-  process: '{"env":{"NODE_ENV":"production"}}',
-  global: 'globalThis',
-}
-```
-
-If you see this error after deploying `akilio-widget.min.js`, rebuild and redeploy the latest file from `dist/akilio-widget.min.js`. Also clear CDN/browser cache, because the old bundle may still be served.
-
-```bash
-npm run build
-grep -n "process.env" dist/akilio-widget.min.js || true
-grep -n "process" dist/akilio-widget.min.js | head || true
-```
-
-For a plain HTML site, do not load the React library build. Use only:
-
-```html
-<script
-  data-akilio-widget
-  src="https://cdn.akilio.ai/akilio/v1/akilio-widget.min.js"
-  data-api-base-url="https://api.akilio.ai"
-  data-project-key="ask_pk_xxx"
-  data-locale="fr">
-</script>
-```
+For the standalone build, use `data-allow-color-mode-toggle="true"`. Set the React prop or data attribute to `false` to hide the control.

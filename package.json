@@ -1,6 +1,6 @@
 {
   "name": "@hachther/akilio-widget",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Embeddable React AI assistant widget for Akilio backend.",
   "license": "UNLICENSED",
   "type": "module",
@@ -17,7 +17,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "npm run build:react && npm run build:vanilla",
-    "build:react": "tsc -p tsconfig.build.json && vite build",
+    "build:react": "vite build && tsc -p tsconfig.build.json",
     "build:vanilla": "vite build --config vite.vanilla.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

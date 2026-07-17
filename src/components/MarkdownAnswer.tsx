@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import ReactMarkdown from 'react-markdown'
 import rehypeHighlight from 'rehype-highlight'
 
@@ -10,10 +11,10 @@ function formatRawLinks(value: string): string {
   })
 }
 
-export function MarkdownAnswer({ content }: { content: string }) {
+export const MarkdownAnswer = memo(function MarkdownAnswer({ content }: { content: string }) {
   return (
     <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
       {formatRawLinks(content)}
     </ReactMarkdown>
   )
-}
+})

@@ -35,8 +35,9 @@ export default defineConfig(({ mode }) => {
           sourcemap: false,
           lib: {
             entry: path.resolve(__dirname, 'src/index.ts'),
-            name: 'EjibuWidget',
-            fileName: (format) => (format === 'es' ? 'index.min' : 'index.umd.min'),
+            name: 'AkilioWidget',
+            cssFileName: 'style',
+            fileName: (format) => (format === 'es' ? 'index.min.js' : 'index.umd.min.cjs'),
             formats: ['es', 'umd'],
           },
           rollupOptions: {
