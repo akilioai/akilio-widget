@@ -56,6 +56,8 @@ export function AkilioWidget({ apiBaseUrl, projectKey, locale='en', mode='floati
   const [loading, setLoading] = useState(false)
   const [messages, setMessages] = useLocalMessages({ enabled:enableLocalHistory, projectKey, locale })
   const [conversationId, setConversationId] = useLocalString({ enabled:enableLocalHistory, key:`akilio:${projectKey}:${locale}:conversation-id:v2` })
+  const defaultWidgetSubject = useMemo(() => createMessageId(), [projectKey])
+  const [generatedSubject] = useLocalString({ enabled:true, key:`akilio:${projectKey}:widget-subject:v1`, initialValue:defaultWidgetSubject })
   const [storedOpen, setStoredOpen] = useLocalString({ enabled:persistOpenState, key:`akilio:${projectKey}:panel-open:v2`, initialValue:defaultOpen ? 'true' : '' })
   const [storedConsent, setStoredConsent] = useLocalString({ enabled:true, key:`akilio:${projectKey}:consent:${consentNoticeVersion}` , initialValue:initialConsent ? 'true' : '' })
   const [openState, setOpenState] = useState(defaultOpen)
@@ -75,6 +77,8 @@ export function AkilioWidget({ apiBaseUrl, projectKey, locale='en', mode='floati
   const effectivePrivacyNotice = privacyNotice || projectConfig?.privacy_notice || ''
   const effectivePrivacyUrl = privacyNoticeUrl || projectConfig?.privacy_notice_url
   const consentGranted = storedConsent === 'true'
+  const widgetSubject = externalUserId || anonymousId || generatedSubject || undefined
+
 
   const setOpen = useCallback((value:boolean) => { if (inline) return; setOpenState(value); if (persistOpenState) setStoredOpen(value ? 'true' : ''); onOpenChange?.(value) }, [inline, onOpenChange, persistOpenState, setStoredOpen])
   const setConsent = useCallback((value:boolean) => { setStoredConsent(value ? 'true' : ''); onConsentChange?.(value) }, [onConsentChange, setStoredConsent])
@@ -95,13 +99,34 @@ export function AkilioWidget({ apiBaseUrl, projectKey, locale='en', mode='floati
   useBodyPush(panelOpen, desktopPanel && legacySidePanel)
   useTour(enableTour, copy.title, copy.description, !inline)
 
-  useEffect(() => { let cancelled=false; client.getProjectConfig(projectKey).then((config) => { if (!cancelled) { setProjectConfig(config); setConfigError(null) } }).catch((error:Error) => { if (!cancelled) { setConfigError(error.message); onError?.(error) } }); return () => { cancelled=true } }, [client, onError, projectKey])
   useEffect(() => {
-    if (!enableServerHistorySync || !conversationId || messages.length > 0) return
     let cancelled=false
-    client.getConversation(projectKey, conversationId).then((conversation) => { if (cancelled) return; setMessages(conversation.messages.map((message) => ({ id:message.id, backendMessageId:message.role === 'assistant' ? message.id : undefined, conversationId:conversation.id, role:message.role, content:message.content, sources:message.sources || [], confidence:message.confidence, createdAt:message.created_at })).slice(-MAX_AKILIO_HISTORY_MESSAGES)) }).catch(() => setConversationId(''))
+    client.getProjectConfig(projectKey)
+      .then((config) => {
+        if (!cancelled) {
+          setProjectConfig(config)
+          setConfigError(null)
+        }
+      })
+      .catch((error:Error) => {
+        if (!cancelled) {
+          setConfigError(error.message)
+          onError?.(error)
+        }
+      })
     return () => { cancelled=true }
-  }, [client, conversationId, enableServerHistorySync, messages.length, projectKey, setConversationId, setMessages])
+  }, [client, onError, projectKey])
+
+  useEffect(() => {
+    if (!widgetSubject) return
+    client.prepareWidgetToken(projectKey, widgetSubject).catch((error:Error) => onError?.(error))
+  }, [client, onError, projectKey, widgetSubject])
+  useEffect(() => {
+    if (!enableServerHistorySync || !widgetSubject || !conversationId || messages.length > 0) return
+    let cancelled=false
+    client.getConversation(projectKey, widgetSubject, conversationId).then((conversation) => { if (cancelled) return; setMessages(conversation.messages.map((message) => ({ id:message.id, backendMessageId:message.role === 'assistant' ? message.id : undefined, conversationId:conversation.id, role:message.role, content:message.content, sources:message.sources || [], confidence:message.confidence, createdAt:message.created_at })).slice(-MAX_AKILIO_HISTORY_MESSAGES)) }).catch(() => setConversationId(''))
+    return () => { cancelled=true }
+  }, [client, conversationId, enableServerHistorySync, messages.length, projectKey, setConversationId, setMessages, widgetSubject])
 
   const clearHistory = useCallback(() => { setMessages([]); setConversationId('') }, [setConversationId, setMessages])
   const submit = useCallback(async (trimmed:string) => {
@@ -110,18 +135,18 @@ export function AkilioWidget({ apiBaseUrl, projectKey, locale='en', mode='floati
     const userMessage:AkilioChatMessage = { id:createMessageId(), role:'user', content:trimmed, createdAt:nowIso(), conversationId:conversationId || undefined }
     setMessages((current) => [...current, userMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)); onMessage?.(userMessage); setLoading(true)
     try {
-      const response = await client.sendMessage({ project_key:projectKey, conversation_id:conversationId || undefined, message:trimmed, locale, channel:channel || context.channel || 'docs', audience:audience || context.audience, product_area:productArea || context.productArea, page:{ url:context.url, title:context.title, ...(context.metadata || {}) }, anonymous_id:anonymousId, external_user_id:externalUserId, consent:{ granted:consentGranted, granted_at:consentGranted ? nowIso() : undefined, notice_version:consentNoticeVersion } })
+      const response = await client.sendMessage(projectKey, widgetSubject, { project_key:projectKey, conversation_id:conversationId || undefined, message:trimmed, locale, channel:channel || context.channel || 'docs', audience:audience || context.audience, product_area:productArea || context.productArea, page:{ url:context.url, title:context.title, ...(context.metadata || {}) }, anonymous_id:anonymousId, external_user_id:externalUserId, consent:{ granted:consentGranted, granted_at:consentGranted ? nowIso() : undefined, notice_version:consentNoticeVersion } })
       setConversationId(response.conversation_id); const assistantMessage=mapBackendMessage(response); setMessages((current) => [...current, assistantMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)); onMessage?.(assistantMessage)
     } catch (error) {
       const err=error instanceof Error ? error : new Error(copy.requestFailed); const errorMessage: AkilioChatMessage = { id:createMessageId(), role:'assistant', content:err.message || copy.requestFailed, createdAt:nowIso(), error:true }; setMessages((current) => [...current, errorMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)); onError?.(err)
     } finally { setLoading(false) }
-  }, [anonymousId, audience, channel, client, consentGranted, consentNoticeVersion, conversationId, copy.requestFailed, effectiveRequireConsent, externalUserId, loading, locale, onError, onMessage, pageContext, productArea, projectKey, setConversationId, setMessages])
+  }, [anonymousId, audience, channel, client, consentGranted, consentNoticeVersion, conversationId, copy.requestFailed, effectiveRequireConsent, externalUserId, loading, locale, onError, onMessage, pageContext, productArea, projectKey, setConversationId, setMessages, widgetSubject])
 
   const sendFeedback = useCallback(async (message:AkilioChatMessage, rating:AkilioFeedbackRating) => {
     if (!message.backendMessageId) return
     setMessages((current) => current.map((item) => item.id === message.id ? { ...item, feedback:rating } : item))
-    try { await client.sendFeedback({ projectKey, messageId:message.backendMessageId, rating, metadata:{ conversation_id:message.conversationId || conversationId, locale, page:getCurrentPageContext(pageContext) } }) } catch (error) { onError?.(error instanceof Error ? error : new Error('Feedback request failed')) }
-  }, [client, conversationId, locale, onError, pageContext, projectKey, setMessages])
+    try { await client.sendFeedback({ projectKey, subject:widgetSubject, messageId:message.backendMessageId, rating, metadata:{ conversation_id:message.conversationId || conversationId, locale, page:getCurrentPageContext(pageContext) } }) } catch (error) { onError?.(error instanceof Error ? error : new Error('Feedback request failed')) }
+  }, [client, conversationId, locale, onError, pageContext, projectKey, setMessages, widgetSubject])
 
   return <div className={clsx('akilio-root', className)} style={styleVars as CSSProperties} data-akilio-mode={inline ? 'inline' : desktopPanel ? 'side-panel' : 'floating'} data-akilio-color-mode={effectiveColorMode}>
     {!inline && <Launcher label={copy.launcher} onClick={() => setOpen(true)} />}

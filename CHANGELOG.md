@@ -16,3 +16,14 @@
 - Isolated composer state and memoized message/Markdown rendering to prevent input latency as history grows.
 - Corrected package output names to match package exports.
 - Retained project title, placeholder, starter questions, theme settings, citations, feedback, and local/server history support.
+
+## 0.3.0 - Widget bearer authentication
+
+- Automatically requests a short-lived widget token from `POST /api/v1/projects/{public_key}/widget-token/`.
+- Creates and persists a stable browser subject when no `anonymousId` or `externalUserId` is supplied.
+- Uses the issued bearer token for chat, conversation retrieval/deletion, and feedback.
+- Tracks `expires_in` and refreshes the token before expiration.
+- Deduplicates concurrent token requests.
+- Retries an authenticated request once with a fresh token after HTTP 401.
+- Stores short-lived tokens in `sessionStorage`, with an in-memory fallback when storage is unavailable.
+- Preserves host-managed `accessToken` and `getAccessToken` overrides.

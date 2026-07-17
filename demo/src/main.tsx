@@ -1,6 +1,6 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { AkilioWidget } from '../../src'
+import { EjibuWidget } from '../../src'
 import '../../src/styles.css'
 import './styles.css'
 
@@ -28,7 +28,7 @@ function App() {
 }`}</pre>
       </section>
 
-      <AkilioWidget
+      <EjibuWidget
         apiBaseUrl={import.meta.env.VITE_AKILIO_API_BASE_URL || 'http://localhost:8000'}
         projectKey={import.meta.env.VITE_AKILIO_PROJECT_KEY || 'ask_pk_replace_me'}
         locale={import.meta.env.VITE_AKILIO_LOCALE || 'en'}
@@ -40,9 +40,6 @@ function App() {
           channel: 'demo',
           audience: 'visitor',
         })}
-        auth={{
-          apiKey: import.meta.env.VITE_AKILIO_API_KEY || 'ak_1234567890abcdef',
-        }}
       />
     </main>
   )

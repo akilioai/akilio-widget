@@ -127,3 +127,56 @@ The widget displays an accessible light/dark toggle in its header by default. Th
 ```
 
 For the standalone build, use `data-allow-color-mode-toggle="true"`. Set the React prop or data attribute to `false` to hide the control.
+
+## Widget authentication flow
+
+By default, the widget now implements the Akilio Public API bootstrap flow automatically:
+
+1. Load public configuration from `GET /api/v1/projects/{public_key}/config/`.
+2. Create or reuse a stable browser subject.
+3. Request a short-lived token from `POST /api/v1/projects/{public_key}/widget-token/`.
+4. Send `Authorization: Bearer <token>` to chat, conversation, and feedback endpoints.
+5. Refresh the token before `expires_in` elapses, and retry once after an HTTP 401.
+
+No token configuration is required for a normal public widget:
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.akilio-ai.com"
+  projectKey="your-public-project-key"
+/>
+```
+
+Use a known subject when the host application has one:
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.akilio-ai.com"
+  projectKey="your-public-project-key"
+  externalUserId="customer-123"
+/>
+```
+
+Host-managed tokens remain supported and take precedence over automatic issuance:
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.akilio-ai.com"
+  projectKey="your-public-project-key"
+  auth={{ getAccessToken: refreshAndReturnToken }}
+/>
+```
+
+Advanced token controls:
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.akilio-ai.com"
+  projectKey="your-public-project-key"
+  auth={{
+    autoIssueWidgetToken: true,
+    tokenRefreshLeewaySeconds: 30,
+    onWidgetToken: ({ expiresAt }) => console.debug('Akilio token expires at', expiresAt),
+  }}
+/>
+```

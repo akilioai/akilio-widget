@@ -6,6 +6,12 @@ export type AkilioFeedbackRating = 'up' | 'down'
 export type AkilioCredentialsMode = 'omit' | 'same-origin' | 'include'
 export type AkilioTokenProvider = () => string | null | undefined | Promise<string | null | undefined>
 
+export interface AkilioIssuedWidgetToken {
+  token: string
+  tokenType: string
+  expiresAt: number
+}
+
 export interface AkilioAuthConfig {
   /** Bearer token issued by the Akilio backend for this widget/session. */
   accessToken?: string
@@ -19,6 +25,12 @@ export interface AkilioAuthConfig {
   tokenScheme?: string
   credentials?: AkilioCredentialsMode
   headers?: Record<string, string>
+  /** Automatically issue and refresh a short-lived widget token. Defaults to true when no host token is supplied. */
+  autoIssueWidgetToken?: boolean
+  /** Refresh the widget token this many seconds before expiry. Defaults to 30 seconds. */
+  tokenRefreshLeewaySeconds?: number
+  /** Called whenever the API issues or refreshes a widget token. */
+  onWidgetToken?: (token: AkilioIssuedWidgetToken) => void
 }
 
 export interface AkilioThemeConfig {
@@ -82,6 +94,13 @@ export interface AkilioChatRequest {
   anonymous_id?: string
   external_user_id?: string
   consent?: { granted: boolean; granted_at?: string; notice_version?: string }
+}
+
+
+export interface AkilioWidgetTokenResponse {
+  token: string
+  token_type?: string
+  expires_in: number
 }
 
 export interface AkilioChatResponse {
