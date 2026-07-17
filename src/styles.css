@@ -691,7 +691,21 @@
 .akilio-composer textarea:disabled { cursor: not-allowed; opacity: .65; }
 
 /* Accessible focus and reduced motion */
-.akilio-root button:focus-visible, .akilio-root textarea:focus-visible, .akilio-root a:focus-visible, .akilio-root input:focus-visible { outline: 3px solid color-mix(in srgb, var(--akilio-primary) 45%, transparent); outline-offset: 2px; }
+/* Keep keyboard focus visible on controls without drawing a square outline around
+   the textarea. The rounded composer container provides the textarea focus ring. */
+.akilio-root button:focus-visible,
+.akilio-root a:focus-visible,
+.akilio-root input:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--akilio-primary) 45%, transparent);
+  outline-offset: 2px;
+}
+
+.akilio-root .akilio-composer textarea:focus,
+.akilio-root .akilio-composer textarea:focus-visible {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
 @media (prefers-reduced-motion: reduce) { .akilio-root *, .akilio-root *::before, .akilio-root *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 
 /* Dark mode: explicit or operating-system driven */

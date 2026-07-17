@@ -1,3 +1,8 @@
+## 0.3.2
+
+- Removed the native square focus outline from the composer textarea.
+- Preserved an accessible focus indication on the rounded composer container.
+
 ## 0.3.1
 
 - Replaced the generic sparkle branding with the official Akilio mark and wordmark.
