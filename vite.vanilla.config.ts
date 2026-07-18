@@ -28,7 +28,7 @@ export default defineConfig({
     sourcemap: false,
     lib: {
       entry: path.resolve(__dirname, 'src/vanilla.tsx'),
-      name: 'Ejibu',
+      name: 'Akilio',
       formats: ['iife'],
       fileName: () => 'akilio-widget.min.js',
     },
@@ -37,6 +37,9 @@ export default defineConfig({
         compact: true,
         intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
       },
+      globals: {
+        'react/jsx-runtime': 'ReactJSXRuntime',
+      }
     },
   },
 })

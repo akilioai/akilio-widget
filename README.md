@@ -31,18 +31,33 @@ dist/akilio-widget.min.js
 ## React
 
 ```tsx
-import { AkilioWidget } from '@hachther/akilio-widget'
-import '@hachther/akilio-widget/style.css'
+import { AkilioWidget } from '@hachther/akilio-widget';
+import '@hachther/akilio-widget/style.css';
 
 <AkilioWidget
-  projectKey="ask_pk_xxx"
-  mode="floating"
-  colorMode="system"
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='ask_pk_xxx'
+  mode='floating'
+  colorMode='system'
+  auth={{
+    getAccessToken: async () => sessionStorage.getItem('akilio_access_token'),
+  }}
   requireConsent
-  privacyNotice="Questions are processed to provide an AI-generated answer."
-  privacyNoticeUrl="https://example.com/privacy"
-/>
+  privacyNotice='Questions are processed to provide an AI-generated answer.'
+  privacyNoticeUrl='https://example.com/privacy'
+/>;
 ```
+
+Authentication supports:
+
+```tsx
+auth={{ accessToken: 'short-lived-jwt' }}
+auth={{ getAccessToken: refreshAndReturnToken }}
+auth={{ apiKey: 'widget-key', apiKeyHeader: 'X-Akilio-Key' }}
+auth={{ credentials: 'include' }}
+```
+
+The token resolver is evaluated for every request, so a host application can rotate short-lived backend tokens without remounting the widget.
 
 ## Standalone script
 
@@ -50,15 +65,15 @@ import '@hachther/akilio-widget/style.css'
 <script
   data-akilio-widget
   src="/assets/akilio-widget.min.js"
-  data-api-base-url="https://app.akilio-ai.com"
+  data-api-base-url="https://api.akilio-ai.com"
   data-project-key="ask_pk_xxx"
   data-mode="floating"
   data-color-mode="system"
   data-access-token="short-lived-widget-token"
   data-require-consent="true"
   data-privacy-notice="Questions are processed to provide an AI-generated answer."
-  data-privacy-notice-url="https://example.com/privacy">
-</script>
+  data-privacy-notice-url="https://example.com/privacy"
+></script>
 ```
 
 For an inline widget:
@@ -73,8 +88,8 @@ For an inline widget:
     projectKey: 'ask_pk_xxx',
     mode: 'inline',
     colorMode: 'system',
-    accessToken: 'short-lived-widget-token'
-  })
+    accessToken: 'short-lived-widget-token',
+  });
 </script>
 ```
 
@@ -97,16 +112,15 @@ The composer maintains its own local input state. Typing therefore does not upda
 
 Local history retains the latest 60 messages. Server history is restored from the persisted conversation ID when the local message cache is empty.
 
-
 ## Manual light/dark switch
 
 The widget displays an accessible light/dark toggle in its header by default. The visitor's choice is persisted per project in local storage. When no manual choice exists, `colorMode="system"` follows the operating-system preference.
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.example.com"
-  projectKey="project-key"
-  colorMode="system"
+  apiBaseUrl='https://api.example.com'
+  projectKey='project-key'
+  colorMode='system'
   allowColorModeToggle
 />
 ```
@@ -127,8 +141,8 @@ No token configuration is required for a normal public widget:
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.akilio-ai.com"
-  projectKey="your-public-project-key"
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='your-public-project-key'
 />
 ```
 
@@ -136,9 +150,9 @@ Use a known subject when the host application has one:
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.akilio-ai.com"
-  projectKey="your-public-project-key"
-  externalUserId="customer-123"
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='your-public-project-key'
+  externalUserId='customer-123'
 />
 ```
 
@@ -146,8 +160,8 @@ Host-managed tokens remain supported and take precedence over automatic issuance
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.akilio-ai.com"
-  projectKey="your-public-project-key"
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='your-public-project-key'
   auth={{ getAccessToken: refreshAndReturnToken }}
 />
 ```
@@ -156,12 +170,35 @@ Advanced token controls:
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.akilio-ai.com"
-  projectKey="your-public-project-key"
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='your-public-project-key'
   auth={{
     autoIssueWidgetToken: true,
     tokenRefreshLeewaySeconds: 30,
-    onWidgetToken: ({ expiresAt }) => console.debug('Akilio token expires at', expiresAt),
+    onWidgetToken: ({ expiresAt }) =>
+      console.debug('Akilio token expires at', expiresAt),
   }}
 />
 ```
+
+## Next.js (App Router)
+
+Render the widget from a Client Component because it uses browser functionality after hydration:
+
+```tsx
+'use client';
+
+import { AkilioWidget } from '@hachther/akilio-widget';
+import '@hachther/akilio-widget/style.css';
+
+export function AkilioAssistant() {
+  return (
+    <AkilioWidget
+      apiBaseUrl={process.env.NEXT_PUBLIC_AKILIO_API_URL!}
+      projectKey={process.env.NEXT_PUBLIC_AKILIO_PROJECT_KEY!}
+    />
+  );
+}
+```
+
+The package itself is now safe to import in an SSR module. The component must still be rendered beneath a `use client` boundary. A dynamic import with `ssr: false` is optional, not required.

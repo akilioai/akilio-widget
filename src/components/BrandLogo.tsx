@@ -1,20 +1,12 @@
-import markUrl from '../assets/akilio-mark.svg'
-import wordmarkUrl from '../assets/akilio-wordmark.svg'
+import AkilioMark from "../logos/AkilioMark";
+import AkilioWordmark from "../logos/AkilioWordmark";
 
 interface BrandLogoProps {
-  variant?: 'mark' | 'wordmark'
-  className?: string
+  variant?: 'mark' | 'wordmark';
+  className?: string;
 }
 
 export function BrandLogo({ variant = 'mark', className }: BrandLogoProps) {
-  const wordmark = variant === 'wordmark'
-  return (
-    <img
-      className={className}
-      src={wordmark ? wordmarkUrl : markUrl}
-      alt={wordmark ? 'Akilio' : ''}
-      aria-hidden={wordmark ? undefined : true}
-      draggable={false}
-    />
-  )
+  const wordmark = variant === 'wordmark';
+  return wordmark ? <AkilioWordmark className={className} /> : <AkilioMark className={className} />;
 }

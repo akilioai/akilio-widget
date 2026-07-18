@@ -1,20 +1,25 @@
-import { memo } from 'react'
-import ReactMarkdown from 'react-markdown'
-import rehypeHighlight from 'rehype-highlight'
+import { memo } from 'react';
+import ReactMarkdown from 'react-markdown';
+import rehypeHighlight from 'rehype-highlight';
 
 function formatRawLinks(value: string): string {
-  const urlRegex = /(?<!\]\(|\]\(<|href=["']|src=["'])(https?:\/\/[^\s<>"')]+)(?![^[]*\]\))/g
+  const urlRegex =
+    /(?<!\]\(|\]\(<|href=["']|src=["'])(https?:\/\/[^\s<>"')]+)(?![^[]*\]\))/g;
   return value.replace(urlRegex, (url) => {
-    const cleanUrl = url.replace(/[.,;:!?]+$/g, '')
-    const trailing = url.slice(cleanUrl.length)
-    return `[${cleanUrl}](${cleanUrl})${trailing}`
-  })
+    const cleanUrl = url.replace(/[.,;:!?]+$/g, '');
+    const trailing = url.slice(cleanUrl.length);
+    return `[${cleanUrl}](${cleanUrl})${trailing}`;
+  });
 }
 
-export const MarkdownAnswer = memo(function MarkdownAnswer({ content }: { content: string }) {
+export const MarkdownAnswer = memo(function MarkdownAnswer({
+  content,
+}: {
+  content: string;
+}) {
   return (
     <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
       {formatRawLinks(content)}
     </ReactMarkdown>
-  )
-})
+  );
+});

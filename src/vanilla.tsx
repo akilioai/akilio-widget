@@ -1,97 +1,105 @@
-import React from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { AkilioWidget } from './AkilioWidget'
-import type { AkilioColorMode, AkilioMode, AkilioThemeConfig, AkilioWidgetProps } from './types'
-import driverCss from 'driver.js/dist/driver.css?inline'
-import widgetCss from './styles.css?inline'
+import driverCss from 'driver.js/dist/driver.css?inline';
+import { createRoot, type Root } from 'react-dom/client';
+import { AkilioWidget } from './AkilioWidget';
+import widgetCss from './styles.css?inline';
+import type {
+  AkilioColorMode,
+  AkilioMode,
+  AkilioThemeConfig,
+  AkilioWidgetProps,
+} from './types';
 
-type Nullable<T> = T | null | undefined
+type Nullable<T> = T | null | undefined;
 
-export interface AkilioVanillaOptions extends Omit<AkilioWidgetProps, 'pageContext'> {
-  target?: string | HTMLElement
-  pageContext?: AkilioWidgetProps['pageContext']
+export interface AkilioVanillaOptions extends Omit<
+  AkilioWidgetProps,
+  'pageContext'
+> {
+  target?: string | HTMLElement;
+  pageContext?: AkilioWidgetProps['pageContext'];
 }
 
 export interface AkilioVanillaInstance {
-  id: string
-  element: HTMLElement
-  root: Root
-  destroy: () => void
+  id: string;
+  element: HTMLElement;
+  root: Root;
+  destroy: () => void;
 }
 
 export interface AkilioVanillaApi {
-  mount: (options: AkilioVanillaOptions) => AkilioVanillaInstance
-  init: (options: AkilioVanillaOptions) => AkilioVanillaInstance
-  destroy: (id: string) => void
-  destroyAll: () => void
+  mount: (options: AkilioVanillaOptions) => AkilioVanillaInstance;
+  init: (options: AkilioVanillaOptions) => AkilioVanillaInstance;
+  destroy: (id: string) => void;
+  destroyAll: () => void;
 }
 
 declare global {
   interface Window {
-    Akilio?: AkilioVanillaApi
+    Akilio?: AkilioVanillaApi;
   }
 }
 
-const STYLE_ID = 'akilio-widget-runtime-styles'
-const instances = new Map<string, AkilioVanillaInstance>()
+const STYLE_ID = 'akilio-widget-runtime-styles';
+const instances = new Map<string, AkilioVanillaInstance>();
 
 function createId(): string {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
-  return `akilio-${Date.now()}-${Math.random().toString(16).slice(2)}`
+  if (typeof crypto !== 'undefined' && crypto.randomUUID)
+    return crypto.randomUUID();
+  return `akilio-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 function injectStyles() {
-  if (typeof document === 'undefined') return
-  if (document.getElementById(STYLE_ID)) return
+  if (typeof document === 'undefined') return;
+  if (document.getElementById(STYLE_ID)) return;
 
-  const style = document.createElement('style')
-  style.id = STYLE_ID
-  style.setAttribute('data-akilio', 'true')
-  style.textContent = `${driverCss}\n${widgetCss}`
-  document.head.appendChild(style)
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.setAttribute('data-akilio', 'true');
+  style.textContent = `${driverCss}\n${widgetCss}`;
+  document.head.appendChild(style);
 }
 
 function resolveTarget(target?: string | HTMLElement): HTMLElement {
-  if (target instanceof HTMLElement) return target
+  if (target instanceof HTMLElement) return target;
 
   if (typeof target === 'string') {
-    const existing = document.querySelector<HTMLElement>(target)
-    if (!existing) throw new Error(`Akilio target not found: ${target}`)
-    return existing
+    const existing = document.querySelector<HTMLElement>(target);
+    if (!existing) throw new Error(`Akilio target not found: ${target}`);
+    return existing;
   }
 
-  const element = document.createElement('div')
-  element.setAttribute('data-akilio-root', 'true')
-  document.body.appendChild(element)
-  return element
+  const element = document.createElement('div');
+  element.setAttribute('data-akilio-root', 'true');
+  document.body.appendChild(element);
+  return element;
 }
 
 function parseBoolean(value: Nullable<string>, defaultValue = false): boolean {
-  if (value == null || value === '') return defaultValue
-  return ['1', 'true', 'yes', 'on'].includes(value.toLowerCase())
+  if (value == null || value === '') return defaultValue;
+  return ['1', 'true', 'yes', 'on'].includes(value.toLowerCase());
 }
 
 function parseTheme(value: Nullable<string>): AkilioThemeConfig | undefined {
-  if (!value) return undefined
+  if (!value) return undefined;
 
   try {
-    return JSON.parse(value) as AkilioThemeConfig
+    return JSON.parse(value) as AkilioThemeConfig;
   } catch {
-    return undefined
+    return undefined;
   }
 }
 
 function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
-  const dataset = script.dataset
-  const apiBaseUrl = dataset.apiBaseUrl || dataset.apiUrl
-  const projectKey = dataset.projectKey
+  const dataset = script.dataset;
+  const apiBaseUrl = dataset.apiBaseUrl || dataset.apiUrl;
+  const projectKey = dataset.projectKey;
 
   if (!apiBaseUrl) {
-    throw new Error('Missing data-api-base-url on Akilio script tag')
+    throw new Error('Missing data-api-base-url on Akilio script tag');
   }
 
   if (!projectKey) {
-    throw new Error('Missing data-project-key on Akilio script tag')
+    throw new Error('Missing data-project-key on Akilio script tag');
   }
 
   return {
@@ -105,11 +113,16 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
     enableLocalHistory: parseBoolean(dataset.enableLocalHistory, true),
-    enableServerHistorySync: parseBoolean(dataset.enableServerHistorySync, true),
+    enableServerHistorySync: parseBoolean(
+      dataset.enableServerHistorySync,
+      true
+    ),
     anonymousId: dataset.anonymousId,
     externalUserId: dataset.externalUserId,
     accessToken: dataset.accessToken || dataset.widgetToken,
-    auth: dataset.apiKey ? { apiKey: dataset.apiKey, apiKeyHeader: dataset.apiKeyHeader } : undefined,
+    auth: dataset.apiKey
+      ? { apiKey: dataset.apiKey, apiKeyHeader: dataset.apiKeyHeader }
+      : undefined,
     privacyNotice: dataset.privacyNotice,
     privacyNoticeUrl: dataset.privacyNoticeUrl,
     requireConsent: parseBoolean(dataset.requireConsent),
@@ -125,49 +138,49 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
       audience: dataset.audience || 'visitor',
       productArea: dataset.productArea,
     }),
-  }
+  };
 }
 
 function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
   if (typeof document === 'undefined') {
-    throw new Error('Akilio can only be mounted in a browser environment')
+    throw new Error('Akilio can only be mounted in a browser environment');
   }
 
-  injectStyles()
+  injectStyles();
 
-  const element = resolveTarget(options.target)
-  const id = element.id || createId()
-  if (!element.id) element.id = id
+  const element = resolveTarget(options.target);
+  const id = element.id || createId();
+  if (!element.id) element.id = id;
 
-  const root = createRoot(element)
-  const { target: _target, ...props } = options
+  const root = createRoot(element);
+  const { target: _target, ...props } = options;
 
-  root.render(<AkilioWidget {...props} />)
+  root.render(<AkilioWidget {...props} />);
 
   const instance: AkilioVanillaInstance = {
     id,
     element,
     root,
     destroy: () => {
-      root.unmount()
-      instances.delete(id)
+      root.unmount();
+      instances.delete(id);
       if (element.getAttribute('data-akilio-root') === 'true') {
-        element.remove()
+        element.remove();
       }
     },
-  }
+  };
 
-  instances.set(id, instance)
-  return instance
+  instances.set(id, instance);
+  return instance;
 }
 
 function destroy(id: string) {
-  instances.get(id)?.destroy()
+  instances.get(id)?.destroy();
 }
 
 function destroyAll() {
   for (const instance of Array.from(instances.values())) {
-    instance.destroy()
+    instance.destroy();
   }
 }
 
@@ -176,29 +189,31 @@ const api: AkilioVanillaApi = {
   init: mount,
   destroy,
   destroyAll,
-}
+};
 
 if (typeof window !== 'undefined') {
-  window.Akilio = api
+  window.Akilio = api;
 
   const autoMount = () => {
-    const script = document.currentScript as HTMLScriptElement | null
-    const candidate = script || document.querySelector<HTMLScriptElement>('script[data-akilio-widget]')
-    if (!candidate) return
-    if (candidate.dataset.autoInit === 'false') return
+    const script = document.currentScript as HTMLScriptElement | null;
+    const candidate =
+      script ||
+      document.querySelector<HTMLScriptElement>('script[data-akilio-widget]');
+    if (!candidate) return;
+    if (candidate.dataset.autoInit === 'false') return;
 
     try {
-      mount(parseScriptOptions(candidate))
+      mount(parseScriptOptions(candidate));
     } catch (error) {
-      console.error('[Akilio] Widget initialization failed:', error)
+      console.error('[Akilio] Widget initialization failed:', error);
     }
-  }
+  };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', autoMount, { once: true })
+    document.addEventListener('DOMContentLoaded', autoMount, { once: true });
   } else {
-    autoMount()
+    autoMount();
   }
 }
 
-export { mount, destroy, destroyAll }
+export { destroy, destroyAll, mount };

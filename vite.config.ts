@@ -22,37 +22,43 @@ export default defineConfig(({ mode }) => {
       port: 5174,
     },
     resolve: {
+      // Use environment-neutral dependency exports in the distributable library.
+      // Some browser-conditioned Markdown dependencies access `document` at module load,
+      // which breaks Next.js SSR imports even though rendering happens on the client.
+      conditions: isLib ? ['module', 'import', 'default'] : undefined,
       alias: {
         '@': path.resolve(__dirname, 'src'),
       },
     },
     build: isLib
       ? {
-          outDir: 'dist',
-          emptyOutDir: true,
-          minify: 'esbuild',
-          cssMinify: true,
-          sourcemap: false,
-          lib: {
-            entry: path.resolve(__dirname, 'src/index.ts'),
-            name: 'AkilioWidget',
-            cssFileName: 'style',
-            fileName: (format) => (format === 'es' ? 'index.min.js' : 'index.umd.min.cjs'),
-            formats: ['es', 'umd'],
-          },
-          rollupOptions: {
-            external: ['react', 'react-dom', 'react-dom/client'],
-            output: {
-              compact: true,
-              intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
-              globals: {
-                react: 'React',
-                'react-dom': 'ReactDOM',
-                'react-dom/client': 'ReactDOM',
-              },
+        outDir: 'dist',
+        emptyOutDir: true,
+        minify: 'esbuild',
+        cssMinify: true,
+        sourcemap: false,
+        lib: {
+          entry: path.resolve(__dirname, 'src/index.ts'),
+          name: 'AkilioWidget',
+          cssFileName: 'style',
+          fileName: (format) => (format === 'es' ? 'index.min.js' : 'index.umd.min.cjs'),
+          formats: ['es', 'umd'],
+        },
+        rollupOptions: {
+          external: (id) => /^react(?:\/.*)?$/.test(id) || /^react-dom(?:\/.*)?$/.test(id),
+          output: {
+            compact: true,
+            intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
+            globals: {
+              react: 'React',
+              'react-dom': 'ReactDOM',
+              'react-dom/client': 'ReactDOM',
+              'react/jsx-runtime': 'ReactJSXRuntime',
+              'react/jsx-dev-runtime': 'ReactJSXRuntime',
             },
           },
-        }
+        },
+      }
       : undefined,
   }
 })

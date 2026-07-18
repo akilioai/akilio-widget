@@ -1,58 +1,93 @@
-import { memo } from 'react'
-import clsx from 'clsx'
-import type { AkilioChatMessage, AkilioFeedbackRating, AkilioSource } from '../types'
-import type { AkilioResolvedCopy } from '../lib/copy'
-import { MarkdownAnswer } from './MarkdownAnswer'
-import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons'
+import clsx from 'clsx';
+import { memo } from 'react';
+import type { AkilioResolvedCopy } from '../lib/copy';
+import type {
+  AkilioChatMessage,
+  AkilioFeedbackRating,
+  AkilioSource,
+} from '../types';
+import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons';
+import { MarkdownAnswer } from './MarkdownAnswer';
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
-  return Array.isArray(sources) ? sources.filter((source) => source?.title || source?.url) : []
+  return Array.isArray(sources)
+    ? sources.filter((source) => source?.title || source?.url)
+    : [];
 }
 
 function confidenceLabel(confidence: AkilioChatMessage['confidence']) {
-  if (typeof confidence === 'number') return `${Math.round(confidence * 100)}%`
-  if (typeof confidence === 'string' && confidence.trim()) return confidence
-  return null
+  if (typeof confidence === 'number') return `${Math.round(confidence * 100)}%`;
+  if (typeof confidence === 'string' && confidence.trim()) return confidence;
+  return null;
 }
 
 interface MessageBubbleProps {
-  message: AkilioChatMessage
-  copy: AkilioResolvedCopy
-  onFeedback?: (message: AkilioChatMessage, rating: AkilioFeedbackRating) => void
+  message: AkilioChatMessage;
+  copy: AkilioResolvedCopy;
+  onFeedback?: (
+    message: AkilioChatMessage,
+    rating: AkilioFeedbackRating
+  ) => void;
 }
 
-export const MessageBubble = memo(function MessageBubble({ message, copy, onFeedback }: MessageBubbleProps) {
-  const isUser = message.role === 'user'
-  const sources = normalizeSources(message.sources)
-  const confidence = confidenceLabel(message.confidence)
+export const MessageBubble = memo(function MessageBubble({
+  message,
+  copy,
+  onFeedback,
+}: MessageBubbleProps) {
+  const isUser = message.role === 'user';
+  const sources = normalizeSources(message.sources);
+  const confidence = confidenceLabel(message.confidence);
 
   return (
-    <div className={clsx('akilio-message-row', isUser ? 'akilio-message-row--user' : 'akilio-message-row--assistant')}>
-      <div className={clsx('akilio-bubble', isUser && 'akilio-bubble--user', message.error && 'akilio-bubble--error')}>
+    <div
+      className={clsx(
+        'akilio-message-row',
+        isUser ? 'akilio-message-row--user' : 'akilio-message-row--assistant'
+      )}
+    >
+      <div
+        className={clsx(
+          'akilio-bubble',
+          isUser && 'akilio-bubble--user',
+          message.error && 'akilio-bubble--error'
+        )}
+      >
         {!isUser && !message.error && (
-          <div className="akilio-bubble-meta">
-            <SparklesIcon className="akilio-mini-icon" />
+          <div className='akilio-bubble-meta'>
+            <SparklesIcon className='akilio-mini-icon' />
             <span>{copy.online}</span>
-            {confidence && <span className="akilio-confidence">{confidence}</span>}
+            {confidence && (
+              <span className='akilio-confidence'>{confidence}</span>
+            )}
           </div>
         )}
 
         <div className={clsx('akilio-answer', isUser && 'akilio-answer--user')}>
-          {isUser ? <p>{message.content}</p> : <MarkdownAnswer content={message.content} />}
+          {isUser ? (
+            <p>{message.content}</p>
+          ) : (
+            <MarkdownAnswer content={message.content} />
+          )}
         </div>
 
         {!isUser && sources.length > 0 && (
-          <details className="akilio-sources">
+          <details className='akilio-sources'>
             <summary>
               {copy.sources} · {sources.length}
             </summary>
-            <div className="akilio-sources-list">
+            <div className='akilio-sources-list'>
               {sources.map((source, index) => (
-                <div key={`${source.url || source.title}-${index}`} className="akilio-source-card">
+                <div
+                  key={`${source.url || source.title}-${index}`}
+                  className='akilio-source-card'
+                >
                   <strong>{source.title || 'Untitled source'}</strong>
-                  {typeof source.section_path === 'string' && <span>{source.section_path}</span>}
+                  {typeof source.section_path === 'string' && (
+                    <span>{source.section_path}</span>
+                  )}
                   {source.url && (
-                    <a href={source.url} target="_blank" rel="noreferrer">
+                    <a href={source.url} target='_blank' rel='noreferrer'>
                       {source.url}
                     </a>
                   )}
@@ -63,19 +98,25 @@ export const MessageBubble = memo(function MessageBubble({ message, copy, onFeed
         )}
 
         {!isUser && !message.error && message.backendMessageId && (
-          <div className="akilio-feedback">
-            <span>{message.feedback ? copy.feedbackThanks : copy.feedbackQuestion}</span>
+          <div className='akilio-feedback'>
+            <span>
+              {message.feedback ? copy.feedbackThanks : copy.feedbackQuestion}
+            </span>
             <button
-              type="button"
-              className={clsx(message.feedback === 'up' && 'akilio-feedback-active')}
+              type='button'
+              className={clsx(
+                message.feedback === 'up' && 'akilio-feedback-active'
+              )}
               onClick={() => onFeedback?.(message, 'up')}
               aria-label={copy.voteUp}
             >
               <ThumbsUpIcon />
             </button>
             <button
-              type="button"
-              className={clsx(message.feedback === 'down' && 'akilio-feedback-active')}
+              type='button'
+              className={clsx(
+                message.feedback === 'down' && 'akilio-feedback-active'
+              )}
               onClick={() => onFeedback?.(message, 'down')}
               aria-label={copy.voteDown}
             >
@@ -85,5 +126,5 @@ export const MessageBubble = memo(function MessageBubble({ message, copy, onFeed
         )}
       </div>
     </div>
-  )
-})
+  );
+});

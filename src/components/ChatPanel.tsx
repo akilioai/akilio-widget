@@ -1,58 +1,104 @@
-import { FormEvent, KeyboardEvent, memo, useEffect, useRef, useState } from 'react'
-import clsx from 'clsx'
-import type { AkilioChatMessage, AkilioFeedbackRating } from '../types'
-import type { AkilioResolvedCopy } from '../lib/copy'
-import { CloseIcon, MoonIcon, SendIcon, SparklesIcon, SunIcon, TrashIcon } from './Icons'
-import { MessageBubble } from './MessageBubble'
-import { BrandLogo } from './BrandLogo'
+import clsx from 'clsx';
+import {
+  FormEvent,
+  KeyboardEvent,
+  memo,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { AkilioResolvedCopy } from '../lib/copy';
+import type { AkilioChatMessage, AkilioFeedbackRating } from '../types';
+import { BrandLogo } from './BrandLogo';
+import {
+  CloseIcon,
+  MoonIcon,
+  SendIcon,
+  SparklesIcon,
+  SunIcon,
+  TrashIcon,
+} from './Icons';
+import { MessageBubble } from './MessageBubble';
 
 interface ChatPanelProps {
-  open: boolean
-  isDesktop: boolean
-  inline: boolean
-  colorMode: 'light' | 'dark'
-  allowColorModeToggle: boolean
-  copy: AkilioResolvedCopy
-  messages: AkilioChatMessage[]
-  loading: boolean
-  consentGranted: boolean
-  requireConsent: boolean
-  privacyNotice: string
-  privacyNoticeUrl?: string
-  onConsentChange: (granted: boolean) => void
-  onClose: () => void
-  onToggleColorMode: () => void
-  onClear: () => void
-  onSubmit: (query: string) => void
-  onFeedback: (message: AkilioChatMessage, rating: AkilioFeedbackRating) => void
+  open: boolean;
+  isDesktop: boolean;
+  inline: boolean;
+  colorMode: 'light' | 'dark';
+  allowColorModeToggle: boolean;
+  copy: AkilioResolvedCopy;
+  messages: AkilioChatMessage[];
+  loading: boolean;
+  consentGranted: boolean;
+  requireConsent: boolean;
+  privacyNotice: string;
+  privacyNoticeUrl?: string;
+  onConsentChange: (granted: boolean) => void;
+  onClose: () => void;
+  onToggleColorMode: () => void;
+  onClear: () => void;
+  onSubmit: (query: string) => void;
+  onFeedback: (
+    message: AkilioChatMessage,
+    rating: AkilioFeedbackRating
+  ) => void;
 }
 
-const MessageList = memo(function MessageList({ messages, copy, onFeedback }: Pick<ChatPanelProps, 'messages' | 'copy' | 'onFeedback'>) {
-  return <>{messages.map((message) => <MessageBubble key={message.id} message={message} copy={copy} onFeedback={onFeedback} />)}</>
-})
+const MessageList = memo(function MessageList({
+  messages,
+  copy,
+  onFeedback,
+}: Pick<ChatPanelProps, 'messages' | 'copy' | 'onFeedback'>) {
+  return (
+    <>
+      {messages.map((message) => (
+        <MessageBubble
+          key={message.id}
+          message={message}
+          copy={copy}
+          onFeedback={onFeedback}
+        />
+      ))}
+    </>
+  );
+});
 
-function Composer({ loading, disabled, copy, onSubmit }: { loading: boolean; disabled: boolean; copy: AkilioResolvedCopy; onSubmit: (query: string) => void }) {
-  const [query, setQuery] = useState('')
-  const inputRef = useRef<HTMLTextAreaElement | null>(null)
+function Composer({
+  loading,
+  disabled,
+  copy,
+  onSubmit,
+}: {
+  loading: boolean;
+  disabled: boolean;
+  copy: AkilioResolvedCopy;
+  onSubmit: (query: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const submit = (event: FormEvent) => {
-    event.preventDefault()
-    const trimmed = query.trim()
-    if (!trimmed || loading || disabled) return
-    setQuery('')
-    onSubmit(trimmed)
-  }
+    event.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed || loading || disabled) return;
+    setQuery('');
+    onSubmit(trimmed);
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-      event.preventDefault()
-      submit(event as unknown as FormEvent)
+    if (
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      submit(event as unknown as FormEvent);
     }
-  }
+  };
 
   return (
-    <form onSubmit={submit} className="akilio-composer">
-      <div className="akilio-composer-box">
+    <form onSubmit={submit} className='akilio-composer'>
+      <div className='akilio-composer-box'>
         <textarea
           ref={inputRef}
           value={query}
@@ -63,50 +109,215 @@ function Composer({ loading, disabled, copy, onSubmit }: { loading: boolean; dis
           aria-label={copy.placeholder}
           disabled={disabled}
         />
-        <div className="akilio-composer-footer">
+        <div className='akilio-composer-footer'>
           <span>{disabled ? copy.privacyRequired : copy.helper}</span>
-          <button type="submit" disabled={loading || disabled || !query.trim()}>
-            {loading ? copy.loading : copy.submit}<SendIcon />
+          <button type='submit' disabled={loading || disabled || !query.trim()}>
+            {loading ? copy.loading : copy.submit}
+            <SendIcon />
           </button>
         </div>
       </div>
     </form>
-  )
+  );
 }
 
 function ThinkingBubble({ copy }: { copy: AkilioResolvedCopy }) {
-  return <div className="akilio-message-row akilio-message-row--assistant" role="status" aria-live="polite"><div className="akilio-bubble akilio-bubble--thinking"><div className="akilio-bubble-meta"><SparklesIcon className="akilio-mini-icon" /><span>{copy.loading}</span></div><div className="akilio-dots" aria-hidden="true"><span /><span /><span /></div></div></div>
+  return (
+    <div
+      className='akilio-message-row akilio-message-row--assistant'
+      role='status'
+      aria-live='polite'
+    >
+      <div className='akilio-bubble akilio-bubble--thinking'>
+        <div className='akilio-bubble-meta'>
+          <SparklesIcon className='akilio-mini-icon' />
+          <span>{copy.loading}</span>
+        </div>
+        <div className='akilio-dots' aria-hidden='true'>
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function EmptyState({ copy, onSuggestion }: { copy: AkilioResolvedCopy; onSuggestion: (suggestion: string) => void }) {
-  return <div className="akilio-empty"><div className="akilio-empty-icon"><BrandLogo variant="mark" /></div><h3>{copy.title}</h3><p>{copy.emptyState}</p><div className="akilio-suggestions">{copy.suggestions.slice(0, 4).map((suggestion) => <button key={suggestion} type="button" onClick={() => onSuggestion(suggestion)}>{suggestion}</button>)}</div></div>
+function EmptyState({
+  copy,
+  onSuggestion,
+}: {
+  copy: AkilioResolvedCopy;
+  onSuggestion: (suggestion: string) => void;
+}) {
+  return (
+    <div className='akilio-empty'>
+      <div className='akilio-empty-icon'>
+        <BrandLogo variant='mark' />
+      </div>
+      <h3>{copy.title}</h3>
+      <p>{copy.emptyState}</p>
+      <div className='akilio-suggestions'>
+        {copy.suggestions.slice(0, 4).map((suggestion) => (
+          <button
+            key={suggestion}
+            type='button'
+            onClick={() => onSuggestion(suggestion)}
+          >
+            {suggestion}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function ChatPanel(props: ChatPanelProps) {
-  const { open, isDesktop, inline, colorMode, allowColorModeToggle, copy, messages, loading, consentGranted, requireConsent, privacyNotice, privacyNoticeUrl, onConsentChange, onClose, onToggleColorMode, onClear, onSubmit, onFeedback } = props
-  const scrollRef = useRef<HTMLDivElement | null>(null)
+  const {
+    open,
+    isDesktop,
+    inline,
+    colorMode,
+    allowColorModeToggle,
+    copy,
+    messages,
+    loading,
+    consentGranted,
+    requireConsent,
+    privacyNotice,
+    privacyNoticeUrl,
+    onConsentChange,
+    onClose,
+    onToggleColorMode,
+    onClear,
+    onSubmit,
+    onFeedback,
+  } = props;
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!open) return
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: messages.length > 1 ? 'auto' : 'smooth' })
-  }, [messages.length, loading, open])
+    if (!open) return;
+    scrollRef.current?.scrollTo({
+      top: scrollRef.current.scrollHeight,
+      behavior: messages.length > 1 ? 'auto' : 'smooth',
+    });
+  }, [messages.length, loading, open]);
 
   return (
-    <aside className={clsx('akilio-panel', isDesktop && 'akilio-panel--desktop', inline && 'akilio-panel--inline', open && 'akilio-panel--open')} aria-hidden={!open} aria-label={copy.title}>
-      <div className="akilio-panel-glow" />
-      <header className="akilio-panel-header">
-        <div className="akilio-logo"><BrandLogo variant="wordmark" /></div>
-        <div className="akilio-header-copy"><div className="akilio-header-line"><h2>{copy.title}</h2><span className="akilio-online"><i />{copy.online}</span></div><p>{copy.description}</p></div>
-        <div className="akilio-header-actions">{allowColorModeToggle && <button type="button" onClick={onToggleColorMode} title={colorMode === 'dark' ? copy.switchToLightMode : copy.switchToDarkMode} aria-label={colorMode === 'dark' ? copy.switchToLightMode : copy.switchToDarkMode}>{colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}</button>}<button type="button" onClick={onClear} title={copy.clearHistory} aria-label={copy.clearHistory}><TrashIcon /></button>{!inline && <button type="button" onClick={onClose} title={copy.close} aria-label={copy.close}><CloseIcon /></button>}</div>
+    <aside
+      className={clsx(
+        'akilio-panel',
+        isDesktop && 'akilio-panel--desktop',
+        inline && 'akilio-panel--inline',
+        open && 'akilio-panel--open'
+      )}
+      aria-hidden={!open}
+      aria-label={copy.title}
+    >
+      <div className='akilio-panel-glow' />
+      <header className='akilio-panel-header'>
+        <div className='akilio-logo'>
+          <BrandLogo variant='wordmark' />
+        </div>
+        <div className='akilio-header-copy'>
+          <div className='akilio-header-line'>
+            <h2>{copy.title}</h2>
+            <span className='akilio-online'>
+              <i />
+              {copy.online}
+            </span>
+          </div>
+          <p>{copy.description}</p>
+        </div>
+        <div className='akilio-header-actions'>
+          {allowColorModeToggle && (
+            <button
+              type='button'
+              onClick={onToggleColorMode}
+              title={
+                colorMode === 'dark'
+                  ? copy.switchToLightMode
+                  : copy.switchToDarkMode
+              }
+              aria-label={
+                colorMode === 'dark'
+                  ? copy.switchToLightMode
+                  : copy.switchToDarkMode
+              }
+            >
+              {colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}
+            </button>
+          )}
+          <button
+            type='button'
+            onClick={onClear}
+            title={copy.clearHistory}
+            aria-label={copy.clearHistory}
+          >
+            <TrashIcon />
+          </button>
+          {!inline && (
+            <button
+              type='button'
+              onClick={onClose}
+              title={copy.close}
+              aria-label={copy.close}
+            >
+              <CloseIcon />
+            </button>
+          )}
+        </div>
       </header>
 
-      <div ref={scrollRef} className="akilio-thread" aria-live="polite" aria-relevant="additions">
-        {messages.length === 0 && !loading ? <EmptyState copy={copy} onSuggestion={onSubmit} /> : <MessageList messages={messages} copy={copy} onFeedback={onFeedback} />}
+      <div
+        ref={scrollRef}
+        className='akilio-thread'
+        aria-live='polite'
+        aria-relevant='additions'
+      >
+        {messages.length === 0 && !loading ? (
+          <EmptyState copy={copy} onSuggestion={onSubmit} />
+        ) : (
+          <MessageList
+            messages={messages}
+            copy={copy}
+            onFeedback={onFeedback}
+          />
+        )}
         {loading && <ThinkingBubble copy={copy} />}
       </div>
 
-      {(privacyNotice || requireConsent) && <section className="akilio-privacy" aria-label={copy.privacyTitle}><div><strong>{copy.privacyTitle}</strong><p>{privacyNotice || copy.privacyDefaultNotice} {privacyNoticeUrl && <a href={privacyNoticeUrl} target="_blank" rel="noreferrer">{copy.privacyTitle}</a>}</p></div>{requireConsent && <label><input type="checkbox" checked={consentGranted} onChange={(event) => onConsentChange(event.target.checked)} /><span>{copy.privacyAccept}</span></label>}</section>}
-      <Composer loading={loading} disabled={requireConsent && !consentGranted} copy={copy} onSubmit={onSubmit} />
+      {(privacyNotice || requireConsent) && (
+        <section className='akilio-privacy' aria-label={copy.privacyTitle}>
+          <div>
+            <strong>{copy.privacyTitle}</strong>
+            <p>
+              {privacyNotice || copy.privacyDefaultNotice}{' '}
+              {privacyNoticeUrl && (
+                <a href={privacyNoticeUrl} target='_blank' rel='noreferrer'>
+                  {copy.privacyTitle}
+                </a>
+              )}
+            </p>
+          </div>
+          {requireConsent && (
+            <label>
+              <input
+                type='checkbox'
+                checked={consentGranted}
+                onChange={(event) => onConsentChange(event.target.checked)}
+              />
+              <span>{copy.privacyAccept}</span>
+            </label>
+          )}
+        </section>
+      )}
+      <Composer
+        loading={loading}
+        disabled={requireConsent && !consentGranted}
+        copy={copy}
+        onSubmit={onSubmit}
+      />
     </aside>
-  )
+  );
 }

@@ -1,3 +1,9 @@
+## 0.3.3
+
+- Made the React package safe to import during Next.js server rendering.
+- Deferred `driver.js` loading until the browser-only tour effect runs.
+- Added Next.js App Router integration guidance.
+
 ## 0.3.2
 
 - Removed the native square focus outline from the composer textarea.
