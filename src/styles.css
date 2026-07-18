@@ -136,7 +136,7 @@
 .akilio-panel-header {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   border-bottom: 1px solid rgba(212, 212, 216, 0.82);
   background: rgba(255, 255, 255, 0.78);
@@ -180,19 +180,27 @@
   object-fit: contain;
 }
 
-.akilio-header-copy {
+.akilio-header-content {
   min-width: 0;
   flex: 1;
 }
 
-.akilio-header-line {
+.akilio-header-topline {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.akilio-header-title {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 8px;
 }
 
-.akilio-header-line h2 {
+.akilio-header-title h2 {
   overflow: hidden;
   margin: 0;
   color: #09090b;
@@ -223,19 +231,20 @@
   background: #10b981;
 }
 
-.akilio-header-copy p {
+.akilio-header-description {
   display: -webkit-box;
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   overflow: hidden;
   color: #71717a;
   font-size: 12px;
   line-height: 1.55;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
 }
 
 .akilio-header-actions {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
 }
@@ -834,12 +843,12 @@
   background: rgba(24, 24, 27, 0.92);
   border-color: #3f3f46;
 }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-header-line h2,
+.akilio-root[data-akilio-color-mode='dark'] .akilio-header-title h2,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-empty h3,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-privacy strong {
   color: var(--akilio-text, #fafafa);
 }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-header-copy p,
+.akilio-root[data-akilio-color-mode='dark'] .akilio-header-description,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-empty p,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-privacy p,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-privacy label {
@@ -892,12 +901,12 @@
     background: rgba(24, 24, 27, 0.92);
     border-color: #3f3f46;
   }
-  .akilio-root[data-akilio-color-mode='system'] .akilio-header-line h2,
+  .akilio-root[data-akilio-color-mode='system'] .akilio-header-title h2,
   .akilio-root[data-akilio-color-mode='system'] .akilio-empty h3,
   .akilio-root[data-akilio-color-mode='system'] .akilio-privacy strong {
     color: #fafafa;
   }
-  .akilio-root[data-akilio-color-mode='system'] .akilio-header-copy p,
+  .akilio-root[data-akilio-color-mode='system'] .akilio-header-description,
   .akilio-root[data-akilio-color-mode='system'] .akilio-empty p,
   .akilio-root[data-akilio-color-mode='system'] .akilio-privacy p,
   .akilio-root[data-akilio-color-mode='system'] .akilio-privacy label {

@@ -234,56 +234,58 @@ export function ChatPanel(props: ChatPanelProps) {
     >
       <div className='akilio-panel-glow' />
       <header className='akilio-panel-header'>
-        <div className='akilio-logo'>
-          <BrandLogo variant='wordmark' />
-        </div>
-        <div className='akilio-header-copy'>
-          <div className='akilio-header-line'>
-            <h2>{copy.title}</h2>
-            <span className='akilio-online'>
-              <i />
-              {copy.online}
-            </span>
+        <div className='akilio-header-content'>
+          <div className='akilio-header-topline'>
+            <div className='akilio-logo'>
+              <BrandLogo variant='wordmark' />
+            </div>
+            <div className='akilio-header-title'>
+              <h2>{copy.title}</h2>
+              <span className='akilio-online'>
+                <i />
+                {copy.online}
+              </span>
+            </div>
+            <div className='akilio-header-actions'>
+              {allowColorModeToggle && (
+                <button
+                  type='button'
+                  onClick={onToggleColorMode}
+                  title={
+                    colorMode === 'dark'
+                      ? copy.switchToLightMode
+                      : copy.switchToDarkMode
+                  }
+                  aria-label={
+                    colorMode === 'dark'
+                      ? copy.switchToLightMode
+                      : copy.switchToDarkMode
+                  }
+                >
+                  {colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}
+                </button>
+              )}
+              <button
+                type='button'
+                onClick={onClear}
+                title={copy.clearHistory}
+                aria-label={copy.clearHistory}
+              >
+                <TrashIcon />
+              </button>
+              {!inline && (
+                <button
+                  type='button'
+                  onClick={onClose}
+                  title={copy.close}
+                  aria-label={copy.close}
+                >
+                  <CloseIcon />
+                </button>
+              )}
+            </div>
           </div>
-          <p>{copy.description}</p>
-        </div>
-        <div className='akilio-header-actions'>
-          {allowColorModeToggle && (
-            <button
-              type='button'
-              onClick={onToggleColorMode}
-              title={
-                colorMode === 'dark'
-                  ? copy.switchToLightMode
-                  : copy.switchToDarkMode
-              }
-              aria-label={
-                colorMode === 'dark'
-                  ? copy.switchToLightMode
-                  : copy.switchToDarkMode
-              }
-            >
-              {colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}
-            </button>
-          )}
-          <button
-            type='button'
-            onClick={onClear}
-            title={copy.clearHistory}
-            aria-label={copy.clearHistory}
-          >
-            <TrashIcon />
-          </button>
-          {!inline && (
-            <button
-              type='button'
-              onClick={onClose}
-              title={copy.close}
-              aria-label={copy.close}
-            >
-              <CloseIcon />
-            </button>
-          )}
+          <p className='akilio-header-description'>{copy.description}</p>
         </div>
       </header>
 
