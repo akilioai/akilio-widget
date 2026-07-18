@@ -1,3 +1,5 @@
+'use client';
+
 import driverCss from 'driver.js/dist/driver.css?inline';
 import { createRoot, type Root } from 'react-dom/client';
 import { AkilioWidget } from './AkilioWidget';

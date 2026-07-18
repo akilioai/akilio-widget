@@ -48,6 +48,9 @@ export default defineConfig(({ mode }) => {
           external: (id) => /^react(?:\/.*)?$/.test(id) || /^react-dom(?:\/.*)?$/.test(id),
           output: {
             compact: true,
+            // Preserve the Next.js client-component boundary in the generated package.
+            // Vite/Rollup normally strips module directives while bundling.
+            banner: '"use client";',
             intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
             globals: {
               react: 'React',

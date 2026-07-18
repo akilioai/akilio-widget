@@ -1,3 +1,5 @@
+'use client';
+
 import clsx from 'clsx';
 import 'driver.js/dist/driver.css';
 import type { CSSProperties } from 'react';
@@ -204,12 +206,10 @@ export function AkilioWidget({
     enabled: true,
     key: `akilio:${projectKey}:color-mode:v1`,
   });
+  // Keep the server render and the browser's first hydration render identical.
+  // Browser color preferences are applied by the effect below after hydration.
   const [systemColorMode, setSystemColorMode] = useState<'light' | 'dark'>(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
+    'light'
   );
 
   const inline = mode === 'inline';

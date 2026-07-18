@@ -1,6 +1,6 @@
 {
   "name": "@hachther/akilio-widget",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Embeddable React AI assistant widget for Akilio backend.",
   "license": "UNLICENSED",
   "type": "module",
@@ -26,8 +26,8 @@
     "format:fix": "prettier --write --ignore-path .gitignore ."
   },
   "peerDependencies": {
-    "react": ">=18.2.0",
-    "react-dom": ">=18.2.0"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -57,5 +57,13 @@
     },
     "./style.css": "./dist/style.css",
     "./vanilla": "./dist/akilio-widget.min.js"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": false
+    },
+    "react-dom": {
+      "optional": false
+    }
   }
 }
