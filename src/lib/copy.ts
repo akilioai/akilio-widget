@@ -38,7 +38,9 @@ export function resolveCopy(params: {
         privacyTitle: 'Confidentialité',
         privacyAccept:
           'J’accepte que ma question et les données de conversation soient traitées pour fournir une réponse.',
+        privacyAcceptAction: 'Accepter',
         privacyDecline: 'Refuser',
+        privacyReview: 'Revoir mon choix de confidentialité',
         privacyRequired:
           'Votre consentement est requis avant d’envoyer une question.',
         privacyDefaultNotice:
@@ -77,7 +79,9 @@ export function resolveCopy(params: {
         privacyTitle: 'Privacy',
         privacyAccept:
           'I agree that my question and conversation data may be processed to provide an answer.',
+        privacyAcceptAction: 'Accept',
         privacyDecline: 'Decline',
+        privacyReview: 'Review privacy choice',
         privacyRequired: 'Consent is required before sending a question.',
         privacyDefaultNotice:
           'Your questions may be stored to provide the service and improve its quality.',

@@ -174,7 +174,9 @@ export interface AkilioCopyOverrides {
   newChat?: string;
   privacyTitle?: string;
   privacyAccept?: string;
+  privacyAcceptAction?: string;
   privacyDecline?: string;
+  privacyReview?: string;
   privacyRequired?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;

@@ -29,11 +29,12 @@ interface ChatPanelProps {
   copy: AkilioResolvedCopy;
   messages: AkilioChatMessage[];
   loading: boolean;
+  consentDecision: 'pending' | 'accepted' | 'rejected';
   consentGranted: boolean;
   requireConsent: boolean;
   privacyNotice: string;
   privacyNoticeUrl?: string;
-  onConsentChange: (granted: boolean) => void;
+  onConsentDecision: (decision: 'pending' | 'accepted' | 'rejected') => void;
   onClose: () => void;
   onToggleColorMode: () => void;
   onClear: () => void;
@@ -68,11 +69,13 @@ function Composer({
   disabled,
   copy,
   onSubmit,
+  onReviewConsent,
 }: {
   loading: boolean;
   disabled: boolean;
   copy: AkilioResolvedCopy;
   onSubmit: (query: string) => void;
+  onReviewConsent?: () => void;
 }) {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -110,7 +113,21 @@ function Composer({
           disabled={disabled}
         />
         <div className='akilio-composer-footer'>
-          <span>{disabled ? copy.privacyRequired : copy.helper}</span>
+          <span>
+            {disabled ? copy.privacyRequired : copy.helper}
+            {disabled && onReviewConsent && (
+              <>
+                {' '}
+                <button
+                  type='button'
+                  className='akilio-privacy-review'
+                  onClick={onReviewConsent}
+                >
+                  {copy.privacyReview}
+                </button>
+              </>
+            )}
+          </span>
           <button type='submit' disabled={loading || disabled || !query.trim()}>
             {loading ? copy.loading : copy.submit}
             <SendIcon />
@@ -182,11 +199,12 @@ export function ChatPanel(props: ChatPanelProps) {
     copy,
     messages,
     loading,
+    consentDecision,
     consentGranted,
     requireConsent,
     privacyNotice,
     privacyNoticeUrl,
-    onConsentChange,
+    onConsentDecision,
     onClose,
     onToggleColorMode,
     onClear,
@@ -287,7 +305,7 @@ export function ChatPanel(props: ChatPanelProps) {
         {loading && <ThinkingBubble copy={copy} />}
       </div>
 
-      {(privacyNotice || requireConsent) && (
+      {(privacyNotice || requireConsent) && consentDecision === 'pending' && (
         <section className='akilio-privacy' aria-label={copy.privacyTitle}>
           <div>
             <strong>{copy.privacyTitle}</strong>
@@ -299,17 +317,28 @@ export function ChatPanel(props: ChatPanelProps) {
                 </a>
               )}
             </p>
+            {requireConsent && (
+              <p className='akilio-privacy-consent-copy'>
+                {copy.privacyAccept}
+              </p>
+            )}
           </div>
-          {requireConsent && (
-            <label>
-              <input
-                type='checkbox'
-                checked={consentGranted}
-                onChange={(event) => onConsentChange(event.target.checked)}
-              />
-              <span>{copy.privacyAccept}</span>
-            </label>
-          )}
+          <div className='akilio-privacy-actions'>
+            <button
+              type='button'
+              className='akilio-privacy-decline'
+              onClick={() => onConsentDecision('rejected')}
+            >
+              {copy.privacyDecline}
+            </button>
+            <button
+              type='button'
+              className='akilio-privacy-accept'
+              onClick={() => onConsentDecision('accepted')}
+            >
+              {copy.privacyAcceptAction}
+            </button>
+          </div>
         </section>
       )}
       <Composer
@@ -317,6 +346,11 @@ export function ChatPanel(props: ChatPanelProps) {
         disabled={requireConsent && !consentGranted}
         copy={copy}
         onSubmit={onSubmit}
+        onReviewConsent={
+          requireConsent && consentDecision === 'rejected'
+            ? () => onConsentDecision('pending')
+            : undefined
+        }
       />
     </aside>
   );

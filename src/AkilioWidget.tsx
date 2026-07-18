@@ -246,7 +246,13 @@ export function AkilioWidget({
     privacyNotice || projectConfig?.privacy_notice || '';
   const effectivePrivacyUrl =
     privacyNoticeUrl || projectConfig?.privacy_notice_url;
-  const consentGranted = storedConsent === 'true';
+  const consentDecision: 'pending' | 'accepted' | 'rejected' =
+    storedConsent === 'true' || storedConsent === 'accepted'
+      ? 'accepted'
+      : storedConsent === 'rejected'
+        ? 'rejected'
+        : 'pending';
+  const consentGranted = consentDecision === 'accepted';
   const widgetSubject =
     externalUserId || anonymousId || generatedSubject || undefined;
 
@@ -259,10 +265,12 @@ export function AkilioWidget({
     },
     [inline, onOpenChange, persistOpenState, setStoredOpen]
   );
-  const setConsent = useCallback(
-    (value: boolean) => {
-      setStoredConsent(value ? 'true' : '');
-      onConsentChange?.(value);
+  const setConsentDecision = useCallback(
+    (decision: 'pending' | 'accepted' | 'rejected') => {
+      setStoredConsent(decision === 'pending' ? '' : decision);
+      if (decision !== 'pending') {
+        onConsentChange?.(decision === 'accepted');
+      }
     },
     [onConsentChange, setStoredConsent]
   );
@@ -517,11 +525,12 @@ export function AkilioWidget({
         }}
         messages={messages}
         loading={loading}
+        consentDecision={consentDecision}
         consentGranted={consentGranted}
         requireConsent={effectiveRequireConsent}
         privacyNotice={effectivePrivacyNotice}
         privacyNoticeUrl={effectivePrivacyUrl}
-        onConsentChange={setConsent}
+        onConsentDecision={setConsentDecision}
         onClose={() => setOpen(false)}
         onToggleColorMode={toggleColorMode}
         onClear={clearHistory}
