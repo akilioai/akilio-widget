@@ -35,29 +35,14 @@ import { AkilioWidget } from '@hachther/akilio-widget'
 import '@hachther/akilio-widget/style.css'
 
 <AkilioWidget
-  apiBaseUrl="https://api.akilio-ai.com"
   projectKey="ask_pk_xxx"
   mode="floating"
   colorMode="system"
-  auth={{
-    getAccessToken: async () => sessionStorage.getItem('akilio_access_token'),
-  }}
   requireConsent
   privacyNotice="Questions are processed to provide an AI-generated answer."
   privacyNoticeUrl="https://example.com/privacy"
 />
 ```
-
-Authentication supports:
-
-```tsx
-auth={{ accessToken: 'short-lived-jwt' }}
-auth={{ getAccessToken: refreshAndReturnToken }}
-auth={{ apiKey: 'widget-key', apiKeyHeader: 'X-Akilio-Key' }}
-auth={{ credentials: 'include' }}
-```
-
-The token resolver is evaluated for every request, so a host application can rotate short-lived backend tokens without remounting the widget.
 
 ## Standalone script
 
@@ -65,7 +50,7 @@ The token resolver is evaluated for every request, so a host application can rot
 <script
   data-akilio-widget
   src="/assets/akilio-widget.min.js"
-  data-api-base-url="https://api.akilio-ai.com"
+  data-api-base-url="https://app.akilio-ai.com"
   data-project-key="ask_pk_xxx"
   data-mode="floating"
   data-color-mode="system"
