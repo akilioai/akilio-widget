@@ -3,3 +3,5 @@ node_modules
 .idea
 *.zip
 dist/
+.DS_Store
+publish-npm.sh
