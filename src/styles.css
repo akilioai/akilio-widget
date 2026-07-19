@@ -119,6 +119,36 @@
   transform: translateX(0);
 }
 
+/* Floating mode is a compact popover anchored above the launcher. It does not
+   obscure the page with a backdrop or behave like the full-height drawer. */
+.akilio-root[data-akilio-mode='floating'] .akilio-panel {
+  top: auto;
+  right: 22px;
+  bottom: 88px;
+  width: min(400px, calc(100vw - 32px));
+  height: min(650px, calc(100dvh - 116px));
+  min-height: 420px;
+  transform: translateY(18px) scale(0.98);
+  transform-origin: right bottom;
+  border: 1px solid rgba(212, 212, 216, 0.9);
+  border-radius: var(--akilio-radius);
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.24);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 180ms ease,
+    visibility 180ms ease;
+}
+
+.akilio-root[data-akilio-mode='floating'] .akilio-panel--open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
 .akilio-panel-glow {
   position: absolute;
   inset: 0 0 auto 0;
@@ -948,6 +978,15 @@
     width: 100vw;
     height: 100dvh;
     border-left: 0;
+  }
+  .akilio-root[data-akilio-mode='floating'] .akilio-panel {
+    right: 14px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: calc(100vw - 28px);
+    height: min(640px, calc(100dvh - 104px - env(safe-area-inset-bottom)));
+    min-height: min(420px, calc(100dvh - 104px));
+    border: 1px solid rgba(212, 212, 216, 0.9);
+    border-radius: 18px;
   }
   .akilio-panel-header {
     padding-top: max(14px, env(safe-area-inset-top));

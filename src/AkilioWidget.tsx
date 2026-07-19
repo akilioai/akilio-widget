@@ -255,9 +255,14 @@ export function AkilioWidget({
   );
 
   const inline = mode === 'inline';
+  const floatingPopup = mode === 'floating';
   const legacySidePanel = mode === 'hybrid' || mode === 'side-panel';
   const desktopPanel =
     !inline && (mode === 'side-panel' || (mode === 'hybrid' && isDesktop));
+  const drawerPanel =
+    !inline &&
+    !floatingPopup &&
+    (mode === 'drawer' || (mode === 'hybrid' && !isDesktop));
   const panelOpen =
     inline ||
     (persistOpenState ? storedOpen === 'true' || openState : openState);
@@ -594,14 +599,20 @@ export function AkilioWidget({
       className={clsx('akilio-root', className)}
       style={styleVars as CSSProperties}
       data-akilio-mode={
-        inline ? 'inline' : desktopPanel ? 'side-panel' : 'floating'
+        inline
+          ? 'inline'
+          : floatingPopup
+            ? 'floating'
+            : desktopPanel
+              ? 'side-panel'
+              : 'drawer'
       }
       data-akilio-color-mode={effectiveColorMode}
     >
       {!inline && (
         <Launcher label={copy.launcher} onClick={() => setOpen(true)} />
       )}
-      {!inline && !desktopPanel && panelOpen && (
+      {drawerPanel && panelOpen && (
         <button
           type='button'
           className='akilio-overlay'
