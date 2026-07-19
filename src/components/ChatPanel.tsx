@@ -8,7 +8,12 @@ import {
   useState,
 } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
-import type { AkilioChatMessage, AkilioFeedbackRating } from '../types';
+import type {
+  AkilioChatMessage,
+  AkilioFeedbackRating,
+  AkilioProduct,
+  AkilioProductVariant,
+} from '../types';
 import { BrandLogo } from './BrandLogo';
 import {
   CloseIcon,
@@ -27,6 +32,7 @@ interface ChatPanelProps {
   colorMode: 'light' | 'dark';
   allowColorModeToggle: boolean;
   copy: AkilioResolvedCopy;
+  locale: string;
   messages: AkilioChatMessage[];
   loading: boolean;
   consentDecision: 'pending' | 'accepted' | 'rejected';
@@ -43,13 +49,20 @@ interface ChatPanelProps {
     message: AkilioChatMessage,
     rating: AkilioFeedbackRating
   ) => void;
+  onProductClick: (
+    message: AkilioChatMessage,
+    product: AkilioProduct,
+    variant?: AkilioProductVariant
+  ) => void;
 }
 
 const MessageList = memo(function MessageList({
   messages,
   copy,
+  locale,
   onFeedback,
-}: Pick<ChatPanelProps, 'messages' | 'copy' | 'onFeedback'>) {
+  onProductClick,
+}: Pick<ChatPanelProps, 'messages' | 'copy' | 'locale' | 'onFeedback' | 'onProductClick'>) {
   return (
     <>
       {messages.map((message) => (
@@ -57,7 +70,9 @@ const MessageList = memo(function MessageList({
           key={message.id}
           message={message}
           copy={copy}
+          locale={locale}
           onFeedback={onFeedback}
+          onProductClick={onProductClick}
         />
       ))}
     </>
@@ -197,6 +212,7 @@ export function ChatPanel(props: ChatPanelProps) {
     colorMode,
     allowColorModeToggle,
     copy,
+    locale,
     messages,
     loading,
     consentDecision,
@@ -210,6 +226,7 @@ export function ChatPanel(props: ChatPanelProps) {
     onClear,
     onSubmit,
     onFeedback,
+    onProductClick,
   } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -301,7 +318,9 @@ export function ChatPanel(props: ChatPanelProps) {
           <MessageList
             messages={messages}
             copy={copy}
+            locale={locale}
             onFeedback={onFeedback}
+            onProductClick={onProductClick}
           />
         )}
         {loading && <ThinkingBubble copy={copy} />}

@@ -4,10 +4,13 @@ import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioChatMessage,
   AkilioFeedbackRating,
+  AkilioProduct,
+  AkilioProductVariant,
   AkilioSource,
 } from '../types';
 import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
+import { ProductCards } from './ProductCards';
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
   return Array.isArray(sources)
@@ -24,16 +27,24 @@ function confidenceLabel(confidence: AkilioChatMessage['confidence']) {
 interface MessageBubbleProps {
   message: AkilioChatMessage;
   copy: AkilioResolvedCopy;
+  locale: string;
   onFeedback?: (
     message: AkilioChatMessage,
     rating: AkilioFeedbackRating
+  ) => void;
+  onProductClick?: (
+    message: AkilioChatMessage,
+    product: AkilioProduct,
+    variant?: AkilioProductVariant
   ) => void;
 }
 
 export const MessageBubble = memo(function MessageBubble({
   message,
   copy,
+  locale,
   onFeedback,
+  onProductClick,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
@@ -70,6 +81,17 @@ export const MessageBubble = memo(function MessageBubble({
             <MarkdownAnswer content={message.content} />
           )}
         </div>
+
+        {!isUser && message.commerce?.products?.length ? (
+          <ProductCards
+            commerce={message.commerce}
+            copy={copy}
+            locale={locale}
+            onProductClick={(product, variant) =>
+              onProductClick?.(message, product, variant)
+            }
+          />
+        ) : null}
 
         {!isUser && sources.length > 0 && (
           <details className='akilio-sources'>

@@ -4,6 +4,8 @@ export type AkilioColorMode = 'light' | 'dark' | 'system';
 export type AkilioLocale = string;
 export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
+export type AkilioCommerceCapabilityType = 'product_search' | 'product_recommendation';
+export type AkilioCommerceEventType = 'search' | 'recommendation' | 'compare' | 'add_to_cart' | 'checkout' | 'purchase';
 export type AkilioCredentialsMode = 'omit' | 'same-origin' | 'include';
 export type AkilioTokenProvider = () =>
   string | null | undefined | Promise<string | null | undefined>;
@@ -69,6 +71,52 @@ export interface AkilioSource {
   excerpt?: string | null;
 }
 
+
+export interface AkilioProductVariant {
+  id: string;
+  external_id: string;
+  title?: string;
+  sku?: string;
+  price: string;
+  compare_at_price?: string | null;
+  currency?: string;
+  inventory_quantity?: number;
+  options?: unknown;
+  available: boolean;
+}
+
+export interface AkilioProduct {
+  id: string;
+  external_id: string;
+  title: string;
+  description?: string;
+  vendor?: string;
+  product_type?: string;
+  url?: string;
+  image_url?: string;
+  tags?: unknown;
+  attributes?: unknown;
+  available: string;
+  variants: AkilioProductVariant[];
+  business_rule_decision?: Record<string, unknown>;
+}
+
+export interface AkilioCommerceCapability {
+  capability: AkilioCommerceCapabilityType;
+  products: AkilioProduct[];
+}
+
+export interface AkilioCommerceEvent {
+  event_type: AkilioCommerceEventType;
+  product_id?: string | null;
+  variant_id?: string | null;
+  conversation_id?: string | null;
+  external_user_id?: string;
+  value?: string | null;
+  currency?: string;
+  metadata?: Record<string, unknown>;
+}
+
 export interface AkilioProjectConfig {
   project_key: string;
   name: string;
@@ -113,6 +161,7 @@ export interface AkilioChatResponse {
   provider?: string;
   model?: string;
   cost_usd?: string;
+  commerce?: AkilioCommerceCapability | null;
 }
 
 export interface AkilioConversationMessageResponse {
@@ -147,6 +196,7 @@ export interface AkilioChatMessage {
   provider?: string;
   model?: string;
   costUsd?: string;
+  commerce?: AkilioCommerceCapability | null;
   error?: boolean;
   feedback?: AkilioFeedbackRating;
 }
@@ -181,6 +231,12 @@ export interface AkilioCopyOverrides {
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;
+  products?: string;
+  viewProduct?: string;
+  fromPrice?: string;
+  unavailable?: string;
+  inStock?: string;
+  outOfStock?: string;
 }
 
 export interface AkilioWidgetProps {
@@ -216,5 +272,6 @@ export interface AkilioWidgetProps {
   className?: string;
   onOpenChange?: (open: boolean) => void;
   onMessage?: (message: AkilioChatMessage) => void;
+  onProductClick?: (product: AkilioProduct, variant?: AkilioProductVariant) => void;
   onError?: (error: Error) => void;
 }

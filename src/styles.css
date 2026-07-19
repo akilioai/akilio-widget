@@ -1036,3 +1036,148 @@
   cursor: pointer;
   padding: 0;
 }
+
+/* Commerce product results */
+.akilio-products {
+  margin-top: 14px;
+  min-width: 0;
+}
+.akilio-products-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  font-size: 12px;
+  color: #64748b;
+}
+.akilio-products-heading span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 700;
+}
+.akilio-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.akilio-product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+.akilio-product-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+.akilio-product-media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 180ms ease;
+}
+.akilio-product-card:hover .akilio-product-media img { transform: scale(1.025); }
+.akilio-product-placeholder {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--akilio-primary);
+  font-size: 30px;
+  font-weight: 800;
+  background: linear-gradient(145deg, rgba(8,145,178,.12), rgba(37,99,235,.08));
+}
+.akilio-stock {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(127, 29, 29, .9);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+}
+.akilio-stock--available { background: rgba(6, 95, 70, .9); }
+.akilio-product-body { padding: 11px; }
+.akilio-product-vendor,
+.akilio-product-variant {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #64748b;
+  font-size: 10px;
+}
+.akilio-product-card h4 {
+  margin: 4px 0 8px;
+  min-height: 34px;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 13px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.akilio-product-price {
+  min-height: 37px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px;
+  margin-bottom: 9px;
+}
+.akilio-product-price strong { color: #0f172a; font-size: 14px; }
+.akilio-product-price del { color: #94a3b8; font-size: 10px; }
+.akilio-product-action {
+  width: 100%;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--akilio-primary);
+  color: var(--akilio-primary-foreground);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.akilio-product-action:hover { filter: brightness(.96); }
+.akilio-product-action:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--akilio-primary) 28%, transparent);
+  outline-offset: 2px;
+}
+.akilio-product-action:disabled { opacity: .55; cursor: not-allowed; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-products-heading { color: #94a3b8; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-products-heading span { background: #312e81; color: #e0e7ff; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-card { background: #111827; border-color: #334155; box-shadow: none; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-media { background: #1e293b; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-card h4,
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-price strong { color: #f8fafc; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-vendor,
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-variant { color: #94a3b8; }
+@media (max-width: 390px) {
+  .akilio-product-grid { grid-template-columns: 1fr; }
+  .akilio-product-media { aspect-ratio: 16 / 9; }
+}

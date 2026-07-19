@@ -45,3 +45,13 @@
 - Retries an authenticated request once with a fresh token after HTTP 401.
 - Stores short-lived tokens in `sessionStorage`, with an in-memory fallback when storage is unavailable.
 - Preserves host-managed `accessToken` and `getAccessToken` overrides.
+
+## 0.4.0 — Ecommerce responses
+
+- Added typed support for `ChatResponse.commerce`.
+- Added responsive product cards with image, vendor, variant, stock status, price and compare-at price.
+- Added dark-mode and mobile product layouts.
+- Persisted commerce payloads in local message history.
+- Restored commerce payloads from server message metadata when supplied.
+- Added authenticated commerce event tracking when a product card is opened.
+- Added `onProductClick` for host application integration.

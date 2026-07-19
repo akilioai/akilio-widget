@@ -202,3 +202,19 @@ export function AkilioAssistant() {
 ```
 
 The package itself is now safe to import in an SSR module. The component must still be rendered beneath a `use client` boundary. A dynamic import with `ssr: false` is optional, not required.
+
+## Ecommerce responses
+
+When the chat API returns a `commerce` capability, the widget automatically displays its products below the assistant answer. No additional configuration is required.
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.example.com"
+  projectKey="public-project-key"
+  onProductClick={(product, variant) => {
+    console.log('Product selected', product, variant);
+  }}
+/>
+```
+
+Product links open in a new tab. The widget also sends an authenticated commerce event to `/api/v1/commerce/events/` using the response capability (`search` or `recommendation`).

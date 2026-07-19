@@ -20,6 +20,8 @@ import type {
   AkilioChatResponse,
   AkilioFeedbackRating,
   AkilioPageContext,
+  AkilioProduct,
+  AkilioProductVariant,
   AkilioProjectConfig,
   AkilioWidgetProps,
 } from './types';
@@ -126,6 +128,7 @@ function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
     provider: response.provider,
     model: response.model,
     costUsd: response.cost_usd,
+    commerce: response.commerce || null,
     createdAt: nowIso(),
   };
 }
@@ -161,6 +164,7 @@ export function AkilioWidget({
   className,
   onOpenChange,
   onMessage,
+  onProductClick,
   onError,
 }: AkilioWidgetProps) {
   const effectiveAuth = useMemo(
@@ -342,6 +346,10 @@ export function AkilioWidget({
               content: message.content,
               sources: message.sources || [],
               confidence: message.confidence,
+              commerce:
+                message.metadata && typeof message.metadata === 'object'
+                  ? ((message.metadata as Record<string, unknown>).commerce as AkilioChatMessage['commerce']) || null
+                  : null,
               createdAt: message.created_at,
             }))
             .slice(-MAX_AKILIO_HISTORY_MESSAGES)
@@ -453,6 +461,44 @@ export function AkilioWidget({
     ]
   );
 
+  const handleProductClick = useCallback(
+    (
+      message: AkilioChatMessage,
+      product: AkilioProduct,
+      variant?: AkilioProductVariant
+    ) => {
+      onProductClick?.(product, variant);
+      void client
+        .sendCommerceEvent(projectKey, widgetSubject, {
+          event_type:
+            message.commerce?.capability === 'product_search'
+              ? 'search'
+              : 'recommendation',
+          product_id: product.id,
+          variant_id: variant?.id || null,
+          conversation_id: message.conversationId || conversationId || null,
+          external_user_id: externalUserId || '',
+          value: variant?.price || null,
+          currency: variant?.currency || '',
+          metadata: {
+            source: 'widget_product_card',
+            capability: message.commerce?.capability,
+            product_url: product.url || '',
+          },
+        })
+        .catch((error: Error) => onError?.(error));
+    },
+    [
+      client,
+      conversationId,
+      externalUserId,
+      onError,
+      onProductClick,
+      projectKey,
+      widgetSubject,
+    ]
+  );
+
   const sendFeedback = useCallback(
     async (message: AkilioChatMessage, rating: AkilioFeedbackRating) => {
       if (!message.backendMessageId) return;
@@ -517,6 +563,7 @@ export function AkilioWidget({
         inline={inline}
         colorMode={effectiveColorMode}
         allowColorModeToggle={allowColorModeToggle}
+        locale={locale}
         copy={{
           ...copy,
           description: configError
@@ -536,6 +583,7 @@ export function AkilioWidget({
         onClear={clearHistory}
         onSubmit={submit}
         onFeedback={sendFeedback}
+        onProductClick={handleProductClick}
       />
     </div>
   );

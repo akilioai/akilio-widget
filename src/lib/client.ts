@@ -2,6 +2,7 @@ import type {
   AkilioAuthConfig,
   AkilioChatRequest,
   AkilioChatResponse,
+  AkilioCommerceEvent,
   AkilioConversationResponse,
   AkilioFeedbackRating,
   AkilioProjectConfig,
@@ -333,6 +334,19 @@ export class AkilioClient {
       subject,
       `/api/v1/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`,
       { method: 'DELETE' }
+    );
+  }
+
+  sendCommerceEvent(
+    projectKey: string,
+    subject: string | undefined,
+    event: AkilioCommerceEvent
+  ): Promise<void> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      '/api/v1/commerce/events/',
+      { method: 'POST', body: JSON.stringify(event) }
     );
   }
 
