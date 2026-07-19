@@ -4,11 +4,11 @@ Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes
 
-- `floating`: floating launcher with an overlay drawer.
+- `floating`: compact chat popover anchored above the floating launcher.
 - `side-panel`: persistent desktop side panel with a mobile drawer fallback.
 - `inline`: renders inside the supplied container.
 - `hybrid`: backward-compatible alias for side panel on desktop and drawer on mobile.
-- `drawer`: backward-compatible floating drawer mode.
+- `drawer`: full-height overlay drawer opened from the floating launcher.
 
 ## Build
 
