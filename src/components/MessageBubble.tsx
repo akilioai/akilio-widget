@@ -32,6 +32,7 @@ interface MessageBubbleProps {
     message: AkilioChatMessage,
     rating: AkilioFeedbackRating
   ) => void;
+  onSuggestion?: (suggestion: string) => void;
   onProductClick?: (
     message: AkilioChatMessage,
     product: AkilioProduct,
@@ -45,6 +46,7 @@ export const MessageBubble = memo(function MessageBubble({
   locale,
   onFeedback,
   onProductClick,
+  onSuggestion,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
@@ -91,6 +93,21 @@ export const MessageBubble = memo(function MessageBubble({
               onProductClick?.(message, product, variant)
             }
           />
+        ) : null}
+
+
+        {!isUser && !message.error && message.suggestions?.length ? (
+          <div className='akilio-response-suggestions' aria-label='Suggested follow-up questions'>
+            {message.suggestions.map((suggestion) => (
+              <button
+                key={suggestion}
+                type='button'
+                onClick={() => onSuggestion?.(suggestion)}
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
         ) : null}
 
         {!isUser && sources.length > 0 && (

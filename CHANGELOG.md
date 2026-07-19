@@ -55,3 +55,12 @@
 - Restored commerce payloads from server message metadata when supplied.
 - Added authenticated commerce event tracking when a product card is opened.
 - Added `onProductClick` for host application integration.
+
+## 0.5.0
+
+- Added the `assistantMode` React/vanilla option and forwards it to `/api/v1/chat/` as `assistant_mode`.
+- Added typed support for `auto`, `general`, `knowledge`, `ecommerce`, and `hybrid` assistant modes.
+- Added response-level suggestion chips below assistant messages.
+- Suggestion clicks submit the selected text as the next chat message.
+- Suggestions persist in local history and are restored from server message metadata or `structured_content` when available.
+- Added accessible light/dark styling for follow-up suggestion controls.

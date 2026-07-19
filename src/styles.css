@@ -1181,3 +1181,43 @@
   .akilio-product-grid { grid-template-columns: 1fr; }
   .akilio-product-media { aspect-ratio: 16 / 9; }
 }
+
+.akilio-response-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.akilio-response-suggestions button {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 26%, #d4d4d8);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--akilio-primary) 7%, #ffffff);
+  color: color-mix(in srgb, var(--akilio-primary) 72%, #18181b);
+  cursor: pointer;
+  padding: 8px 11px;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.akilio-response-suggestions button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--akilio-primary) 52%, #d4d4d8);
+  background: color-mix(in srgb, var(--akilio-primary) 12%, #ffffff);
+}
+
+.akilio-response-suggestions button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--akilio-primary) 24%, transparent);
+  outline-offset: 2px;
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-response-suggestions button {
+  border-color: color-mix(in srgb, var(--akilio-primary) 34%, #3f3f46);
+  background: color-mix(in srgb, var(--akilio-primary) 14%, #18181b);
+  color: #f4f4f5;
+}

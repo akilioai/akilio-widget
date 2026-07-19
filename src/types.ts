@@ -4,6 +4,7 @@ export type AkilioColorMode = 'light' | 'dark' | 'system';
 export type AkilioLocale = string;
 export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
+export type AkilioAssistantMode = 'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
 export type AkilioCommerceCapabilityType = 'product_search' | 'product_recommendation';
 export type AkilioCommerceEventType = 'search' | 'recommendation' | 'compare' | 'add_to_cart' | 'checkout' | 'purchase';
 export type AkilioCredentialsMode = 'omit' | 'same-origin' | 'include';
@@ -140,6 +141,7 @@ export interface AkilioChatRequest {
   channel?: string;
   audience?: string;
   product_area?: string;
+  assistant_mode?: AkilioAssistantMode | null;
   page?: { url?: string; title?: string; [key: string]: unknown };
   anonymous_id?: string;
   external_user_id?: string;
@@ -153,16 +155,24 @@ export interface AkilioWidgetTokenResponse {
 }
 
 export interface AkilioChatResponse {
+  schema_version?: string;
   conversation_id: string;
   message_id: string;
-  answer: string;
+  response_type?: string;
+  content?: Record<string, unknown>;
+  answer?: string;
   confidence?: string | number | null;
   sources: AkilioSource[];
   provider?: string;
   model?: string;
   cost_usd?: string;
   commerce?: AkilioCommerceCapability | null;
+  suggestions?: string[];
+  warnings?: string[];
+  assistant_mode?: string;
+  active_route?: string;
 }
+
 
 export interface AkilioConversationMessageResponse {
   id: string;
@@ -171,6 +181,7 @@ export interface AkilioConversationMessageResponse {
   sources?: AkilioSource[];
   confidence?: string | number | null;
   metadata?: Record<string, unknown>;
+  structured_content?: string;
   created_at: string;
 }
 
@@ -197,6 +208,7 @@ export interface AkilioChatMessage {
   model?: string;
   costUsd?: string;
   commerce?: AkilioCommerceCapability | null;
+  suggestions?: string[];
   error?: boolean;
   feedback?: AkilioFeedbackRating;
 }
@@ -257,6 +269,8 @@ export interface AkilioWidgetProps {
   channel?: string;
   audience?: string;
   productArea?: string;
+  /** Optional routing hint sent to the chat endpoint as assistant_mode. */
+  assistantMode?: AkilioAssistantMode;
   pageContext?: AkilioPageContext | (() => AkilioPageContext);
   auth?: AkilioAuthConfig;
   /** Convenience alias for auth.accessToken. */

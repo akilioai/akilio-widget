@@ -48,6 +48,7 @@ function App() {
           channel: 'demo',
           audience: 'visitor',
         })}
+        assistantMode={'knowledge'}
       />
     </main>
   );

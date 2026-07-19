@@ -18,6 +18,7 @@ import './styles.css';
 import type {
   AkilioChatMessage,
   AkilioChatResponse,
+  AkilioCommerceCapability,
   AkilioFeedbackRating,
   AkilioPageContext,
   AkilioProduct,
@@ -116,11 +117,46 @@ function useTour(
     };
   }, [enabled, title, description, available]);
 }
+function normalizeSuggestions(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === 'string')
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 6);
+}
+
+function responseAnswer(response: AkilioChatResponse): string {
+  if (typeof response.answer === 'string' && response.answer.trim()) {
+    return response.answer;
+  }
+  const content = response.content;
+  if (content && typeof content === 'object') {
+    for (const key of ['answer', 'text', 'message']) {
+      const value = content[key];
+      if (typeof value === 'string' && value.trim()) return value;
+    }
+  }
+  return '';
+}
+
+function parseStructuredContent(value?: string): Record<string, unknown> | null {
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    return parsed && typeof parsed === 'object'
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
   return {
     id: createMessageId(),
     role: 'assistant',
-    content: response.answer,
+    content: responseAnswer(response),
     backendMessageId: response.message_id,
     conversationId: response.conversation_id,
     confidence: response.confidence,
@@ -129,6 +165,7 @@ function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
     model: response.model,
     costUsd: response.cost_usd,
     commerce: response.commerce || null,
+    suggestions: normalizeSuggestions(response.suggestions),
     createdAt: nowIso(),
   };
 }
@@ -150,6 +187,7 @@ export function AkilioWidget({
   channel,
   audience,
   productArea,
+  assistantMode,
   pageContext,
   auth,
   accessToken,
@@ -346,10 +384,22 @@ export function AkilioWidget({
               content: message.content,
               sources: message.sources || [],
               confidence: message.confidence,
-              commerce:
-                message.metadata && typeof message.metadata === 'object'
-                  ? ((message.metadata as Record<string, unknown>).commerce as AkilioChatMessage['commerce']) || null
-                  : null,
+              commerce: (() => {
+                const metadata =
+                  message.metadata && typeof message.metadata === 'object'
+                    ? (message.metadata as Record<string, unknown>)
+                    : null;
+                const structured = parseStructuredContent(message.structured_content);
+                return ((metadata?.commerce || structured?.commerce) as AkilioCommerceCapability | null) || null;
+              })(),
+              suggestions: (() => {
+                const metadata =
+                  message.metadata && typeof message.metadata === 'object'
+                    ? (message.metadata as Record<string, unknown>)
+                    : null;
+                const structured = parseStructuredContent(message.structured_content);
+                return normalizeSuggestions(metadata?.suggestions || structured?.suggestions);
+              })(),
               createdAt: message.created_at,
             }))
             .slice(-MAX_AKILIO_HISTORY_MESSAGES)
@@ -400,6 +450,7 @@ export function AkilioWidget({
           channel: channel || context.channel || 'docs',
           audience: audience || context.audience,
           product_area: productArea || context.productArea,
+          assistant_mode: assistantMode || undefined,
           page: {
             url: context.url,
             title: context.title,
@@ -439,6 +490,7 @@ export function AkilioWidget({
     },
     [
       anonymousId,
+      assistantMode,
       audience,
       channel,
       client,
@@ -584,6 +636,7 @@ export function AkilioWidget({
         onSubmit={submit}
         onFeedback={sendFeedback}
         onProductClick={handleProductClick}
+        onSuggestion={submit}
       />
     </div>
   );

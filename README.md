@@ -218,3 +218,33 @@ When the chat API returns a `commerce` capability, the widget automatically disp
 ```
 
 Product links open in a new tab. The widget also sends an authenticated commerce event to `/api/v1/commerce/events/` using the response capability (`search` or `recommendation`).
+
+## Assistant mode
+
+Use `assistantMode` to pass the optional `assistant_mode` routing hint to the chat endpoint:
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://api.example.com"
+  projectKey="public-project-key"
+  assistantMode="ecommerce"
+/>
+```
+
+Supported values are `auto`, `general`, `knowledge`, `ecommerce`, and `hybrid`. The project configuration remains authoritative; this option only narrows behavior permitted by the backend.
+
+For the standalone build:
+
+```html
+<script
+  src="/akilio-widget.min.js"
+  data-akilio-widget
+  data-api-base-url="https://api.example.com"
+  data-project-key="public-project-key"
+  data-assistant-mode="ecommerce"
+></script>
+```
+
+## Follow-up suggestions
+
+When `/api/v1/chat/` returns a `suggestions` array, the widget displays accessible suggestion chips under that assistant response. Selecting a chip sends it as the next user message. Suggestions are retained in local history and restored from server conversation message metadata or structured content when supplied by the API.

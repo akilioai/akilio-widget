@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { AkilioWidget } from './AkilioWidget';
 import widgetCss from './styles.css?inline';
 import type {
+  AkilioAssistantMode,
   AkilioColorMode,
   AkilioMode,
   AkilioThemeConfig,
@@ -132,6 +133,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     channel: dataset.channel || 'website',
     audience: dataset.audience || 'visitor',
     productArea: dataset.productArea,
+    assistantMode: dataset.assistantMode as AkilioAssistantMode | undefined,
     theme: parseTheme(dataset.theme),
     pageContext: () => ({
       url: window.location.href,
@@ -139,6 +141,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
       channel: dataset.channel || 'website',
       audience: dataset.audience || 'visitor',
       productArea: dataset.productArea,
+    assistantMode: dataset.assistantMode as AkilioAssistantMode | undefined,
     }),
   };
 }

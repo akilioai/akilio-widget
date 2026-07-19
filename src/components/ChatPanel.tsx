@@ -49,6 +49,7 @@ interface ChatPanelProps {
     message: AkilioChatMessage,
     rating: AkilioFeedbackRating
   ) => void;
+  onSuggestion: (suggestion: string) => void;
   onProductClick: (
     message: AkilioChatMessage,
     product: AkilioProduct,
@@ -62,7 +63,8 @@ const MessageList = memo(function MessageList({
   locale,
   onFeedback,
   onProductClick,
-}: Pick<ChatPanelProps, 'messages' | 'copy' | 'locale' | 'onFeedback' | 'onProductClick'>) {
+  onSuggestion,
+}: Pick<ChatPanelProps, 'messages' | 'copy' | 'locale' | 'onFeedback' | 'onProductClick' | 'onSuggestion'>) {
   return (
     <>
       {messages.map((message) => (
@@ -73,6 +75,7 @@ const MessageList = memo(function MessageList({
           locale={locale}
           onFeedback={onFeedback}
           onProductClick={onProductClick}
+          onSuggestion={onSuggestion}
         />
       ))}
     </>
@@ -227,6 +230,7 @@ export function ChatPanel(props: ChatPanelProps) {
     onSubmit,
     onFeedback,
     onProductClick,
+    onSuggestion,
   } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -321,6 +325,7 @@ export function ChatPanel(props: ChatPanelProps) {
             locale={locale}
             onFeedback={onFeedback}
             onProductClick={onProductClick}
+            onSuggestion={onSuggestion}
           />
         )}
         {loading && <ThinkingBubble copy={copy} />}
