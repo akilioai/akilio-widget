@@ -26,6 +26,9 @@ export interface AkilioVanillaInstance {
   id: string;
   element: HTMLElement;
   root: Root;
+  open: () => void;
+  close: () => void;
+  toggle: () => void;
   destroy: () => void;
 }
 
@@ -113,6 +116,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     colorMode: (dataset.colorMode as AkilioColorMode | undefined) || 'system',
     allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
     defaultOpen: parseBoolean(dataset.defaultOpen),
+    launcher: dataset.launcher === 'hidden' ? 'hidden' : 'default',
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
     enableLocalHistory: parseBoolean(dataset.enableLocalHistory, true),
@@ -159,13 +163,41 @@ function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
 
   const root = createRoot(element);
   const { target: _target, ...props } = options;
+  let controlledOpen = options.open;
+  let observedOpen = options.open ?? options.defaultOpen ?? false;
 
-  root.render(<AkilioWidget {...props} />);
+  const render = () => {
+    root.render(
+      <AkilioWidget
+        {...props}
+        open={controlledOpen}
+        onOpenChange={(open) => {
+          observedOpen = open;
+          options.onOpenChange?.(open);
+          if (controlledOpen !== undefined) {
+            controlledOpen = open;
+            render();
+          }
+        }}
+      />
+    );
+  };
+  const setOpen = (open: boolean) => {
+    controlledOpen = open;
+    observedOpen = open;
+    render();
+    options.onOpenChange?.(open);
+  };
+
+  render();
 
   const instance: AkilioVanillaInstance = {
     id,
     element,
     root,
+    open: () => setOpen(true),
+    close: () => setOpen(false),
+    toggle: () => setOpen(!observedOpen),
     destroy: () => {
       root.unmount();
       instances.delete(id);

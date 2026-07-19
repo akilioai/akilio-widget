@@ -48,6 +48,40 @@ import '@hachther/akilio-widget/style.css';
 />;
 ```
 
+### Custom launcher and controlled state
+
+Hide the built-in launcher and control the floating popup from any host element,
+such as a header navigation button:
+
+```tsx
+const [chatOpen, setChatOpen] = useState(false);
+
+<button onClick={() => setChatOpen(true)}>Ask Akilio</button>
+<AkilioWidget
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='ask_pk_xxx'
+  mode='floating'
+  launcher='hidden'
+  open={chatOpen}
+  onOpenChange={setChatOpen}
+/>
+```
+
+Or supply a custom React launcher:
+
+```tsx
+<AkilioWidget
+  apiBaseUrl='https://api.akilio-ai.com'
+  projectKey='ask_pk_xxx'
+  mode='floating'
+  launcher={({ open, toggleChat }) => (
+    <button className='header-assistant' onClick={toggleChat}>
+      {open ? 'Close assistant' : 'Ask Akilio'}
+    </button>
+  )}
+/>
+```
+
 Authentication supports:
 
 ```tsx
@@ -92,6 +126,23 @@ For an inline widget:
   });
 </script>
 ```
+
+The standalone API can hide the launcher and control the chat imperatively:
+
+```js
+const widget = window.Akilio.mount({
+  target: '#akilio-root',
+  apiBaseUrl: 'https://api.akilio-ai.com',
+  projectKey: 'ask_pk_xxx',
+  mode: 'floating',
+  launcher: 'hidden',
+});
+
+document.querySelector('#header-chat').addEventListener('click', widget.toggle);
+// widget.open(); widget.close(); widget.destroy();
+```
+
+Script-tag configuration also accepts `data-launcher="hidden"`.
 
 Supported authentication attributes are `data-access-token`, `data-widget-token`, `data-api-key`, and `data-api-key-header`.
 

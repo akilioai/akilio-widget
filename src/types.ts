@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 export type AkilioMode =
   'floating' | 'inline' | 'side-panel' | 'drawer' | 'hybrid';
 export type AkilioColorMode = 'light' | 'dark' | 'system';
@@ -251,6 +253,18 @@ export interface AkilioCopyOverrides {
   outOfStock?: string;
 }
 
+export interface AkilioLauncherRenderProps {
+  open: boolean;
+  openChat: () => void;
+  closeChat: () => void;
+  toggleChat: () => void;
+}
+
+export type AkilioLauncher =
+  | 'default'
+  | 'hidden'
+  | ((controls: AkilioLauncherRenderProps) => ReactNode);
+
 export interface AkilioWidgetProps {
   apiBaseUrl: string;
   projectKey: string;
@@ -260,6 +274,10 @@ export interface AkilioWidgetProps {
   /** Show a header control that lets visitors override the configured/system theme. */
   allowColorModeToggle?: boolean;
   defaultOpen?: boolean;
+  /** Controlled open state. Pair with onOpenChange. */
+  open?: boolean;
+  /** Built-in launcher, no launcher, or a custom React launcher renderer. */
+  launcher?: AkilioLauncher;
   persistOpenState?: boolean;
   enableTour?: boolean;
   enableLocalHistory?: boolean;

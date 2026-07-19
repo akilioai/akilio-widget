@@ -178,6 +178,8 @@ export function AkilioWidget({
   colorMode = 'system',
   allowColorModeToggle = true,
   defaultOpen = false,
+  open: controlledOpen,
+  launcher = 'default',
   persistOpenState = true,
   enableTour = true,
   enableLocalHistory = true,
@@ -263,9 +265,10 @@ export function AkilioWidget({
     !inline &&
     !floatingPopup &&
     (mode === 'drawer' || (mode === 'hybrid' && !isDesktop));
-  const panelOpen =
-    inline ||
-    (persistOpenState ? storedOpen === 'true' || openState : openState);
+  const uncontrolledOpen = persistOpenState
+    ? storedOpen === 'true' || openState
+    : openState;
+  const panelOpen = inline || (controlledOpen ?? uncontrolledOpen);
   const configuredColorMode =
     colorMode ||
     theme?.colorMode ||
@@ -306,11 +309,22 @@ export function AkilioWidget({
   const setOpen = useCallback(
     (value: boolean) => {
       if (inline) return;
-      setOpenState(value);
-      if (persistOpenState) setStoredOpen(value ? 'true' : '');
+      if (controlledOpen === undefined) {
+        setOpenState(value);
+        if (persistOpenState) setStoredOpen(value ? 'true' : '');
+      }
       onOpenChange?.(value);
     },
-    [inline, onOpenChange, persistOpenState, setStoredOpen]
+    [controlledOpen, inline, onOpenChange, persistOpenState, setStoredOpen]
+  );
+  const launcherControls = useMemo(
+    () => ({
+      open: panelOpen,
+      openChat: () => setOpen(true),
+      closeChat: () => setOpen(false),
+      toggleChat: () => setOpen(!panelOpen),
+    }),
+    [panelOpen, setOpen]
   );
   const setConsentDecision = useCallback(
     (decision: 'pending' | 'accepted' | 'rejected') => {
@@ -609,9 +623,13 @@ export function AkilioWidget({
       }
       data-akilio-color-mode={effectiveColorMode}
     >
-      {!inline && (
-        <Launcher label={copy.launcher} onClick={() => setOpen(true)} />
+      {!inline && launcher === 'default' && (
+        <Launcher
+          label={copy.launcher}
+          onClick={launcherControls.toggleChat}
+        />
       )}
+      {!inline && typeof launcher === 'function' && launcher(launcherControls)}
       {drawerPanel && panelOpen && (
         <button
           type='button'
