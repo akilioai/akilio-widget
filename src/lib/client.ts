@@ -2,6 +2,7 @@ import type {
   AkilioAuthConfig,
   AkilioChatRequest,
   AkilioChatResponse,
+  AkilioChatStreamHandlers,
   AkilioCommerceEvent,
   AkilioConversationResponse,
   AkilioFeedbackRating,
@@ -284,6 +285,41 @@ export class AkilioClient {
     }
   }
 
+  private async authenticatedResponse(
+    projectKey: string,
+    subject: string | undefined,
+    path: string,
+    init: RequestInit = {}
+  ): Promise<Response> {
+    const headers = await this.baseHeaders(Boolean(init.body));
+    headers.Accept = 'text/event-stream';
+    const hostToken = await this.hostManagedToken();
+    if (hostToken) {
+      headers.Authorization = `${this.auth?.tokenScheme || 'Bearer'} ${hostToken}`;
+    } else {
+      if (this.auth?.autoIssueWidgetToken === false) {
+        throw new Error('No widget authentication token is available');
+      }
+      const widgetToken = await this.ensureWidgetToken(projectKey, subject);
+      headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
+    }
+
+    const request = () => this.fetchImpl(joinUrl(this.apiBaseUrl, path), {
+      ...init,
+      credentials: this.auth?.credentials || 'omit',
+      headers: { ...headers, ...(init.headers || {}) },
+    });
+    let response = await request();
+    if (response.status === 401 && !hostToken) {
+      await response.body?.cancel().catch(() => undefined);
+      const refreshed = await this.ensureWidgetToken(projectKey, subject, true);
+      headers.Authorization = `${refreshed.tokenType} ${refreshed.token}`;
+      response = await request();
+    }
+    if (!response.ok) await parseJsonResponse(response);
+    return response;
+  }
+
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
     return this.publicRequest(
       `/api/v1/projects/${encodeURIComponent(projectKey)}/config/`
@@ -308,6 +344,72 @@ export class AkilioClient {
       method: 'POST',
       body: JSON.stringify(request),
     });
+  }
+
+  async sendMessageStream(
+    projectKey: string,
+    subject: string | undefined,
+    request: AkilioChatRequest,
+    handlers: AkilioChatStreamHandlers = {},
+    signal?: AbortSignal
+  ): Promise<AkilioChatResponse> {
+    const response = await this.authenticatedResponse(
+      projectKey,
+      subject,
+      '/api/v1/chat/stream/',
+      { method: 'POST', body: JSON.stringify(request), signal }
+    );
+    if (!response.body) throw new Error('Streaming response body is unavailable');
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let finalPayload: AkilioChatResponse | null = null;
+
+    const dispatch = (block: string) => {
+      let eventName = 'message';
+      const dataLines: string[] = [];
+      for (const line of block.split(/\r?\n/)) {
+        if (!line || line.startsWith(':')) continue;
+        if (line.startsWith('event:')) eventName = line.slice(6).trim();
+        if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+      }
+      if (!dataLines.length) return;
+      let data: Record<string, unknown>;
+      try {
+        const parsed = JSON.parse(dataLines.join('\n')) as unknown;
+        data = parsed && typeof parsed === 'object'
+          ? parsed as Record<string, unknown>
+          : { value: parsed };
+      } catch {
+        data = { detail: dataLines.join('\n') };
+      }
+      handlers.onEvent?.({ event: eventName, data });
+      if (eventName === 'status') {
+        handlers.onStatus?.(String(data.stage || ''), data);
+      } else if (eventName === 'conversation') {
+        const id = data.conversation_id || data.id;
+        if (id) handlers.onConversation?.(String(id));
+      } else if (eventName === 'answer.delta') {
+        if (typeof data.delta === 'string') handlers.onDelta?.(data.delta);
+      } else if (eventName === 'final') {
+        finalPayload = data as unknown as AkilioChatResponse;
+      } else if (eventName === 'error') {
+        throw new Error(String(data.detail || data.error || data.message || 'Streaming request failed'));
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const blocks = buffer.split(/\r?\n\r?\n/);
+      buffer = blocks.pop() || '';
+      for (const block of blocks) dispatch(block);
+      if (done) break;
+    }
+    if (buffer.trim()) dispatch(buffer);
+    if (!finalPayload) throw new Error('The stream ended before a final response was received');
+    return finalPayload;
   }
 
   getConversation(

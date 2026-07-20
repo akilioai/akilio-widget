@@ -19,6 +19,24 @@ CSS, or `styleIsolation="none"` when loading `@hachther/akilio-widget/style.css`
 yourself. Standalone scripts accept `data-style-isolation="shadow"`; Shadow DOM
 is also their default.
 
+## Streaming responses
+
+The widget uses the authenticated SSE endpoint by default. It displays retrieval
+and answer-preparation status, appends `answer.delta` content as it arrives, and
+then replaces the transient answer with the canonical `final` payload (including
+citations, products, and suggestions).
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://app.akilio-ai.com"
+  projectKey="your-project-key"
+  streaming
+/>
+```
+
+Use `streaming={false}` or `data-streaming="false"` to use `POST /api/v1/chat/`
+for compatibility with an older backend or proxy.
+
 Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes

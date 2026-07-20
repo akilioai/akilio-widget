@@ -34,7 +34,9 @@ interface ChatPanelProps {
   copy: AkilioResolvedCopy;
   locale: string;
   messages: AkilioChatMessage[];
+  streamingMessage?: AkilioChatMessage | null;
   loading: boolean;
+  loadingLabel?: string;
   consentDecision: 'pending' | 'accepted' | 'rejected';
   consentGranted: boolean;
   requireConsent: boolean;
@@ -156,7 +158,7 @@ function Composer({
   );
 }
 
-function ThinkingBubble({ copy }: { copy: AkilioResolvedCopy }) {
+function ThinkingBubble({ copy, label }: { copy: AkilioResolvedCopy; label?: string }) {
   return (
     <div
       className='akilio-message-row akilio-message-row--assistant'
@@ -166,7 +168,7 @@ function ThinkingBubble({ copy }: { copy: AkilioResolvedCopy }) {
       <div className='akilio-bubble akilio-bubble--thinking'>
         <div className='akilio-bubble-meta'>
           <SparklesIcon className='akilio-mini-icon' />
-          <span>{copy.loading}</span>
+          <span>{label || copy.loading}</span>
         </div>
         <div className='akilio-dots' aria-hidden='true'>
           <span />
@@ -217,7 +219,9 @@ export function ChatPanel(props: ChatPanelProps) {
     copy,
     locale,
     messages,
+    streamingMessage,
     loading,
+    loadingLabel,
     consentDecision,
     consentGranted,
     requireConsent,
@@ -240,7 +244,7 @@ export function ChatPanel(props: ChatPanelProps) {
       top: scrollRef.current.scrollHeight,
       behavior: messages.length > 1 ? 'auto' : 'smooth',
     });
-  }, [messages.length, loading, open]);
+  }, [messages.length, streamingMessage?.content, loading, open]);
 
   return (
     <aside
@@ -328,7 +332,19 @@ export function ChatPanel(props: ChatPanelProps) {
             onSuggestion={onSuggestion}
           />
         )}
-        {loading && <ThinkingBubble copy={copy} />}
+        {streamingMessage && (
+          <MessageBubble
+            message={streamingMessage}
+            copy={copy}
+            locale={locale}
+            onFeedback={onFeedback}
+            onProductClick={onProductClick}
+            onSuggestion={onSuggestion}
+          />
+        )}
+        {loading && !streamingMessage && (
+          <ThinkingBubble copy={copy} label={loadingLabel} />
+        )}
       </div>
 
       {(privacyNotice || requireConsent) && consentDecision === 'pending' && (

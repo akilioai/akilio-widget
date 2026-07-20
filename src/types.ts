@@ -175,6 +175,26 @@ export interface AkilioChatResponse {
   active_route?: string;
 }
 
+export type AkilioStreamEventName =
+  | 'status'
+  | 'conversation'
+  | 'answer.delta'
+  | 'final'
+  | 'error'
+  | 'done';
+
+export interface AkilioStreamEvent {
+  event: AkilioStreamEventName | string;
+  data: Record<string, unknown>;
+}
+
+export interface AkilioChatStreamHandlers {
+  onEvent?: (event: AkilioStreamEvent) => void;
+  onStatus?: (stage: string, data: Record<string, unknown>) => void;
+  onConversation?: (conversationId: string) => void;
+  onDelta?: (delta: string) => void;
+}
+
 
 export interface AkilioConversationMessageResponse {
   id: string;
@@ -211,6 +231,8 @@ export interface AkilioChatMessage {
   costUsd?: string;
   commerce?: AkilioCommerceCapability | null;
   suggestions?: string[];
+  /** True while answer deltas are still arriving. */
+  streaming?: boolean;
   error?: boolean;
   feedback?: AkilioFeedbackRating;
 }
@@ -223,6 +245,8 @@ export interface AkilioCopyOverrides {
   helper?: string;
   submit?: string;
   loading?: string;
+  searching?: string;
+  preparingAnswer?: string;
   emptyState?: string;
   sources?: string;
   confidence?: string;
@@ -275,6 +299,8 @@ export interface AkilioWidgetProps {
   colorMode?: AkilioColorMode;
   /** Show a header control that lets visitors override the configured/system theme. */
   allowColorModeToggle?: boolean;
+  /** Use the authenticated SSE chat endpoint. Set false for synchronous compatibility. */
+  streaming?: boolean;
   /** Isolate widget CSS from the host page. Shadow DOM is the safest default. */
   styleIsolation?: AkilioStyleIsolation;
   defaultOpen?: boolean;

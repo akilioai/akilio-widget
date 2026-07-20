@@ -39,8 +39,8 @@ function App() {
         projectKey={
           import.meta.env.VITE_AKILIO_PROJECT_KEY || 'ask_pk_replace_me'
         }
-        locale={'fr'}
-        mode={'floating'}
+        locale={import.meta.env.VITE_AKILIO_LOCALE || 'en'}
+        mode={'side-panel'}
         enableTour
         pageContext={() => ({
           url: window.location.href,
@@ -49,6 +49,7 @@ function App() {
           audience: 'visitor',
         })}
         assistantMode={'knowledge'}
+        streaming={true}
       />
     </main>
   );

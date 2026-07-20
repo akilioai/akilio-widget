@@ -53,7 +53,7 @@ function resolveTheme(
 ): Record<string, string> {
   const theme = { ...(config?.theme_config || {}), ...(override || {}) };
   return {
-    '--akilio-primary': String(theme.primary || '#0891b2'),
+    '--akilio-primary': String(theme.primary || '#6D28D9'),
     '--akilio-primary-foreground': String(theme.primaryForeground || '#ffffff'),
     '--akilio-accent': String(theme.accent || '#2563eb'),
     '--akilio-radius': String(theme.radius || '22px'),
@@ -186,6 +186,7 @@ function AkilioWidgetContent({
   mode = 'floating',
   colorMode = 'system',
   allowColorModeToggle = true,
+  streaming = true,
   defaultOpen = false,
   open: controlledOpen,
   launcher = 'default',
@@ -230,6 +231,8 @@ function AkilioWidgetContent({
     useState<AkilioProjectConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [streamStage, setStreamStage] = useState('');
+  const [streamingMessage, setStreamingMessage] = useState<AkilioChatMessage | null>(null);
   const [messages, setMessages] = useLocalMessages({
     enabled: enableLocalHistory,
     projectKey,
@@ -470,8 +473,11 @@ function AkilioWidgetContent({
       );
       onMessage?.(userMessage);
       setLoading(true);
+      setStreamStage('');
+      setStreamingMessage(null);
+      const streamingMessageId = createMessageId();
       try {
-        const response = await client.sendMessage(projectKey, widgetSubject, {
+        const request = {
           project_key: projectKey,
           conversation_id: conversationId || undefined,
           message: trimmed,
@@ -492,9 +498,32 @@ function AkilioWidgetContent({
             granted_at: consentGranted ? nowIso() : undefined,
             notice_version: consentNoticeVersion,
           },
-        });
+        };
+        let streamedContent = '';
+        const response = streaming
+          ? await client.sendMessageStream(projectKey, widgetSubject, request, {
+              onStatus: (stage) => setStreamStage(stage),
+              onConversation: (id) => setConversationId(id),
+              onDelta: (delta) => {
+                streamedContent += delta;
+                setStreamingMessage({
+                  id: streamingMessageId,
+                  role: 'assistant',
+                  content: streamedContent,
+                  conversationId: conversationId || undefined,
+                  createdAt: nowIso(),
+                  streaming: true,
+                });
+              },
+            })
+          : await client.sendMessage(projectKey, widgetSubject, request);
         setConversationId(response.conversation_id);
-        const assistantMessage = mapBackendMessage(response);
+        const assistantMessage = {
+          ...mapBackendMessage(response),
+          id: streamedContent ? streamingMessageId : createMessageId(),
+          streaming: false,
+        };
+        setStreamingMessage(null);
         setMessages((current) =>
           [...current, assistantMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
@@ -509,12 +538,14 @@ function AkilioWidgetContent({
           createdAt: nowIso(),
           error: true,
         };
+        setStreamingMessage(null);
         setMessages((current) =>
           [...current, errorMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
         onError?.(err);
       } finally {
         setLoading(false);
+        setStreamStage('');
       }
     },
     [
@@ -538,6 +569,7 @@ function AkilioWidgetContent({
       projectKey,
       setConversationId,
       setMessages,
+      streaming,
       widgetSubject,
     ]
   );
@@ -663,7 +695,15 @@ function AkilioWidgetContent({
             : copy.description,
         }}
         messages={messages}
+        streamingMessage={streamingMessage}
         loading={loading}
+        loadingLabel={
+          streamStage.includes('retrieval')
+            ? copy.searching
+            : streamStage
+              ? copy.preparingAnswer
+              : copy.loading
+        }
         consentDecision={consentDecision}
         consentGranted={consentGranted}
         requireConsent={effectiveRequireConsent}
