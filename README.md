@@ -1,5 +1,24 @@
 # Akilio Widget
 
+## Style isolation
+
+The widget renders in a Shadow DOM by default. Host-site resets and framework
+styles cannot override its buttons, text areas, images, or layout, and widget
+styles do not leak into the surrounding page.
+
+```tsx
+<AkilioWidget
+  apiBaseUrl="https://app.akilio-ai.com"
+  projectKey="your-project-key"
+  styleIsolation="shadow"
+/>
+```
+
+Use `styleIsolation="scoped"` for a normal-DOM integration with Akilio-prefixed
+CSS, or `styleIsolation="none"` when loading `@hachther/akilio-widget/style.css`
+yourself. Standalone scripts accept `data-style-isolation="shadow"`; Shadow DOM
+is also their default.
+
 Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes

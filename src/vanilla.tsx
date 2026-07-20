@@ -3,7 +3,6 @@
 import driverCss from 'driver.js/dist/driver.css?inline';
 import { createRoot, type Root } from 'react-dom/client';
 import { AkilioWidget } from './AkilioWidget';
-import widgetCss from './styles.css?inline';
 import type {
   AkilioAssistantMode,
   AkilioColorMode,
@@ -45,7 +44,6 @@ declare global {
   }
 }
 
-const STYLE_ID = 'akilio-widget-runtime-styles';
 const instances = new Map<string, AkilioVanillaInstance>();
 
 function createId(): string {
@@ -54,14 +52,11 @@ function createId(): string {
   return `akilio-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function injectStyles() {
-  if (typeof document === 'undefined') return;
-  if (document.getElementById(STYLE_ID)) return;
-
+function injectTourStyles() {
+  if (typeof document === 'undefined' || document.getElementById('akilio-driver-styles')) return;
   const style = document.createElement('style');
-  style.id = STYLE_ID;
-  style.setAttribute('data-akilio', 'true');
-  style.textContent = `${driverCss}\n${widgetCss}`;
+  style.id = 'akilio-driver-styles';
+  style.textContent = driverCss;
   document.head.appendChild(style);
 }
 
@@ -115,6 +110,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     mode: (dataset.mode as AkilioMode | undefined) || 'floating',
     colorMode: (dataset.colorMode as AkilioColorMode | undefined) || 'system',
     allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
+    styleIsolation: (dataset.styleIsolation as AkilioWidgetProps['styleIsolation']) || 'shadow',
     defaultOpen: parseBoolean(dataset.defaultOpen),
     launcher: dataset.launcher === 'hidden' ? 'hidden' : 'default',
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
@@ -155,7 +151,7 @@ function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
     throw new Error('Akilio can only be mounted in a browser environment');
   }
 
-  injectStyles();
+  injectTourStyles();
 
   const element = resolveTarget(options.target);
   const id = element.id || createId();

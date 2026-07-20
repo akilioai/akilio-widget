@@ -1,9 +1,10 @@
 'use client';
 
 import clsx from 'clsx';
-import 'driver.js/dist/driver.css';
+import driverCss from 'driver.js/dist/driver.css?inline';
 import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChatPanel } from './components/ChatPanel';
 import { Launcher } from './components/Launcher';
 import { useIsDesktop } from './hooks/responsive';
@@ -14,7 +15,7 @@ import {
 } from './hooks/storage';
 import { AkilioClient } from './lib/client';
 import { resolveCopy } from './lib/copy';
-import './styles.css';
+import widgetCss from './styles.css?inline';
 import type {
   AkilioChatMessage,
   AkilioChatResponse,
@@ -75,19 +76,27 @@ function useTour(
   enabled: boolean,
   title: string,
   description: string,
-  available: boolean
+  available: boolean,
+  rootElement: HTMLElement | null
 ) {
   useEffect(() => {
     if (!enabled || !available || typeof window === 'undefined') return;
     const storageKey = 'akilio:tour-seen:v2';
     const startTour = (force = false) => {
       if (!force && window.localStorage.getItem(storageKey) === 'true') return;
-      if (!document.querySelector('#akilio-launcher')) return;
+      const launcher = rootElement?.querySelector<HTMLElement>('#akilio-launcher');
+      if (!launcher) return;
+      if (!document.getElementById('akilio-driver-styles')) {
+        const style = document.createElement('style');
+        style.id = 'akilio-driver-styles';
+        style.textContent = driverCss;
+        document.head.appendChild(style);
+      }
       void import('driver.js')
         .then(({ driver }) => {
           if (
             typeof document === 'undefined' ||
-            !document.querySelector('#akilio-launcher')
+            !launcher.isConnected
           )
             return;
           driver({
@@ -99,7 +108,7 @@ function useTour(
             popoverClass: 'akilio-tour',
             steps: [
               {
-                element: '#akilio-launcher',
+                element: launcher,
                 popover: { title, description, side: 'left', align: 'center' },
               },
             ],
@@ -115,7 +124,7 @@ function useTour(
       window.clearTimeout(timer);
       window.removeEventListener('akilio:start-tour', handler);
     };
-  }, [enabled, title, description, available]);
+  }, [enabled, title, description, available, rootElement]);
 }
 function normalizeSuggestions(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -170,7 +179,7 @@ function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
   };
 }
 
-export function AkilioWidget({
+function AkilioWidgetContent({
   apiBaseUrl = 'https://app.akilio-ai.com',
   projectKey,
   locale = 'en',
@@ -207,6 +216,7 @@ export function AkilioWidget({
   onProductClick,
   onError,
 }: AkilioWidgetProps) {
+  const [widgetRoot, setWidgetRoot] = useState<HTMLDivElement | null>(null);
   const effectiveAuth = useMemo(
     () => ({ ...(auth || {}), accessToken: auth?.accessToken || accessToken }),
     [accessToken, auth]
@@ -350,7 +360,7 @@ export function AkilioWidget({
   }, [effectiveColorMode, setStoredColorMode]);
 
   useBodyPush(panelOpen, desktopPanel && legacySidePanel);
-  useTour(enableTour, copy.title, copy.description, !inline);
+  useTour(enableTour, copy.title, copy.description, !inline, widgetRoot);
 
   useEffect(() => {
     let cancelled = false;
@@ -610,6 +620,7 @@ export function AkilioWidget({
 
   return (
     <div
+      ref={setWidgetRoot}
       className={clsx('akilio-root', className)}
       style={styleVars as CSSProperties}
       data-akilio-mode={
@@ -668,5 +679,55 @@ export function AkilioWidget({
         onSuggestion={submit}
       />
     </div>
+  );
+}
+
+/**
+ * Public widget boundary. By default the application and its stylesheet are
+ * rendered into a ShadowRoot, preventing CSS resets and component rules from
+ * crossing in either direction.
+ */
+export function AkilioWidget(props: AkilioWidgetProps) {
+  const isolation = props.styleIsolation ?? 'shadow';
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [shadowMount, setShadowMount] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isolation !== 'shadow' || !hostRef.current) {
+      setShadowMount(null);
+      return;
+    }
+
+    const host = hostRef.current;
+    const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    let style = shadow.querySelector<HTMLStyleElement>('style[data-akilio-styles]');
+    if (!style) {
+      style = document.createElement('style');
+      style.setAttribute('data-akilio-styles', '');
+      style.textContent = widgetCss;
+      shadow.appendChild(style);
+    }
+    let mount = shadow.querySelector<HTMLDivElement>('[data-akilio-shadow-mount]');
+    if (!mount) {
+      mount = document.createElement('div');
+      mount.setAttribute('data-akilio-shadow-mount', '');
+      shadow.appendChild(mount);
+    }
+    setShadowMount(mount);
+  }, [isolation]);
+
+  if (isolation === 'shadow') {
+    return (
+      <div ref={hostRef} data-akilio-shadow-host='true'>
+        {shadowMount && createPortal(<AkilioWidgetContent {...props} />, shadowMount)}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {isolation === 'scoped' && <style data-akilio-styles>{widgetCss}</style>}
+      <AkilioWidgetContent {...props} />
+    </>
   );
 }

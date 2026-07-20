@@ -24,6 +24,13 @@
 
 # Changelog
 
+## Unreleased
+
+- Isolated React and standalone widget rendering in Shadow DOM by default.
+- Added `shadow`, `scoped`, and `none` style-isolation modes.
+- Kept guided-tour targeting and styles working across the shadow boundary.
+- Preserved the compatibility stylesheet export for normal-DOM integrations.
+
 ## 0.2.0
 
 - Added floating, inline, side-panel, drawer, and hybrid presentation modes.

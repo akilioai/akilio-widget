@@ -39,8 +39,8 @@ function App() {
         projectKey={
           import.meta.env.VITE_AKILIO_PROJECT_KEY || 'ask_pk_replace_me'
         }
-        locale={import.meta.env.VITE_AKILIO_LOCALE || 'en'}
-        mode={'side-panel'}
+        locale={'fr'}
+        mode={'floating'}
         enableTour
         pageContext={() => ({
           url: window.location.href,

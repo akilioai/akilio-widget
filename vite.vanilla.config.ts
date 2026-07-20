@@ -36,10 +36,10 @@ export default defineConfig({
       output: {
         compact: true,
         intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
+        globals: {
+          'react/jsx-runtime': 'ReactJSXRuntime',
+        },
       },
-      globals: {
-        'react/jsx-runtime': 'ReactJSXRuntime',
-      }
     },
   },
 })

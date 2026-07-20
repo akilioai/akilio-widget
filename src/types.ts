@@ -265,6 +265,8 @@ export type AkilioLauncher =
   | 'hidden'
   | ((controls: AkilioLauncherRenderProps) => ReactNode);
 
+export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
+
 export interface AkilioWidgetProps {
   apiBaseUrl: string;
   projectKey: string;
@@ -273,6 +275,8 @@ export interface AkilioWidgetProps {
   colorMode?: AkilioColorMode;
   /** Show a header control that lets visitors override the configured/system theme. */
   allowColorModeToggle?: boolean;
+  /** Isolate widget CSS from the host page. Shadow DOM is the safest default. */
+  styleIsolation?: AkilioStyleIsolation;
   defaultOpen?: boolean;
   /** Controlled open state. Pair with onOpenChange. */
   open?: boolean;
