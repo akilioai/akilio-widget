@@ -69,7 +69,7 @@ export const MessageBubble = memo(function MessageBubble({
       >
         {!isUser && !message.error && (
           <div className='akilio-bubble-meta'>
-            <AkilioMark style={{width: 20}} />
+            <AkilioMark style={{ width: 20, height: 20 }} />
             <span>{copy.online}</span>
             {confidence && (
               <span className='akilio-confidence'>{confidence}</span>

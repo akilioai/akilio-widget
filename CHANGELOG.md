@@ -29,6 +29,7 @@
 - Added authenticated POST-based SSE chat streaming with token refresh.
 - Added status, conversation, answer delta, final, error, and done event handling.
 - Added progressive answers without persisting every intermediate delta.
+- Moved SSE progress into a transient assistant activity message while keeping the header title static.
 - Added `streaming` and `data-streaming` compatibility controls.
 - Isolated React and standalone widget rendering in Shadow DOM by default.
 - Added `shadow`, `scoped`, and `none` style-isolation modes.

@@ -49,7 +49,6 @@ function App() {
           audience: 'visitor',
         })}
         assistantMode={'knowledge'}
-        streaming={true}
       />
     </main>
   );

@@ -158,23 +158,22 @@ function Composer({
   );
 }
 
-function ThinkingBubble({ copy, label }: { copy: AkilioResolvedCopy; label?: string }) {
+function StreamActivity({ copy, label }: { copy: AkilioResolvedCopy; label?: string }) {
   return (
     <div
-      className='akilio-message-row akilio-message-row--assistant'
+      className='akilio-message-row akilio-message-row--assistant akilio-stream-activity'
       role='status'
       aria-live='polite'
+      aria-atomic='true'
     >
-      <div className='akilio-bubble akilio-bubble--thinking'>
-        <div className='akilio-bubble-meta'>
-          <SparklesIcon className='akilio-mini-icon' />
-          <span>{label || copy.loading}</span>
-        </div>
-        <div className='akilio-dots' aria-hidden='true'>
-          <span />
-          <span />
-          <span />
-        </div>
+      <span className='akilio-stream-activity-icon' aria-hidden='true'>
+        <SparklesIcon className='akilio-mini-icon' />
+      </span>
+      <div className='akilio-stream-activity-content'>
+        <span key={label} className='akilio-stream-activity-label'>
+          {label || copy.loading}
+        </span>
+        <span className='akilio-stream-activity-pulse' aria-hidden='true' />
       </div>
     </div>
   );
@@ -343,7 +342,7 @@ export function ChatPanel(props: ChatPanelProps) {
           />
         )}
         {loading && !streamingMessage && (
-          <ThinkingBubble copy={copy} label={loadingLabel} />
+          <StreamActivity copy={copy} label={loadingLabel} />
         )}
       </div>
 

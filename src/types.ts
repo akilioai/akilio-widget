@@ -246,6 +246,8 @@ export interface AkilioCopyOverrides {
   submit?: string;
   loading?: string;
   searching?: string;
+  reviewingSources?: string;
+  checkingAnswer?: string;
   preparingAnswer?: string;
   emptyState?: string;
   sources?: string;

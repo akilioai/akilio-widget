@@ -231,7 +231,7 @@ function AkilioWidgetContent({
     useState<AkilioProjectConfig | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [streamStage, setStreamStage] = useState('');
+  const [streamActivity, setStreamActivity] = useState({ stage: '', message: '' });
   const [streamingMessage, setStreamingMessage] = useState<AkilioChatMessage | null>(null);
   const [messages, setMessages] = useLocalMessages({
     enabled: enableLocalHistory,
@@ -473,7 +473,7 @@ function AkilioWidgetContent({
       );
       onMessage?.(userMessage);
       setLoading(true);
-      setStreamStage('');
+      setStreamActivity({ stage: '', message: '' });
       setStreamingMessage(null);
       const streamingMessageId = createMessageId();
       try {
@@ -502,7 +502,13 @@ function AkilioWidgetContent({
         let streamedContent = '';
         const response = streaming
           ? await client.sendMessageStream(projectKey, widgetSubject, request, {
-              onStatus: (stage) => setStreamStage(stage),
+              onStatus: (stage, data) => {
+                const suppliedMessage = data.message || data.label;
+                setStreamActivity({
+                  stage,
+                  message: typeof suppliedMessage === 'string' ? suppliedMessage : '',
+                });
+              },
               onConversation: (id) => setConversationId(id),
               onDelta: (delta) => {
                 streamedContent += delta;
@@ -545,7 +551,7 @@ function AkilioWidgetContent({
         onError?.(err);
       } finally {
         setLoading(false);
-        setStreamStage('');
+        setStreamActivity({ stage: '', message: '' });
       }
     },
     [
@@ -698,11 +704,14 @@ function AkilioWidgetContent({
         streamingMessage={streamingMessage}
         loading={loading}
         loadingLabel={
-          streamStage.includes('retrieval')
-            ? copy.searching
-            : streamStage
-              ? copy.preparingAnswer
-              : copy.loading
+          streamActivity.message || (() => {
+            const stage = streamActivity.stage.toLowerCase();
+            if (stage.includes('retriev') || stage.includes('search')) return copy.searching;
+            if (stage.includes('ground') || stage.includes('source')) return copy.reviewingSources;
+            if (stage.includes('valid') || stage.includes('check') || stage.includes('safety')) return copy.checkingAnswer;
+            if (stage.includes('answer') || stage.includes('generat') || stage.includes('prepar')) return copy.preparingAnswer;
+            return copy.loading;
+          })()
         }
         consentDecision={consentDecision}
         consentGranted={consentGranted}

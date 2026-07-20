@@ -1,6 +1,6 @@
 :host,
 .akilio-root {
-  --akilio-primary: #6D28D9;
+  --akilio-primary: #0891b2;
   --akilio-primary-foreground: #ffffff;
   --akilio-accent: #2563eb;
   --akilio-radius: 22px;
@@ -63,7 +63,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
   background: linear-gradient(135deg, #09090b, #27272a);
-  color: #fff !important;
+  color: #fff;
   padding: 11px 16px 11px 12px;
   cursor: pointer;
   box-shadow:
@@ -342,6 +342,59 @@
 
 .akilio-message-row--assistant {
   justify-content: flex-start;
+}
+
+.akilio-stream-activity {
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 2px 4px;
+  color: #52525b;
+}
+
+.akilio-stream-activity-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 22%, #d4d4d8);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--akilio-primary) 8%, #fff);
+  color: var(--akilio-primary);
+}
+
+.akilio-stream-activity-content {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.akilio-stream-activity-label {
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.4;
+  animation: akilio-status-in 180ms ease-out;
+}
+
+.akilio-stream-activity-pulse {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 999px;
+  background: var(--akilio-primary);
+  animation: akilio-status-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes akilio-status-in {
+  from { transform: translateY(2px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes akilio-status-pulse {
+  0%, 100% { transform: scale(0.75); opacity: 0.35; }
+  50% { transform: scale(1); opacity: 1; }
 }
 
 .akilio-bubble {
@@ -898,8 +951,13 @@
 .akilio-root[data-akilio-color-mode='dark'] .akilio-header-description,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-empty p,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-privacy p,
-.akilio-root[data-akilio-color-mode='dark'] .akilio-privacy label {
+.akilio-root[data-akilio-color-mode='dark'] .akilio-privacy label,
+.akilio-root[data-akilio-color-mode='dark'] .akilio-stream-activity {
   color: var(--akilio-muted, #a1a1aa);
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-stream-activity-icon {
+  border-color: color-mix(in srgb, var(--akilio-primary) 35%, #3f3f46);
+  background: color-mix(in srgb, var(--akilio-primary) 15%, #18181b);
 }
 .akilio-root[data-akilio-color-mode='dark'] .akilio-bubble {
   background: #18181b;
