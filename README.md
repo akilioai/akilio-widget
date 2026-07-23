@@ -37,6 +37,45 @@ citations, products, and suggestions).
 Use `streaming={false}` or `data-streaming="false"` to use `POST /api/v1/chat/`
 for compatibility with an older backend or proxy.
 
+## Server widget policy
+
+The public project configuration may include an authoritative `widget_policy`.
+The widget applies it automatically:
+
+- `available` disables questions while the project is unavailable.
+- `assistant_mode` is sent to chat instead of a client routing hint.
+- `commerce_enabled` controls product rendering and commerce event tracking.
+- `branding` enforces required, removable, or white-label presentation.
+
+For projects with `branding: "removable"`, the host can hide Akilio branding:
+
+```tsx
+<AkilioWidget showAkilioBranding={false} />
+```
+
+The standalone equivalent is `data-show-akilio-branding="false"`. A policy of
+`akilio_required` always shows Akilio branding, while `white_label` always hides
+it regardless of the client option. Older API responses without
+`widget_policy` retain the previous widget behavior.
+
+The message composer automatically expands for multiline text up to its bounded
+maximum height, after which it scrolls internally.
+
+When branding is required, a compact “Powered by Akilio” notice is displayed
+below the composer at the bottom of the widget. It is omitted for removable and
+white-label policies.
+
+The default widget primary color follows the Akilio palette (`#0F766E`) with
+`#115E59` for hover and pressed states. Project configuration and the `theme`
+prop continue to override these defaults; `theme.primaryDark` can customize the
+interactive hover color.
+
+Floating, drawer, side-panel, and hybrid Shadow DOM widgets use the browser top
+layer when supported. This keeps the widget above host-site chat, search, cookie,
+and navigation overlays—even when those elements activate after the composer
+receives focus. Older browsers use a fixed, isolated host at the maximum safe
+z-index. Inline widgets remain in the normal document layout.
+
 ## Browser control API
 
 After the widget fires `akilio:ready`, integrations can control the real widget

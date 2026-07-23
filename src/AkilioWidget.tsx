@@ -73,7 +73,7 @@ function resolveTheme(
     '--akilio-accent': String(theme.accent || '#2563eb'),
     '--akilio-radius': String(theme.radius || '22px'),
     '--akilio-panel-width': `${Number(theme.panelWidth || 440)}px`,
-    '--akilio-z-index': String(Number(theme.zIndex || 2147483000)),
+    '--akilio-z-index': String(Number(theme.zIndex || 2147483647)),
     '--akilio-surface': String(theme.surface || ''),
     '--akilio-text': String(theme.text || ''),
     '--akilio-muted': String(theme.muted || ''),
@@ -969,6 +969,7 @@ function AkilioWidgetContent({
  */
 export function AkilioWidget(props: AkilioWidgetProps) {
   const isolation = props.styleIsolation ?? 'shadow';
+  const overlayMode = (props.mode ?? 'floating') !== 'inline';
   const hostRef = useRef<HTMLDivElement>(null);
   const [shadowMount, setShadowMount] = useState<HTMLDivElement | null>(null);
 
@@ -980,6 +981,29 @@ export function AkilioWidget(props: AkilioWidgetProps) {
 
     const host = hostRef.current;
     const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    if (overlayMode) {
+      host.style.position = 'fixed';
+      host.style.inset = '0';
+      host.style.width = '100vw';
+      host.style.height = '100dvh';
+      host.style.margin = '0';
+      host.style.padding = '0';
+      host.style.border = '0';
+      host.style.background = 'transparent';
+      host.style.pointerEvents = 'none';
+      host.style.zIndex = '2147483647';
+      host.style.isolation = 'isolate';
+
+      if (typeof host.showPopover === 'function') {
+        host.setAttribute('popover', 'manual');
+        try {
+          host.showPopover();
+        } catch {
+          // The maximum-z fixed host remains as a fallback.
+          host.removeAttribute('popover');
+        }
+      }
+    }
     let style = shadow.querySelector<HTMLStyleElement>('style[data-akilio-styles]');
     if (!style) {
       style = document.createElement('style');
@@ -994,7 +1018,18 @@ export function AkilioWidget(props: AkilioWidgetProps) {
       shadow.appendChild(mount);
     }
     setShadowMount(mount);
-  }, [isolation]);
+    return () => {
+      if (typeof host.hidePopover === 'function') {
+        try {
+          host.hidePopover();
+        } catch {
+          // It may already be closed or unsupported by the browser.
+        }
+      }
+      host.removeAttribute('popover');
+      host.removeAttribute('style');
+    };
+  }, [isolation, overlayMode]);
 
   if (isolation === 'shadow') {
     return (

@@ -247,4 +247,27 @@ describe('Akilio public API', () => {
       )
     );
   });
+
+  it('places shadow overlay modes in a maximum-z viewport host', async () => {
+    installFetch();
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='shadow'
+        mode='floating'
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+      />
+    );
+    const host = view.container.querySelector(
+      '[data-akilio-shadow-host]'
+    ) as HTMLElement;
+    await waitFor(() => expect(host.shadowRoot).not.toBeNull());
+    expect(host.style.position).toBe('fixed');
+    expect(host.style.zIndex).toBe('2147483647');
+    expect(host.style.pointerEvents).toBe('none');
+    expect(host.shadowRoot?.querySelector('.akilio-root')).not.toBeNull();
+  });
 });

@@ -26,6 +26,15 @@
 
 ## Unreleased
 
+- Moved non-inline Shadow DOM widgets into the browser top layer with a maximum-z fallback.
+- Prevented host-site overlays from covering the widget when its composer receives focus.
+- Updated the default primary and interactive colors to the Akilio palette.
+- Added a subtle “Powered by Akilio” footer for projects requiring branding.
+- Added support for the public configuration `widget_policy`.
+- Enforced project availability, server-effective assistant mode, commerce availability, and branding treatment.
+- Added `showAkilioBranding` and `data-show-akilio-branding` for removable-branding projects.
+- Added a bounded auto-resizing message composer.
+- Added policy and composer auto-resize acceptance coverage.
 - Added the frozen `window.AkilioWidget` integration API for direct widget control.
 - Added draft setting, progressive typing, cancellation, submission, ask, reset, and safe state methods.
 - Added stable public error codes and browser lifecycle events.

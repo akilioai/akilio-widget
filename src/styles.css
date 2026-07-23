@@ -6,7 +6,7 @@
   --akilio-accent: #2563eb;
   --akilio-radius: 22px;
   --akilio-panel-width: 440px;
-  --akilio-z-index: 2147483000;
+  --akilio-z-index: 2147483647;
 }
 
 :host {
@@ -17,6 +17,13 @@
   line-height: 1.5;
   text-align: left;
   color-scheme: light dark;
+  pointer-events: none;
+}
+
+.akilio-launcher,
+.akilio-overlay,
+.akilio-panel {
+  pointer-events: auto;
 }
 
 :host *,
