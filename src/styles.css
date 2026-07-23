@@ -758,6 +758,8 @@
   width: 100%;
   min-height: 48px;
   max-height: 148px;
+  height: 48px;
+  overflow-y: hidden;
   resize: none;
   border: 0;
   outline: 0;
@@ -767,6 +769,15 @@
   font: inherit;
   font-size: 14px;
   line-height: 1.55;
+}
+
+.akilio-online--unavailable {
+  color: #a16207;
+}
+
+.akilio-online--unavailable i {
+  background: #f59e0b;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.16);
 }
 
 .akilio-composer textarea::placeholder {

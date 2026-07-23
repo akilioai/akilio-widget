@@ -3,7 +3,10 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AkilioWidget } from './AkilioWidget';
-import type { AkilioPublicApiError } from './types';
+import type {
+  AkilioPublicApiError,
+  AkilioWidgetPolicy,
+} from './types';
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -12,11 +15,14 @@ function json(data: unknown, status = 200) {
   });
 }
 
-function streamResponse(answer = 'Streamed answer') {
+function streamResponse(
+  answer = 'Streamed answer',
+  finalOverrides: Record<string, unknown> = {}
+) {
   const body = [
     'event: status\ndata: {"stage":"retrieval_started"}\n\n',
     `event: answer.delta\ndata: ${JSON.stringify({ delta: answer })}\n\n`,
-    `event: final\ndata: ${JSON.stringify({ conversation_id: 'conversation-1', message_id: 'message-1', answer, sources: [] })}\n\n`,
+    `event: final\ndata: ${JSON.stringify({ conversation_id: 'conversation-1', message_id: 'message-1', answer, sources: [], ...finalOverrides })}\n\n`,
     'event: done\ndata: {"ok":true}\n\n',
   ].join('');
   return new Response(body, {
@@ -25,10 +31,16 @@ function streamResponse(answer = 'Streamed answer') {
   });
 }
 
-function installFetch(options: { delayed?: boolean; streamStatus?: number } = {}) {
+function installFetch(options: {
+  delayed?: boolean;
+  streamStatus?: number;
+  widgetPolicy?: AkilioWidgetPolicy;
+  finalOverrides?: Record<string, unknown>;
+} = {}) {
   let release: (() => void) | undefined;
   const gate = new Promise<void>((resolve) => { release = resolve; });
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+  const fetchMock = vi.fn(
+    async (input: RequestInfo | URL, _init?: RequestInit) => {
     const url = String(input);
     if (url.includes('/config/')) {
       return json({
@@ -41,19 +53,21 @@ function installFetch(options: { delayed?: boolean; streamStatus?: number } = {}
         theme_config: {},
         default_language: 'en',
         supported_languages: ['en'],
+        widget_policy: options.widgetPolicy,
       });
     }
     if (url.includes('/widget-token/')) return json({ token: 'secret-token', expires_in: 300 });
     if (url.includes('/chat/stream/')) {
       if (options.streamStatus) return json({ detail: 'Unavailable' }, options.streamStatus);
       if (options.delayed) await gate;
-      return streamResponse();
+      return streamResponse('Streamed answer', options.finalOverrides);
     }
     if (url.endsWith('/api/v1/chat/')) {
       return json({ conversation_id: 'sync-1', message_id: 'sync-message', answer: 'Fallback answer', sources: [] });
     }
-    throw new Error(`Unexpected request: ${url}`);
-  });
+      throw new Error(`Unexpected request: ${url}`);
+    }
+  );
   vi.stubGlobal('fetch', fetchMock);
   return { fetchMock, release: () => release?.() };
 }
@@ -107,6 +121,14 @@ describe('Akilio public API', () => {
     await typing;
     expect(rejected?.code).toBe('TYPING_CANCELLED');
     expect(api.getState().draft).toBe('Manual edit');
+
+    const textarea = view.container.querySelector('textarea') as HTMLTextAreaElement;
+    Object.defineProperty(textarea, 'scrollHeight', {
+      configurable: true,
+      value: 120,
+    });
+    fireEvent.change(textarea, { target: { value: 'A\nmultiline\ndraft' } });
+    await waitFor(() => expect(textarea.style.height).toBe('120px'));
   });
 
   it('submits through SSE, returns the final payload, rejects BUSY, and resets', async () => {
@@ -144,5 +166,62 @@ describe('Akilio public API', () => {
       answer: 'Fallback answer',
     });
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/v1/chat/'))).toBe(true);
+  });
+
+  it('enforces widget availability, assistant mode, commerce, and branding policy', async () => {
+    const unavailablePolicy: AkilioWidgetPolicy = {
+      available: false,
+      assistant_mode: 'knowledge',
+      commerce_enabled: false,
+      branding: 'white_label',
+    };
+    installFetch({ widgetPolicy: unavailablePolicy });
+    const unavailableView = await mountWidget();
+    await waitFor(() =>
+      expect(
+        (unavailableView.container.querySelector('textarea') as HTMLTextAreaElement)
+          .disabled
+      ).toBe(true)
+    );
+    expect(unavailableView.container.querySelector('.akilio-logo')).toBeNull();
+    await window.AkilioWidget!.setDraft('Blocked question');
+    await expect(window.AkilioWidget!.submit()).rejects.toMatchObject({
+      code: 'INVALID_QUESTION',
+    });
+    cleanup();
+
+    const activePolicy: AkilioWidgetPolicy = {
+      available: true,
+      assistant_mode: 'hybrid',
+      commerce_enabled: false,
+      branding: 'white_label',
+    };
+    const commerce = {
+      capability: 'product_search',
+      products: [
+        {
+          id: 'product-1',
+          external_id: 'external-1',
+          title: 'Hidden product',
+          available: 'available',
+          variants: [],
+        },
+      ],
+    };
+    const { fetchMock } = installFetch({
+      widgetPolicy: activePolicy,
+      finalOverrides: { commerce },
+    });
+    const activeView = await mountWidget();
+    await act(() => window.AkilioWidget!.ask('Find a product'));
+    const streamCall = fetchMock.mock.calls.find(([url]) =>
+      String(url).includes('/chat/stream/')
+    );
+    const requestBody = JSON.parse(
+      String((streamCall?.[1] as RequestInit | undefined)?.body)
+    );
+    expect(requestBody.assistant_mode).toBe('hybrid');
+    expect(activeView.container.querySelector('.akilio-products')).toBeNull();
+    expect(activeView.container.querySelector('.akilio-logo')).toBeNull();
   });
 });

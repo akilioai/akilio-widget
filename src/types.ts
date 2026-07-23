@@ -7,6 +7,7 @@ export type AkilioLocale = string;
 export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
 export type AkilioAssistantMode = 'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
+export type AkilioWidgetBranding = 'akilio_required' | 'removable' | 'white_label';
 export type AkilioCommerceCapabilityType = 'product_search' | 'product_recommendation';
 export type AkilioCommerceEventType = 'search' | 'recommendation' | 'compare' | 'add_to_cart' | 'checkout' | 'purchase';
 export type AkilioCredentialsMode = 'omit' | 'same-origin' | 'include';
@@ -130,9 +131,21 @@ export interface AkilioProjectConfig {
   theme_config: AkilioThemeConfig;
   default_language: string;
   supported_languages: string[];
+  widget_policy?: AkilioWidgetPolicy;
   privacy_notice?: string;
   privacy_notice_url?: string;
   require_consent?: boolean;
+}
+
+export interface AkilioWidgetPolicy {
+  /** Whether the widget may currently accept user interactions. */
+  available: boolean;
+  /** Server-authoritative assistant behavior for this project. */
+  assistant_mode: AkilioAssistantMode;
+  /** Whether product results and commerce events may be used. */
+  commerce_enabled: boolean;
+  /** Branding treatment the widget must apply. */
+  branding: AkilioWidgetBranding;
 }
 
 export interface AkilioChatRequest {
@@ -324,6 +337,7 @@ export interface AkilioCopyOverrides {
   privacyDecline?: string;
   privacyReview?: string;
   privacyRequired?: string;
+  widgetUnavailable?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;
@@ -357,6 +371,11 @@ export interface AkilioWidgetProps {
   colorMode?: AkilioColorMode;
   /** Show a header control that lets visitors override the configured/system theme. */
   allowColorModeToggle?: boolean;
+  /**
+   * Show Akilio branding when widget_policy.branding is "removable".
+   * Ignored when branding is required or the project is white-labelled.
+   */
+  showAkilioBranding?: boolean;
   /** Use the authenticated SSE chat endpoint. Set false for synchronous compatibility. */
   streaming?: boolean;
   /** Isolate widget CSS from the host page. Shadow DOM is the safest default. */

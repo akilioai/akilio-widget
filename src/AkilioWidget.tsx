@@ -175,7 +175,10 @@ function parseStructuredContent(value?: string): Record<string, unknown> | null 
   }
 }
 
-function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
+function mapBackendMessage(
+  response: AkilioChatResponse,
+  commerceEnabled = true
+): AkilioChatMessage {
   return {
     id: createMessageId(),
     role: 'assistant',
@@ -187,7 +190,7 @@ function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
     provider: response.provider,
     model: response.model,
     costUsd: response.cost_usd,
-    commerce: response.commerce || null,
+    commerce: commerceEnabled ? response.commerce || null : null,
     suggestions: normalizeSuggestions(response.suggestions),
     createdAt: nowIso(),
   };
@@ -200,6 +203,7 @@ function AkilioWidgetContent({
   mode = 'floating',
   colorMode = 'system',
   allowColorModeToggle = true,
+  showAkilioBranding = true,
   streaming = true,
   defaultOpen = false,
   open: controlledOpen,
@@ -324,6 +328,23 @@ function AkilioWidgetContent({
   const copy = useMemo(
     () => resolveCopy({ locale, projectConfig, overrides: copyOverrides }),
     [copyOverrides, locale, projectConfig]
+  );
+  const widgetPolicy = projectConfig?.widget_policy;
+  const widgetAvailable = widgetPolicy?.available !== false;
+  const commerceEnabled = widgetPolicy?.commerce_enabled !== false;
+  const effectiveAssistantMode =
+    widgetPolicy?.assistant_mode || assistantMode;
+  const displayAkilioBranding =
+    widgetPolicy?.branding === 'akilio_required' ||
+    (widgetPolicy?.branding !== 'white_label' && showAkilioBranding);
+  const displayedMessages = useMemo(
+    () =>
+      commerceEnabled
+        ? messages
+        : messages.map((message) =>
+            message.commerce ? { ...message, commerce: null } : message
+          ),
+    [commerceEnabled, messages]
   );
   const styleVars = useMemo(
     () => resolveTheme(projectConfig, theme),
@@ -451,7 +472,9 @@ function AkilioWidgetContent({
                     ? (message.metadata as Record<string, unknown>)
                     : null;
                 const structured = parseStructuredContent(message.structured_content);
-                return ((metadata?.commerce || structured?.commerce) as AkilioCommerceCapability | null) || null;
+                return commerceEnabled
+                  ? ((metadata?.commerce || structured?.commerce) as AkilioCommerceCapability | null) || null
+                  : null;
               })(),
               suggestions: (() => {
                 const metadata =
@@ -472,6 +495,7 @@ function AkilioWidgetContent({
     };
   }, [
     client,
+    commerceEnabled,
     conversationId,
     enableServerHistorySync,
     messages.length,
@@ -488,6 +512,12 @@ function AkilioWidgetContent({
   const submit = useCallback(
     async (trimmed: string): Promise<AkilioChatResponse> => {
       if (!trimmed) throw publicApiError('INVALID_QUESTION', 'Question is empty');
+      if (!widgetAvailable) {
+        throw publicApiError(
+          'INVALID_QUESTION',
+          'This widget is not currently available'
+        );
+      }
       if (loading) throw publicApiError('BUSY', 'An answer is already in progress');
       if (effectiveRequireConsent && !consentGranted) {
         throw publicApiError('INVALID_QUESTION', 'Privacy consent is required');
@@ -520,7 +550,7 @@ function AkilioWidgetContent({
           channel: channel || context.channel || 'docs',
           audience: audience || context.audience,
           product_area: productArea || context.productArea,
-          assistant_mode: assistantMode || undefined,
+          assistant_mode: effectiveAssistantMode || undefined,
           page: {
             url: context.url,
             title: context.title,
@@ -565,7 +595,7 @@ function AkilioWidgetContent({
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         const assistantMessage = {
-          ...mapBackendMessage(response),
+          ...mapBackendMessage(response, commerceEnabled),
           id: streamedContent ? streamingMessageId : createMessageId(),
           streaming: false,
         };
@@ -604,15 +634,16 @@ function AkilioWidgetContent({
     },
     [
       anonymousId,
-      assistantMode,
       audience,
       channel,
       client,
+      commerceEnabled,
       consentGranted,
       consentNoticeVersion,
       conversationId,
       copy.requestFailed,
       effectiveRequireConsent,
+      effectiveAssistantMode,
       externalUserId,
       loading,
       locale,
@@ -625,6 +656,7 @@ function AkilioWidgetContent({
       setMessages,
       streaming,
       widgetSubject,
+      widgetAvailable,
     ]
   );
 
@@ -775,6 +807,7 @@ function AkilioWidgetContent({
       product: AkilioProduct,
       variant?: AkilioProductVariant
     ) => {
+      if (!commerceEnabled) return;
       onProductClick?.(product, variant);
       void client
         .sendCommerceEvent(projectKey, widgetSubject, {
@@ -798,6 +831,7 @@ function AkilioWidgetContent({
     },
     [
       client,
+      commerceEnabled,
       conversationId,
       externalUserId,
       onError,
@@ -863,8 +897,9 @@ function AkilioWidgetContent({
     >
       {!inline && launcher === 'default' && (
         <Launcher
-          label={copy.launcher}
+          label={displayAkilioBranding ? copy.launcher : copy.title}
           onClick={launcherControls.toggleChat}
+          showBranding={displayAkilioBranding}
         />
       )}
       {!inline && typeof launcher === 'function' && launcher(launcherControls)}
@@ -883,6 +918,8 @@ function AkilioWidgetContent({
         inline={inline}
         colorMode={effectiveColorMode}
         allowColorModeToggle={allowColorModeToggle}
+        widgetAvailable={widgetAvailable}
+        showBranding={displayAkilioBranding}
         locale={locale}
         copy={{
           ...copy,
@@ -890,7 +927,7 @@ function AkilioWidgetContent({
             ? `${copy.description} ${copy.configFailed}: ${configError}`
             : copy.description,
         }}
-        messages={messages}
+        messages={displayedMessages}
         streamingMessage={streamingMessage}
         loading={loading}
         loadingLabel={

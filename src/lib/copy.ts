@@ -47,6 +47,8 @@ export function resolveCopy(params: {
         privacyReview: 'Revoir mon choix de confidentialité',
         privacyRequired:
           'Votre consentement est requis avant d’envoyer une question.',
+        widgetUnavailable:
+          'Cet assistant est temporairement indisponible.',
         privacyDefaultNotice:
           'Vos questions peuvent être enregistrées afin de fournir le service et améliorer sa qualité.',
         switchToLightMode: 'Passer au thème clair',
@@ -97,6 +99,7 @@ export function resolveCopy(params: {
         privacyDecline: 'Decline',
         privacyReview: 'Review privacy choice',
         privacyRequired: 'Consent is required before sending a question.',
+        widgetUnavailable: 'This assistant is temporarily unavailable.',
         privacyDefaultNotice:
           'Your questions may be stored to provide the service and improve its quality.',
         switchToLightMode: 'Switch to light mode',

@@ -6,6 +6,7 @@ import {
   memo,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -34,6 +35,8 @@ interface ChatPanelProps {
   inline: boolean;
   colorMode: 'light' | 'dark';
   allowColorModeToggle: boolean;
+  widgetAvailable: boolean;
+  showBranding: boolean;
   copy: AkilioResolvedCopy;
   locale: string;
   messages: AkilioChatMessage[];
@@ -86,6 +89,7 @@ interface ComposerProps {
   onSubmit: (query: string) => Promise<AkilioChatResponse>;
   onReviewConsent?: () => void;
   onDraftChange?: (draft: string, manual: boolean) => void;
+  disabledMessage?: string;
 }
 
 const MessageList = memo(function MessageList({
@@ -114,12 +118,29 @@ const MessageList = memo(function MessageList({
 });
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { loading, disabled, copy, onSubmit, onReviewConsent, onDraftChange },
+  {
+    loading,
+    disabled,
+    copy,
+    onSubmit,
+    onReviewConsent,
+    onDraftChange,
+    disabledMessage,
+  },
   ref
 ) {
   const [query, setQuery] = useState('');
   const queryRef = useRef('');
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useLayoutEffect(() => {
+    const textarea = inputRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    const height = Math.max(48, Math.min(textarea.scrollHeight, 148));
+    textarea.style.height = `${height}px`;
+    textarea.style.overflowY = textarea.scrollHeight > 148 ? 'auto' : 'hidden';
+  }, [query]);
 
   const submitDraft = async (): Promise<AkilioChatResponse> => {
     const trimmed = queryRef.current.trim();
@@ -185,7 +206,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         />
         <div className='akilio-composer-footer'>
           <span>
-            {disabled ? copy.privacyRequired : copy.helper}
+            {disabled ? disabledMessage || copy.privacyRequired : copy.helper}
             {disabled && onReviewConsent && (
               <>
                 {' '}
@@ -233,19 +254,27 @@ function StreamActivity({ copy, label }: { copy: AkilioResolvedCopy; label?: str
 function EmptyState({
   copy,
   onSuggestion,
+  widgetAvailable,
+  showBranding,
 }: {
   copy: AkilioResolvedCopy;
   onSuggestion: (suggestion: string) => void;
+  widgetAvailable: boolean;
+  showBranding: boolean;
 }) {
   return (
     <div className='akilio-empty'>
       <div className='akilio-empty-icon'>
-        <BrandLogo variant='mark' />
+        {showBranding ? (
+          <BrandLogo variant='mark' />
+        ) : (
+          <SparklesIcon />
+        )}
       </div>
       <h3>{copy.title}</h3>
-      <p>{copy.emptyState}</p>
+      <p>{widgetAvailable ? copy.emptyState : copy.widgetUnavailable}</p>
       <div className='akilio-suggestions'>
-        {copy.suggestions.slice(0, 4).map((suggestion) => (
+        {widgetAvailable && copy.suggestions.slice(0, 4).map((suggestion) => (
           <button
             key={suggestion}
             type='button'
@@ -266,6 +295,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     inline,
     colorMode,
     allowColorModeToggle,
+    widgetAvailable,
+    showBranding,
     copy,
     locale,
     messages,
@@ -324,14 +355,21 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       <header className='akilio-panel-header'>
         <div className='akilio-header-content'>
           <div className='akilio-header-topline'>
-            <div className='akilio-logo'>
-              <BrandLogo variant='wordmark' />
-            </div>
+            {showBranding && (
+              <div className='akilio-logo'>
+                <BrandLogo variant='wordmark' />
+              </div>
+            )}
             <div className='akilio-header-title'>
               <h2>{copy.title}</h2>
-              <span className='akilio-online'>
+              <span
+                className={clsx(
+                  'akilio-online',
+                  !widgetAvailable && 'akilio-online--unavailable'
+                )}
+              >
                 <i />
-                {copy.online}
+                {widgetAvailable ? copy.online : copy.widgetUnavailable}
               </span>
             </div>
             <div className='akilio-header-actions'>
@@ -384,7 +422,12 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         aria-relevant='additions'
       >
         {messages.length === 0 && !loading ? (
-          <EmptyState copy={copy} onSuggestion={onSubmit} />
+          <EmptyState
+            copy={copy}
+            onSuggestion={onSubmit}
+            widgetAvailable={widgetAvailable}
+            showBranding={showBranding}
+          />
         ) : (
           <MessageList
             messages={messages}
@@ -449,7 +492,10 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       <Composer
         ref={composerRef}
         loading={loading}
-        disabled={requireConsent && !consentGranted}
+        disabled={!widgetAvailable || (requireConsent && !consentGranted)}
+        disabledMessage={
+          !widgetAvailable ? copy.widgetUnavailable : copy.privacyRequired
+        }
         copy={copy}
         onSubmit={onSubmit}
         onDraftChange={onDraftChange}

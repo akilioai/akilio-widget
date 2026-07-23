@@ -111,6 +111,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     mode: (dataset.mode as AkilioMode | undefined) || 'floating',
     colorMode: (dataset.colorMode as AkilioColorMode | undefined) || 'system',
     allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
+    showAkilioBranding: parseBoolean(dataset.showAkilioBranding, true),
     streaming: parseBoolean(dataset.streaming, true),
     styleIsolation: (dataset.styleIsolation as AkilioWidgetProps['styleIsolation']) || 'shadow',
     defaultOpen: parseBoolean(dataset.defaultOpen),

@@ -1,11 +1,14 @@
 import { BrandLogo } from './BrandLogo';
+import { SparklesIcon } from './Icons';
 
 export function Launcher({
   label,
   onClick,
+  showBranding = true,
 }: {
   label: string;
   onClick: () => void;
+  showBranding?: boolean;
 }) {
   return (
     <button
@@ -15,7 +18,11 @@ export function Launcher({
       onClick={onClick}
     >
       <span>
-        <BrandLogo variant='mark' className='akilio-launcher-logo' />
+        {showBranding ? (
+          <BrandLogo variant='mark' className='akilio-launcher-logo' />
+        ) : (
+          <SparklesIcon className='akilio-launcher-logo' />
+        )}
       </span>
       <strong>{label}</strong>
     </button>

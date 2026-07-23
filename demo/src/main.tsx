@@ -49,6 +49,7 @@ function App() {
           audience: 'visitor',
         })}
         assistantMode={'knowledge'}
+        showAkilioBranding={false}
       />
     </main>
   );
