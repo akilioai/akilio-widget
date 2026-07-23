@@ -41,6 +41,7 @@ export interface AkilioVanillaApi {
 declare global {
   interface Window {
     Akilio?: AkilioVanillaApi;
+    __AKILIO_WIDGET_AUTO_MOUNTED__?: boolean;
   }
 }
 
@@ -92,7 +93,7 @@ function parseTheme(value: Nullable<string>): AkilioThemeConfig | undefined {
 
 function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
   const dataset = script.dataset;
-  const apiBaseUrl = dataset.apiBaseUrl || dataset.apiUrl;
+  const apiBaseUrl = dataset.apiBaseUrl || dataset.apiUrl || 'https://api.akilio-ai.com';
   const projectKey = dataset.projectKey;
 
   if (!apiBaseUrl) {
@@ -229,16 +230,22 @@ if (typeof window !== 'undefined') {
   window.Akilio = api;
 
   const autoMount = () => {
+    if (window.__AKILIO_WIDGET_AUTO_MOUNTED__) return;
     const script = document.currentScript as HTMLScriptElement | null;
     const candidate =
       script ||
       document.querySelector<HTMLScriptElement>('script[data-akilio-widget]');
     if (!candidate) return;
     if (candidate.dataset.autoInit === 'false') return;
+    if (candidate.dataset.akilioMounted === 'true') return;
+    candidate.dataset.akilioMounted = 'true';
+    window.__AKILIO_WIDGET_AUTO_MOUNTED__ = true;
 
     try {
       mount(parseScriptOptions(candidate));
     } catch (error) {
+      delete candidate.dataset.akilioMounted;
+      delete window.__AKILIO_WIDGET_AUTO_MOUNTED__;
       console.error('[Akilio] Widget initialization failed:', error);
     }
   };

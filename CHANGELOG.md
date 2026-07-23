@@ -26,6 +26,12 @@
 
 ## Unreleased
 
+- Added the frozen `window.AkilioWidget` integration API for direct widget control.
+- Added draft setting, progressive typing, cancellation, submission, ask, reset, and safe state methods.
+- Added stable public error codes and browser lifecycle events.
+- Added automatic synchronous chat fallback for unsupported SSE endpoints.
+- Prevented duplicate standalone auto-initialization when the script is loaded repeatedly.
+- Added automated public API, typing cancellation, busy, SSE completion, fallback, event-order, and reset tests.
 - Added authenticated POST-based SSE chat streaming with token refresh.
 - Added status, conversation, answer delta, final, error, and done event handling.
 - Added progressive answers without persisting every intermediate delta.

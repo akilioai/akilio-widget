@@ -63,7 +63,7 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
   background: linear-gradient(135deg, #09090b, #27272a);
-  color: #fff;
+  color: #fff !important;
   padding: 11px 16px 11px 12px;
   cursor: pointer;
   box-shadow:
@@ -89,7 +89,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 999px;
-  background: #ffffff;
+  background: #ffffff !important;
 }
 
 .akilio-launcher-logo {

@@ -43,6 +43,21 @@
       </div>
     </main>
 
+    <script>
+      window.addEventListener('akilio:ready',
+          async () => {
+            console.log('Akilio widget is ready');
+            await window.AkilioWidget.open();
+            await window.AkilioWidget.typeDraft('How can I request a quote?', {
+              interval: 35,
+              focus: true,
+              clearExisting: true,
+            });
+          },
+          { once: true }
+      );
+    </script>
+
     <script
       data-akilio-widget
       src="../dist/akilio-widget.min.js"

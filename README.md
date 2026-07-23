@@ -37,6 +37,35 @@ citations, products, and suggestions).
 Use `streaming={false}` or `data-streaming="false"` to use `POST /api/v1/chat/`
 for compatibility with an older backend or proxy.
 
+## Browser control API
+
+After the widget fires `akilio:ready`, integrations can control the real widget
+without querying its DOM. The frozen API works with normal DOM and Shadow DOM:
+
+```js
+await window.AkilioWidget.open();
+await window.AkilioWidget.typeDraft('How can I request a quote?', {
+  interval: 35,
+  focus: true,
+  clearExisting: true,
+});
+
+// Let the visitor click Send, or submit through the same SSE workflow:
+const response = await window.AkilioWidget.submit();
+```
+
+Available methods are `open`, `close`, `setDraft`, `typeDraft`, `clearDraft`,
+`cancelTyping`, `submit`, `ask`, `reset`, and `getState`. Rejected operations
+include a stable `code` such as `EMPTY_DRAFT`, `BUSY`, `TYPING_CANCELLED`, or
+`STREAM_FAILED`. `getState()` returns only safe UI and conversation state and
+never exposes authentication data.
+
+Lifecycle events are dispatched on `window`: `akilio:ready`, `akilio:open`,
+`akilio:close`, `akilio:draft-change`, `akilio:typing-start`,
+`akilio:typing-complete`, `akilio:typing-cancel`, `akilio:question`,
+`akilio:answer-start`, `akilio:answer-delta`, `akilio:answer-complete`,
+`akilio:error`, and `akilio:reset`.
+
 Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes

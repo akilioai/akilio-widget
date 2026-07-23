@@ -5,7 +5,7 @@ import driverCss from 'driver.js/dist/driver.css?inline';
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChatPanel } from './components/ChatPanel';
+import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { Launcher } from './components/Launcher';
 import { useIsDesktop } from './hooks/responsive';
 import {
@@ -16,6 +16,7 @@ import {
 import { AkilioClient } from './lib/client';
 import { resolveCopy } from './lib/copy';
 import widgetCss from './styles.css?inline';
+import { AkilioPublicApiError } from './types';
 import type {
   AkilioChatMessage,
   AkilioChatResponse,
@@ -25,8 +26,21 @@ import type {
   AkilioProduct,
   AkilioProductVariant,
   AkilioProjectConfig,
+  AkilioDraftOptions,
+  AkilioPublicApi,
+  AkilioPublicApiErrorCode,
+  AkilioTypeDraftOptions,
   AkilioWidgetProps,
 } from './types';
+
+function dispatchAkilioEvent(name: string, detail?: Record<string, unknown>) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(`akilio:${name}`, { detail: detail || {} }));
+}
+
+function publicApiError(code: AkilioPublicApiErrorCode, message: string) {
+  return new AkilioPublicApiError(code, message);
+}
 
 function createMessageId(): string {
   return typeof crypto !== 'undefined' && crypto.randomUUID
@@ -180,7 +194,7 @@ function mapBackendMessage(response: AkilioChatResponse): AkilioChatMessage {
 }
 
 function AkilioWidgetContent({
-  apiBaseUrl = 'https://app.akilio-ai.com',
+  apiBaseUrl = 'https://api.akilio-ai.com',
   projectKey,
   locale = 'en',
   mode = 'floating',
@@ -217,6 +231,18 @@ function AkilioWidgetContent({
   onProductClick,
   onError,
 }: AkilioWidgetProps) {
+  const chatPanelRef = useRef<ChatPanelHandle | null>(null);
+  const typingRef = useRef<{
+    id: number;
+    reject: (error: AkilioPublicApiError) => void;
+    timer?: number;
+  } | null>(null);
+  const typingSequenceRef = useRef(0);
+  const publicStateRef = useRef({
+    open: false,
+    busy: false,
+    conversationId: null as string | null,
+  });
   const [widgetRoot, setWidgetRoot] = useState<HTMLDivElement | null>(null);
   const effectiveAuth = useMemo(
     () => ({ ...(auth || {}), accessToken: auth?.accessToken || accessToken }),
@@ -322,11 +348,14 @@ function AkilioWidgetContent({
   const setOpen = useCallback(
     (value: boolean) => {
       if (inline) return;
+      const changed = publicStateRef.current.open !== value;
+      publicStateRef.current.open = value;
       if (controlledOpen === undefined) {
         setOpenState(value);
         if (persistOpenState) setStoredOpen(value ? 'true' : '');
       }
       onOpenChange?.(value);
+      if (changed) dispatchAkilioEvent(value ? 'open' : 'close');
     },
     [controlledOpen, inline, onOpenChange, persistOpenState, setStoredOpen]
   );
@@ -457,9 +486,12 @@ function AkilioWidgetContent({
     setConversationId('');
   }, [setConversationId, setMessages]);
   const submit = useCallback(
-    async (trimmed: string) => {
-      if (!trimmed || loading || (effectiveRequireConsent && !consentGranted))
-        return;
+    async (trimmed: string): Promise<AkilioChatResponse> => {
+      if (!trimmed) throw publicApiError('INVALID_QUESTION', 'Question is empty');
+      if (loading) throw publicApiError('BUSY', 'An answer is already in progress');
+      if (effectiveRequireConsent && !consentGranted) {
+        throw publicApiError('INVALID_QUESTION', 'Privacy consent is required');
+      }
       const context = getCurrentPageContext(pageContext);
       const userMessage: AkilioChatMessage = {
         id: createMessageId(),
@@ -472,7 +504,10 @@ function AkilioWidgetContent({
         [...current, userMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
       );
       onMessage?.(userMessage);
+      dispatchAkilioEvent('question', { question: trimmed });
       setLoading(true);
+      publicStateRef.current.busy = true;
+      dispatchAkilioEvent('answer-start', { question: trimmed });
       setStreamActivity({ stage: '', message: '' });
       setStreamingMessage(null);
       const streamingMessageId = createMessageId();
@@ -509,9 +544,13 @@ function AkilioWidgetContent({
                   message: typeof suppliedMessage === 'string' ? suppliedMessage : '',
                 });
               },
-              onConversation: (id) => setConversationId(id),
+              onConversation: (id) => {
+                publicStateRef.current.conversationId = id;
+                setConversationId(id);
+              },
               onDelta: (delta) => {
                 streamedContent += delta;
+                dispatchAkilioEvent('answer-delta', { delta });
                 setStreamingMessage({
                   id: streamingMessageId,
                   role: 'assistant',
@@ -523,6 +562,7 @@ function AkilioWidgetContent({
               },
             })
           : await client.sendMessage(projectKey, widgetSubject, request);
+        publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         const assistantMessage = {
           ...mapBackendMessage(response),
@@ -534,6 +574,8 @@ function AkilioWidgetContent({
           [...current, assistantMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
         onMessage?.(assistantMessage);
+        dispatchAkilioEvent('answer-complete', { response });
+        return response;
       } catch (error) {
         const err =
           error instanceof Error ? error : new Error(copy.requestFailed);
@@ -549,8 +591,14 @@ function AkilioWidgetContent({
           [...current, errorMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
         onError?.(err);
+        dispatchAkilioEvent('error', {
+          code: error instanceof AkilioPublicApiError ? error.code : 'STREAM_FAILED',
+          message: err.message || copy.requestFailed,
+        });
+        throw err;
       } finally {
         setLoading(false);
+        publicStateRef.current.busy = false;
         setStreamActivity({ stage: '', message: '' });
       }
     },
@@ -579,6 +627,147 @@ function AkilioWidgetContent({
       widgetSubject,
     ]
   );
+
+  const cancelTyping = useCallback(() => {
+    const operation = typingRef.current;
+    if (!operation) return;
+    typingRef.current = null;
+    if (operation.timer) window.clearTimeout(operation.timer);
+    operation.reject(publicApiError('TYPING_CANCELLED', 'Draft typing was cancelled'));
+    dispatchAkilioEvent('typing-cancel', { draft: chatPanelRef.current?.getDraft() || '' });
+  }, []);
+
+  const handleDraftChange = useCallback((draft: string, manual: boolean) => {
+    if (manual && typingRef.current) cancelTyping();
+    dispatchAkilioEvent('draft-change', { draft });
+  }, [cancelTyping]);
+
+  publicStateRef.current = {
+    open: panelOpen,
+    busy: loading,
+    conversationId: conversationId || null,
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || window.AkilioWidget) return;
+
+    const requirePanel = () => {
+      if (!chatPanelRef.current) throw publicApiError('NOT_READY', 'The widget is not ready');
+      return chatPanelRef.current;
+    };
+    const setDraft = async (text: string, options: { focus?: boolean; clearExisting?: boolean } = {}) => {
+      cancelTyping();
+      if (typeof text !== 'string') throw publicApiError('INVALID_QUESTION', 'Draft must be a string');
+      requirePanel().setDraft(text, {
+        focus: options.focus,
+        clearExisting: options.clearExisting ?? true,
+      });
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+    };
+    const api: AkilioPublicApi = Object.freeze({
+      open: async () => {
+        setOpen(true);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+      },
+      close: async () => {
+        setOpen(false);
+        await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
+      },
+      setDraft,
+      typeDraft: async (text: string, options: AkilioTypeDraftOptions = {}) => {
+        cancelTyping();
+        if (typeof text !== 'string' || !text.length) {
+          throw publicApiError('INVALID_QUESTION', 'Question must not be empty');
+        }
+        const panel = requirePanel();
+        const base = options.clearExisting === false ? panel.getDraft() : '';
+        const interval = Math.max(0, Number(options.interval ?? 35));
+        const id = ++typingSequenceRef.current;
+        dispatchAkilioEvent('typing-start', { textLength: text.length });
+        return new Promise<void>(async (resolve, reject) => {
+          typingRef.current = { id, reject };
+          try {
+            for (let index = 1; index <= text.length; index += 1) {
+              await new Promise<void>((stepResolve) => {
+                const timer = window.setTimeout(stepResolve, interval);
+                if (typingRef.current?.id === id) typingRef.current.timer = timer;
+              });
+              if (typingRef.current?.id !== id) return;
+              panel.setDraft(`${base}${text.slice(0, index)}`, {
+                clearExisting: true,
+                focus: options.focus && index === 1,
+              });
+            }
+            if (typingRef.current?.id !== id) return;
+            typingRef.current = null;
+            dispatchAkilioEvent('typing-complete', { draft: panel.getDraft() });
+            resolve();
+          } catch (error) {
+            typingRef.current = null;
+            reject(error);
+          }
+        });
+      },
+      clearDraft: async () => {
+        cancelTyping();
+        requirePanel().clearDraft();
+      },
+      cancelTyping,
+      submit: async () => {
+        if (publicStateRef.current.busy) throw publicApiError('BUSY', 'An answer is already in progress');
+        const panel = requirePanel();
+        const draft = panel.getDraft();
+        if (!draft.trim()) throw publicApiError('EMPTY_DRAFT', 'The draft is empty');
+        try {
+          return await panel.submitDraft();
+        } catch (error) {
+          if (error instanceof AkilioPublicApiError) throw error;
+          if (error instanceof Error && error.message === 'BUSY') {
+            throw publicApiError('BUSY', 'An answer is already in progress');
+          }
+          if (error instanceof Error && error.message === 'EMPTY_DRAFT') {
+            throw publicApiError('EMPTY_DRAFT', 'The draft is empty');
+          }
+          if (error instanceof Error && error.message === 'INVALID_QUESTION') {
+            throw publicApiError('INVALID_QUESTION', 'The question is invalid');
+          }
+          throw publicApiError('STREAM_FAILED', error instanceof Error ? error.message : 'Streaming failed');
+        }
+      },
+      ask: async (text: string, options?: AkilioDraftOptions) => {
+        await setDraft(text, options);
+        return api.submit();
+      },
+      reset: async () => {
+        try {
+          cancelTyping();
+          if (publicStateRef.current.busy) throw publicApiError('BUSY', 'An answer is already in progress');
+          clearHistory();
+          publicStateRef.current.conversationId = null;
+          requirePanel().clearDraft();
+          setStreamingMessage(null);
+          dispatchAkilioEvent('reset');
+        } catch (error) {
+          if (error instanceof AkilioPublicApiError) throw error;
+          throw publicApiError('RESET_FAILED', 'The conversation could not be reset');
+        }
+      },
+      getState: () => ({
+        ready: Boolean(chatPanelRef.current),
+        open: publicStateRef.current.open,
+        busy: publicStateRef.current.busy,
+        typing: Boolean(typingRef.current),
+        draft: chatPanelRef.current?.getDraft() || '',
+        conversationId: publicStateRef.current.conversationId,
+      }),
+    });
+    window.AkilioWidget = api;
+    dispatchAkilioEvent('ready');
+    return () => {
+      cancelTyping();
+      if (window.AkilioWidget === api) delete window.AkilioWidget;
+    };
+  }, [cancelTyping, clearHistory, setOpen]);
 
   const handleProductClick = useCallback(
     (
@@ -688,6 +877,7 @@ function AkilioWidgetContent({
         />
       )}
       <ChatPanel
+        ref={chatPanelRef}
         open={panelOpen}
         isDesktop={desktopPanel}
         inline={inline}
@@ -723,9 +913,10 @@ function AkilioWidgetContent({
         onToggleColorMode={toggleColorMode}
         onClear={clearHistory}
         onSubmit={submit}
+        onDraftChange={handleDraftChange}
         onFeedback={sendFeedback}
         onProductClick={handleProductClick}
-        onSuggestion={submit}
+        onSuggestion={(suggestion) => void submit(suggestion).catch(() => undefined)}
       />
     </div>
   );

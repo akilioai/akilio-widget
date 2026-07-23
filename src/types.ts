@@ -195,6 +195,62 @@ export interface AkilioChatStreamHandlers {
   onDelta?: (delta: string) => void;
 }
 
+export type AkilioPublicApiErrorCode =
+  | 'NOT_READY'
+  | 'INVALID_QUESTION'
+  | 'EMPTY_DRAFT'
+  | 'BUSY'
+  | 'TYPING_CANCELLED'
+  | 'STREAM_FAILED'
+  | 'RESET_FAILED';
+
+export interface AkilioDraftOptions {
+  focus?: boolean;
+  clearExisting?: boolean;
+}
+
+export interface AkilioTypeDraftOptions extends AkilioDraftOptions {
+  interval?: number;
+}
+
+export interface AkilioPublicState {
+  ready: boolean;
+  open: boolean;
+  busy: boolean;
+  typing: boolean;
+  draft: string;
+  conversationId: string | null;
+}
+
+export interface AkilioPublicApi {
+  open(): Promise<void>;
+  close(): Promise<void>;
+  setDraft(text: string, options?: AkilioDraftOptions): Promise<void>;
+  typeDraft(text: string, options?: AkilioTypeDraftOptions): Promise<void>;
+  clearDraft(): Promise<void>;
+  cancelTyping(): void;
+  submit(): Promise<AkilioChatResponse>;
+  ask(text: string, options?: AkilioDraftOptions): Promise<AkilioChatResponse>;
+  reset(): Promise<void>;
+  getState(): AkilioPublicState;
+}
+
+declare global {
+  interface Window {
+    AkilioWidget?: AkilioPublicApi;
+  }
+}
+
+export class AkilioPublicApiError extends Error {
+  readonly code: AkilioPublicApiErrorCode;
+
+  constructor(code: AkilioPublicApiErrorCode, message: string) {
+    super(message);
+    this.name = 'AkilioPublicApiError';
+    this.code = code;
+  }
+}
+
 
 export interface AkilioConversationMessageResponse {
   id: string;

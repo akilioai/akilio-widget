@@ -353,12 +353,23 @@ export class AkilioClient {
     handlers: AkilioChatStreamHandlers = {},
     signal?: AbortSignal
   ): Promise<AkilioChatResponse> {
-    const response = await this.authenticatedResponse(
-      projectKey,
-      subject,
-      '/api/v1/chat/stream/',
-      { method: 'POST', body: JSON.stringify(request), signal }
-    );
+    let response: Response;
+    try {
+      response = await this.authenticatedResponse(
+        projectKey,
+        subject,
+        '/api/v1/chat/stream/',
+        { method: 'POST', body: JSON.stringify(request), signal }
+      );
+    } catch (error) {
+      if (
+        error instanceof AkilioHttpError &&
+        [404, 405, 406, 415, 501].includes(error.status)
+      ) {
+        return this.sendMessage(projectKey, subject, request);
+      }
+      throw error;
+    }
     if (!response.body) throw new Error('Streaming response body is unavailable');
 
     const reader = response.body.getReader();

@@ -1,15 +1,18 @@
 import clsx from 'clsx';
 import {
   FormEvent,
+  forwardRef,
   KeyboardEvent,
   memo,
   useEffect,
+  useImperativeHandle,
   useRef,
   useState,
 } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioChatMessage,
+  AkilioChatResponse,
   AkilioFeedbackRating,
   AkilioProduct,
   AkilioProductVariant,
@@ -46,7 +49,8 @@ interface ChatPanelProps {
   onClose: () => void;
   onToggleColorMode: () => void;
   onClear: () => void;
-  onSubmit: (query: string) => void;
+  onSubmit: (query: string) => Promise<AkilioChatResponse>;
+  onDraftChange?: (draft: string, manual: boolean) => void;
   onFeedback: (
     message: AkilioChatMessage,
     rating: AkilioFeedbackRating
@@ -57,6 +61,31 @@ interface ChatPanelProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+}
+
+export interface ChatPanelHandle {
+  getDraft(): string;
+  setDraft(text: string, options?: { focus?: boolean; clearExisting?: boolean }): void;
+  clearDraft(): void;
+  focusDraft(): void;
+  submitDraft(): Promise<AkilioChatResponse>;
+}
+
+interface ComposerHandle {
+  getDraft(): string;
+  setDraft(text: string, options?: { focus?: boolean; clearExisting?: boolean }): void;
+  clearDraft(): void;
+  focus(): void;
+  submit(): Promise<AkilioChatResponse>;
+}
+
+interface ComposerProps {
+  loading: boolean;
+  disabled: boolean;
+  copy: AkilioResolvedCopy;
+  onSubmit: (query: string) => Promise<AkilioChatResponse>;
+  onReviewConsent?: () => void;
+  onDraftChange?: (draft: string, manual: boolean) => void;
 }
 
 const MessageList = memo(function MessageList({
@@ -84,28 +113,28 @@ const MessageList = memo(function MessageList({
   );
 });
 
-function Composer({
-  loading,
-  disabled,
-  copy,
-  onSubmit,
-  onReviewConsent,
-}: {
-  loading: boolean;
-  disabled: boolean;
-  copy: AkilioResolvedCopy;
-  onSubmit: (query: string) => void;
-  onReviewConsent?: () => void;
-}) {
+const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
+  { loading, disabled, copy, onSubmit, onReviewConsent, onDraftChange },
+  ref
+) {
   const [query, setQuery] = useState('');
+  const queryRef = useRef('');
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const submitDraft = async (): Promise<AkilioChatResponse> => {
+    const trimmed = queryRef.current.trim();
+    if (!trimmed) throw new Error('EMPTY_DRAFT');
+    if (loading) throw new Error('BUSY');
+    if (disabled) throw new Error('INVALID_QUESTION');
+    setQuery('');
+    queryRef.current = '';
+    onDraftChange?.('', false);
+    return onSubmit(trimmed);
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const trimmed = query.trim();
-    if (!trimmed || loading || disabled) return;
-    setQuery('');
-    onSubmit(trimmed);
+    void submitDraft().catch(() => undefined);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -119,6 +148,24 @@ function Composer({
     }
   };
 
+  useImperativeHandle(ref, () => ({
+    getDraft: () => queryRef.current,
+    setDraft: (text, options) => {
+      const next = options?.clearExisting === false ? `${queryRef.current}${text}` : text;
+      queryRef.current = next;
+      setQuery(next);
+      onDraftChange?.(next, false);
+      if (options?.focus) window.setTimeout(() => inputRef.current?.focus(), 0);
+    },
+    clearDraft: () => {
+      queryRef.current = '';
+      setQuery('');
+      onDraftChange?.('', false);
+    },
+    focus: () => inputRef.current?.focus(),
+    submit: submitDraft,
+  }), [onDraftChange, onSubmit, query, loading, disabled]);
+
   return (
     <form onSubmit={submit} className='akilio-composer'>
       <div className='akilio-composer-box'>
@@ -126,7 +173,11 @@ function Composer({
           ref={inputRef}
           value={query}
           rows={2}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            queryRef.current = event.target.value;
+            setQuery(event.target.value);
+            onDraftChange?.(event.target.value, true);
+          }}
           onKeyDown={onKeyDown}
           placeholder={copy.placeholder}
           aria-label={copy.placeholder}
@@ -156,7 +207,7 @@ function Composer({
       </div>
     </form>
   );
-}
+});
 
 function StreamActivity({ copy, label }: { copy: AkilioResolvedCopy; label?: string }) {
   return (
@@ -208,7 +259,7 @@ function EmptyState({
   );
 }
 
-export function ChatPanel(props: ChatPanelProps) {
+export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function ChatPanel(props, ref) {
   const {
     open,
     isDesktop,
@@ -231,11 +282,24 @@ export function ChatPanel(props: ChatPanelProps) {
     onToggleColorMode,
     onClear,
     onSubmit,
+    onDraftChange,
     onFeedback,
     onProductClick,
     onSuggestion,
   } = props;
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const composerRef = useRef<ComposerHandle | null>(null);
+
+  useImperativeHandle(ref, () => ({
+    getDraft: () => composerRef.current?.getDraft() || '',
+    setDraft: (text, options) => composerRef.current?.setDraft(text, options),
+    clearDraft: () => composerRef.current?.clearDraft(),
+    focusDraft: () => composerRef.current?.focus(),
+    submitDraft: () => {
+      if (!composerRef.current) return Promise.reject(new Error('NOT_READY'));
+      return composerRef.current.submit();
+    },
+  }), []);
 
   useEffect(() => {
     if (!open) return;
@@ -383,10 +447,12 @@ export function ChatPanel(props: ChatPanelProps) {
         </section>
       )}
       <Composer
+        ref={composerRef}
         loading={loading}
         disabled={requireConsent && !consentGranted}
         copy={copy}
         onSubmit={onSubmit}
+        onDraftChange={onDraftChange}
         onReviewConsent={
           requireConsent && consentDecision === 'rejected'
             ? () => onConsentDecision('pending')
@@ -395,4 +461,4 @@ export function ChatPanel(props: ChatPanelProps) {
       />
     </aside>
   );
-}
+});

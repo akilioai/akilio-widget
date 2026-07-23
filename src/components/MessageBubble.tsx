@@ -11,7 +11,6 @@ import type {
 import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
 import { ProductCards } from './ProductCards';
-import AkilioMark from "../logos/AkilioMark";
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
   return Array.isArray(sources)
@@ -69,7 +68,7 @@ export const MessageBubble = memo(function MessageBubble({
       >
         {!isUser && !message.error && (
           <div className='akilio-bubble-meta'>
-            <AkilioMark style={{ width: 20, height: 20 }} />
+            <SparklesIcon className='akilio-mini-icon' />
             <span>{copy.online}</span>
             {confidence && (
               <span className='akilio-confidence'>{confidence}</span>
