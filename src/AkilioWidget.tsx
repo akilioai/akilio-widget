@@ -67,7 +67,8 @@ function resolveTheme(
 ): Record<string, string> {
   const theme = { ...(config?.theme_config || {}), ...(override || {}) };
   return {
-    '--akilio-primary': String(theme.primary || '#6D28D9'),
+    '--akilio-primary': String(theme.primary || '#0F766E'),
+    '--akilio-primary-hover': String(theme.primaryDark || '#115E59'),
     '--akilio-primary-foreground': String(theme.primaryForeground || '#ffffff'),
     '--akilio-accent': String(theme.accent || '#2563eb'),
     '--akilio-radius': String(theme.radius || '22px'),
@@ -337,6 +338,7 @@ function AkilioWidgetContent({
   const displayAkilioBranding =
     widgetPolicy?.branding === 'akilio_required' ||
     (widgetPolicy?.branding !== 'white_label' && showAkilioBranding);
+  const showPoweredBy = widgetPolicy?.branding === 'akilio_required';
   const displayedMessages = useMemo(
     () =>
       commerceEnabled
@@ -920,6 +922,7 @@ function AkilioWidgetContent({
         allowColorModeToggle={allowColorModeToggle}
         widgetAvailable={widgetAvailable}
         showBranding={displayAkilioBranding}
+        showPoweredBy={showPoweredBy}
         locale={locale}
         copy={{
           ...copy,

@@ -6,7 +6,7 @@ export interface AkilioMarkProps {
   style?: React.CSSProperties;
 }
 
-function AkilioMark({ className, primaryColor = '#6D28D9', style }: AkilioMarkProps) {
+function AkilioMark({ className, primaryColor = '#0F766E', style }: AkilioMarkProps) {
   return (
     <svg className={className} style={style} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="title desc">
       <g fill="none" stroke={primaryColor} strokeWidth="34" strokeLinecap="round" strokeLinejoin="round">

@@ -223,5 +223,28 @@ describe('Akilio public API', () => {
     expect(requestBody.assistant_mode).toBe('hybrid');
     expect(activeView.container.querySelector('.akilio-products')).toBeNull();
     expect(activeView.container.querySelector('.akilio-logo')).toBeNull();
+    expect(activeView.container.querySelector('.akilio-powered-by')).toBeNull();
+  });
+
+  it('uses the Akilio primary palette and shows required powered branding', async () => {
+    installFetch({
+      widgetPolicy: {
+        available: true,
+        assistant_mode: 'auto',
+        commerce_enabled: true,
+        branding: 'akilio_required',
+      },
+    });
+    const view = await mountWidget();
+    const root = view.container.querySelector('.akilio-root') as HTMLElement;
+    expect(root.style.getPropertyValue('--akilio-primary')).toBe('#0F766E');
+    expect(root.style.getPropertyValue('--akilio-primary-hover')).toBe(
+      '#115E59'
+    );
+    await waitFor(() =>
+      expect(view.container.querySelector('.akilio-powered-by')?.textContent).toBe(
+        'Powered by Akilio'
+      )
+    );
   });
 });

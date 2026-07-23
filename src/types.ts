@@ -43,6 +43,7 @@ export interface AkilioAuthConfig {
 
 export interface AkilioThemeConfig {
   primary?: string;
+  primaryDark?: string;
   primaryForeground?: string;
   accent?: string;
   surface?: string;
@@ -338,6 +339,7 @@ export interface AkilioCopyOverrides {
   privacyReview?: string;
   privacyRequired?: string;
   widgetUnavailable?: string;
+  poweredBy?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;

@@ -37,6 +37,7 @@ interface ChatPanelProps {
   allowColorModeToggle: boolean;
   widgetAvailable: boolean;
   showBranding: boolean;
+  showPoweredBy: boolean;
   copy: AkilioResolvedCopy;
   locale: string;
   messages: AkilioChatMessage[];
@@ -90,6 +91,7 @@ interface ComposerProps {
   onReviewConsent?: () => void;
   onDraftChange?: (draft: string, manual: boolean) => void;
   disabledMessage?: string;
+  showPoweredBy?: boolean;
 }
 
 const MessageList = memo(function MessageList({
@@ -126,6 +128,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     onReviewConsent,
     onDraftChange,
     disabledMessage,
+    showPoweredBy,
   },
   ref
 ) {
@@ -226,6 +229,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           </button>
         </div>
       </div>
+      {showPoweredBy && (
+        <div className='akilio-powered-by'>{copy.poweredBy}</div>
+      )}
     </form>
   );
 });
@@ -297,6 +303,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     allowColorModeToggle,
     widgetAvailable,
     showBranding,
+    showPoweredBy,
     copy,
     locale,
     messages,
@@ -496,6 +503,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         disabledMessage={
           !widgetAvailable ? copy.widgetUnavailable : copy.privacyRequired
         }
+        showPoweredBy={showPoweredBy}
         copy={copy}
         onSubmit={onSubmit}
         onDraftChange={onDraftChange}
