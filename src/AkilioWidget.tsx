@@ -1,7 +1,6 @@
 'use client';
 
 import clsx from 'clsx';
-import driverCss from 'driver.js/dist/driver.css?inline';
 import type { CSSProperties } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -86,60 +85,6 @@ function useBodyPush(open: boolean, enabled: boolean) {
     root.classList.toggle('akilio-panel-open', open && enabled);
     return () => root.classList.remove('akilio-panel-open');
   }, [open, enabled]);
-}
-function useTour(
-  enabled: boolean,
-  title: string,
-  description: string,
-  available: boolean,
-  rootElement: HTMLElement | null
-) {
-  useEffect(() => {
-    if (!enabled || !available || typeof window === 'undefined') return;
-    const storageKey = 'akilio:tour-seen:v2';
-    const startTour = (force = false) => {
-      if (!force && window.localStorage.getItem(storageKey) === 'true') return;
-      const launcher = rootElement?.querySelector<HTMLElement>('#akilio-launcher');
-      if (!launcher) return;
-      if (!document.getElementById('akilio-driver-styles')) {
-        const style = document.createElement('style');
-        style.id = 'akilio-driver-styles';
-        style.textContent = driverCss;
-        document.head.appendChild(style);
-      }
-      void import('driver.js')
-        .then(({ driver }) => {
-          if (
-            typeof document === 'undefined' ||
-            !launcher.isConnected
-          )
-            return;
-          driver({
-            showProgress: false,
-            allowClose: true,
-            overlayClickBehavior: 'close',
-            nextBtnText: 'Got it',
-            doneBtnText: 'Start asking',
-            popoverClass: 'akilio-tour',
-            steps: [
-              {
-                element: launcher,
-                popover: { title, description, side: 'left', align: 'center' },
-              },
-            ],
-            onDestroyed: () => window.localStorage.setItem(storageKey, 'true'),
-          }).drive();
-        })
-        .catch(() => undefined);
-    };
-    const timer = window.setTimeout(() => startTour(false), 1400);
-    const handler = () => startTour(true);
-    window.addEventListener('akilio:start-tour', handler);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('akilio:start-tour', handler);
-    };
-  }, [enabled, title, description, available, rootElement]);
 }
 function normalizeSuggestions(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
@@ -415,7 +360,6 @@ function AkilioWidgetContent({
   }, [effectiveColorMode, setStoredColorMode]);
 
   useBodyPush(panelOpen, desktopPanel && legacySidePanel);
-  useTour(enableTour, copy.title, copy.description, !inline, widgetRoot);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,6 +1,6 @@
 {
   "name": "@hachther/akilio-widget",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Embeddable React AI assistant widget for Akilio backend.",
   "license": "UNLICENSED",
   "type": "module",
@@ -32,7 +32,6 @@
   },
   "dependencies": {
     "clsx": "^2.1.1",
-    "driver.js": "^1.8.0",
     "react-markdown": "^10.1.0",
     "rehype-highlight": "^7.0.2",
     "remark-gfm": "^4.0.1"

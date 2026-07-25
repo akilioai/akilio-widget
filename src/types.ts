@@ -366,7 +366,7 @@ export type AkilioLauncher =
 export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
 
 export interface AkilioWidgetProps {
-  apiBaseUrl: string;
+  apiBaseUrl?: string;
   projectKey: string;
   locale?: AkilioLocale;
   mode?: AkilioMode;

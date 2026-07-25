@@ -1,6 +1,5 @@
 'use client';
 
-import driverCss from 'driver.js/dist/driver.css?inline';
 import { createRoot, type Root } from 'react-dom/client';
 import { AkilioWidget } from './AkilioWidget';
 import type {
@@ -51,14 +50,6 @@ function createId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID)
     return crypto.randomUUID();
   return `akilio-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-function injectTourStyles() {
-  if (typeof document === 'undefined' || document.getElementById('akilio-driver-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'akilio-driver-styles';
-  style.textContent = driverCss;
-  document.head.appendChild(style);
 }
 
 function resolveTarget(target?: string | HTMLElement): HTMLElement {
@@ -153,8 +144,6 @@ function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
   if (typeof document === 'undefined') {
     throw new Error('Akilio can only be mounted in a browser environment');
   }
-
-  injectTourStyles();
 
   const element = resolveTarget(options.target);
   const id = element.id || createId();
