@@ -47,8 +47,7 @@ export function resolveCopy(params: {
         privacyReview: 'Revoir mon choix de confidentialité',
         privacyRequired:
           'Votre consentement est requis avant d’envoyer une question.',
-        widgetUnavailable:
-          'Cet assistant est temporairement indisponible.',
+        widgetUnavailable: 'Cet assistant est temporairement indisponible.',
         poweredBy: 'Propulsé par Akilio',
         privacyDefaultNotice:
           'Vos questions peuvent être enregistrées afin de fournir le service et améliorer sa qualité.',

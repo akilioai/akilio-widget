@@ -8,9 +8,9 @@ styles do not leak into the surrounding page.
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://app.akilio-ai.com"
-  projectKey="your-project-key"
-  styleIsolation="shadow"
+  apiBaseUrl='https://app.akilio-ai.com'
+  projectKey='your-project-key'
+  styleIsolation='shadow'
 />
 ```
 
@@ -28,8 +28,8 @@ citations, products, and suggestions).
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://app.akilio-ai.com"
-  projectKey="your-project-key"
+  apiBaseUrl='https://app.akilio-ai.com'
+  projectKey='your-project-key'
   streaming
 />
 ```
@@ -365,8 +365,8 @@ When the chat API returns a `commerce` capability, the widget automatically disp
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.example.com"
-  projectKey="public-project-key"
+  apiBaseUrl='https://api.example.com'
+  projectKey='public-project-key'
   onProductClick={(product, variant) => {
     console.log('Product selected', product, variant);
   }}
@@ -381,9 +381,9 @@ Use `assistantMode` to pass the optional `assistant_mode` routing hint to the ch
 
 ```tsx
 <AkilioWidget
-  apiBaseUrl="https://api.example.com"
-  projectKey="public-project-key"
-  assistantMode="ecommerce"
+  apiBaseUrl='https://api.example.com'
+  projectKey='public-project-key'
+  assistantMode='ecommerce'
 />
 ```
 

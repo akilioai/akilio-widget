@@ -1,7 +1,7 @@
 :host,
 .akilio-root {
-  --akilio-primary: #0F766E;
-  --akilio-primary-hover: #115E59;
+  --akilio-primary: #0f766e;
+  --akilio-primary-hover: #115e59;
   --akilio-primary-foreground: #ffffff;
   --akilio-accent: #2563eb;
   --akilio-radius: 22px;
@@ -13,7 +13,14 @@
   all: initial;
   display: block;
   direction: ltr;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
   line-height: 1.5;
   text-align: left;
   color-scheme: light dark;
@@ -400,13 +407,26 @@
 }
 
 @keyframes akilio-status-in {
-  from { transform: translateY(2px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(2px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 @keyframes akilio-status-pulse {
-  0%, 100% { transform: scale(0.75); opacity: 0.35; }
-  50% { transform: scale(1); opacity: 1; }
+  0%,
+  100% {
+    transform: scale(0.75);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .akilio-bubble {
@@ -1242,7 +1262,9 @@
   object-fit: cover;
   transition: transform 180ms ease;
 }
-.akilio-product-card:hover .akilio-product-media img { transform: scale(1.025); }
+.akilio-product-card:hover .akilio-product-media img {
+  transform: scale(1.025);
+}
 .akilio-product-placeholder {
   width: 100%;
   height: 100%;
@@ -1251,7 +1273,11 @@
   color: var(--akilio-primary);
   font-size: 30px;
   font-weight: 800;
-  background: linear-gradient(145deg, rgba(8,145,178,.12), rgba(37,99,235,.08));
+  background: linear-gradient(
+    145deg,
+    rgba(8, 145, 178, 0.12),
+    rgba(37, 99, 235, 0.08)
+  );
 }
 .akilio-stock {
   position: absolute;
@@ -1263,13 +1289,17 @@
   white-space: nowrap;
   padding: 4px 7px;
   border-radius: 999px;
-  background: rgba(127, 29, 29, .9);
+  background: rgba(127, 29, 29, 0.9);
   color: #fff;
   font-size: 9px;
   font-weight: 700;
 }
-.akilio-stock--available { background: rgba(6, 95, 70, .9); }
-.akilio-product-body { padding: 11px; }
+.akilio-stock--available {
+  background: rgba(6, 95, 70, 0.9);
+}
+.akilio-product-body {
+  padding: 11px;
+}
 .akilio-product-vendor,
 .akilio-product-variant {
   display: block;
@@ -1298,8 +1328,14 @@
   gap: 5px;
   margin-bottom: 9px;
 }
-.akilio-product-price strong { color: #0f172a; font-size: 14px; }
-.akilio-product-price del { color: #94a3b8; font-size: 10px; }
+.akilio-product-price strong {
+  color: #0f172a;
+  font-size: 14px;
+}
+.akilio-product-price del {
+  color: #94a3b8;
+  font-size: 10px;
+}
 .akilio-product-action {
   width: 100%;
   min-height: 34px;
@@ -1317,23 +1353,47 @@
   text-decoration: none;
   cursor: pointer;
 }
-.akilio-product-action:hover { filter: brightness(.96); }
+.akilio-product-action:hover {
+  filter: brightness(0.96);
+}
 .akilio-product-action:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--akilio-primary) 28%, transparent);
   outline-offset: 2px;
 }
-.akilio-product-action:disabled { opacity: .55; cursor: not-allowed; }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-products-heading { color: #94a3b8; }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-products-heading span { background: #312e81; color: #e0e7ff; }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-product-card { background: #111827; border-color: #334155; box-shadow: none; }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-product-media { background: #1e293b; }
+.akilio-product-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-products-heading {
+  color: #94a3b8;
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-products-heading span {
+  background: #312e81;
+  color: #e0e7ff;
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-card {
+  background: #111827;
+  border-color: #334155;
+  box-shadow: none;
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-media {
+  background: #1e293b;
+}
 .akilio-root[data-akilio-color-mode='dark'] .akilio-product-card h4,
-.akilio-root[data-akilio-color-mode='dark'] .akilio-product-price strong { color: #f8fafc; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-price strong {
+  color: #f8fafc;
+}
 .akilio-root[data-akilio-color-mode='dark'] .akilio-product-vendor,
-.akilio-root[data-akilio-color-mode='dark'] .akilio-product-variant { color: #94a3b8; }
+.akilio-root[data-akilio-color-mode='dark'] .akilio-product-variant {
+  color: #94a3b8;
+}
 @media (max-width: 390px) {
-  .akilio-product-grid { grid-template-columns: 1fr; }
-  .akilio-product-media { aspect-ratio: 16 / 9; }
+  .akilio-product-grid {
+    grid-template-columns: 1fr;
+  }
+  .akilio-product-media {
+    aspect-ratio: 16 / 9;
+  }
 }
 
 .akilio-response-suggestions {
@@ -1356,7 +1416,10 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1.35;
-  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background 150ms ease;
 }
 
 .akilio-response-suggestions button:hover {
@@ -1370,7 +1433,9 @@
   outline-offset: 2px;
 }
 
-.akilio-root[data-akilio-color-mode='dark'] .akilio-response-suggestions button {
+.akilio-root[data-akilio-color-mode='dark']
+  .akilio-response-suggestions
+  button {
   border-color: color-mix(in srgb, var(--akilio-primary) 34%, #3f3f46);
   background: color-mix(in srgb, var(--akilio-primary) 14%, #18181b);
   color: #f4f4f5;

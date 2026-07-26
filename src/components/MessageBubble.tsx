@@ -95,9 +95,11 @@ export const MessageBubble = memo(function MessageBubble({
           />
         ) : null}
 
-
         {!isUser && !message.error && message.suggestions?.length ? (
-          <div className='akilio-response-suggestions' aria-label='Suggested follow-up questions'>
+          <div
+            className='akilio-response-suggestions'
+            aria-label='Suggested follow-up questions'
+          >
             {message.suggestions.map((suggestion) => (
               <button
                 key={suggestion}

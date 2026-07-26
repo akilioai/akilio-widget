@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AkilioWidget } from './AkilioWidget';
-import type {
-  AkilioPublicApiError,
-  AkilioWidgetPolicy,
-} from './types';
+import type { AkilioPublicApiError, AkilioWidgetPolicy } from './types';
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -31,40 +34,51 @@ function streamResponse(
   });
 }
 
-function installFetch(options: {
-  delayed?: boolean;
-  streamStatus?: number;
-  widgetPolicy?: AkilioWidgetPolicy;
-  finalOverrides?: Record<string, unknown>;
-} = {}) {
+function installFetch(
+  options: {
+    delayed?: boolean;
+    streamStatus?: number;
+    widgetPolicy?: AkilioWidgetPolicy;
+    finalOverrides?: Record<string, unknown>;
+  } = {}
+) {
   let release: (() => void) | undefined;
-  const gate = new Promise<void>((resolve) => { release = resolve; });
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const fetchMock = vi.fn(
     async (input: RequestInfo | URL, _init?: RequestInit) => {
-    const url = String(input);
-    if (url.includes('/config/')) {
-      return json({
-        project_key: 'public-key',
-        name: 'Akilio',
-        slug: 'akilio',
-        title: 'Ask Akilio',
-        placeholder: 'Ask a question',
-        starter_questions: [],
-        theme_config: {},
-        default_language: 'en',
-        supported_languages: ['en'],
-        widget_policy: options.widgetPolicy,
-      });
-    }
-    if (url.includes('/widget-token/')) return json({ token: 'secret-token', expires_in: 300 });
-    if (url.includes('/chat/stream/')) {
-      if (options.streamStatus) return json({ detail: 'Unavailable' }, options.streamStatus);
-      if (options.delayed) await gate;
-      return streamResponse('Streamed answer', options.finalOverrides);
-    }
-    if (url.endsWith('/api/v1/chat/')) {
-      return json({ conversation_id: 'sync-1', message_id: 'sync-message', answer: 'Fallback answer', sources: [] });
-    }
+      const url = String(input);
+      if (url.includes('/config/')) {
+        return json({
+          project_key: 'public-key',
+          name: 'Akilio',
+          slug: 'akilio',
+          title: 'Ask Akilio',
+          placeholder: 'Ask a question',
+          starter_questions: [],
+          theme_config: {},
+          default_language: 'en',
+          supported_languages: ['en'],
+          widget_policy: options.widgetPolicy,
+        });
+      }
+      if (url.includes('/widget-token/'))
+        return json({ token: 'secret-token', expires_in: 300 });
+      if (url.includes('/chat/stream/')) {
+        if (options.streamStatus)
+          return json({ detail: 'Unavailable' }, options.streamStatus);
+        if (options.delayed) await gate;
+        return streamResponse('Streamed answer', options.finalOverrides);
+      }
+      if (url.endsWith('/api/v1/chat/')) {
+        return json({
+          conversation_id: 'sync-1',
+          message_id: 'sync-message',
+          answer: 'Fallback answer',
+          sources: [],
+        });
+      }
       throw new Error(`Unexpected request: ${url}`);
     }
   );
@@ -111,18 +125,32 @@ describe('Akilio public API', () => {
     const api = window.AkilioWidget!;
     await act(() => api.open());
     await act(() => api.typeDraft('Hello', { interval: 0, focus: true }));
-    expect((view.container.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Hello');
-    expect(api.getState()).toMatchObject({ open: true, typing: false, draft: 'Hello' });
+    expect(
+      (view.container.querySelector('textarea') as HTMLTextAreaElement).value
+    ).toBe('Hello');
+    expect(api.getState()).toMatchObject({
+      open: true,
+      typing: false,
+      draft: 'Hello',
+    });
 
     let rejected: AkilioPublicApiError | undefined;
-    const typing = api.typeDraft('Long question', { interval: 20 }).catch((error) => { rejected = error; });
+    const typing = api
+      .typeDraft('Long question', { interval: 20 })
+      .catch((error) => {
+        rejected = error;
+      });
     await new Promise((resolve) => setTimeout(resolve, 25));
-    fireEvent.change(view.container.querySelector('textarea')!, { target: { value: 'Manual edit' } });
+    fireEvent.change(view.container.querySelector('textarea')!, {
+      target: { value: 'Manual edit' },
+    });
     await typing;
     expect(rejected?.code).toBe('TYPING_CANCELLED');
     expect(api.getState().draft).toBe('Manual edit');
 
-    const textarea = view.container.querySelector('textarea') as HTMLTextAreaElement;
+    const textarea = view.container.querySelector(
+      'textarea'
+    ) as HTMLTextAreaElement;
     Object.defineProperty(textarea, 'scrollHeight', {
       configurable: true,
       value: 120,
@@ -136,13 +164,24 @@ describe('Akilio public API', () => {
     await mountWidget();
     const api = window.AkilioWidget!;
     const lifecycle: string[] = [];
-    const names = ['question', 'answer-start', 'answer-delta', 'answer-complete', 'reset'];
+    const names = [
+      'question',
+      'answer-start',
+      'answer-delta',
+      'answer-complete',
+      'reset',
+    ];
     for (const name of names) {
-      window.addEventListener(`akilio:${name}`, () => lifecycle.push(name), { once: true });
+      window.addEventListener(`akilio:${name}`, () => lifecycle.push(name), {
+        once: true,
+      });
     }
     await act(() => api.setDraft('What do you offer?'));
     let responsePromise!: Promise<unknown>;
-    await act(async () => { responsePromise = api.submit(); await Promise.resolve(); });
+    await act(async () => {
+      responsePromise = api.submit();
+      await Promise.resolve();
+    });
     expect(api.getState().busy).toBe(true);
     await expect(api.submit()).rejects.toMatchObject({ code: 'BUSY' });
     network.release();
@@ -152,7 +191,11 @@ describe('Akilio public API', () => {
     });
     expect(api.getState().conversationId).toBe('conversation-1');
     await act(() => api.reset());
-    expect(api.getState()).toMatchObject({ draft: '', conversationId: null, busy: false });
+    expect(api.getState()).toMatchObject({
+      draft: '',
+      conversationId: null,
+      busy: false,
+    });
     expect(lifecycle).toEqual(names);
   });
 
@@ -165,7 +208,11 @@ describe('Akilio public API', () => {
       conversation_id: 'sync-1',
       answer: 'Fallback answer',
     });
-    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/api/v1/chat/'))).toBe(true);
+    expect(
+      fetchMock.mock.calls.some(([url]) =>
+        String(url).endsWith('/api/v1/chat/')
+      )
+    ).toBe(true);
   });
 
   it('enforces widget availability, assistant mode, commerce, and branding policy', async () => {
@@ -179,8 +226,11 @@ describe('Akilio public API', () => {
     const unavailableView = await mountWidget();
     await waitFor(() =>
       expect(
-        (unavailableView.container.querySelector('textarea') as HTMLTextAreaElement)
-          .disabled
+        (
+          unavailableView.container.querySelector(
+            'textarea'
+          ) as HTMLTextAreaElement
+        ).disabled
       ).toBe(true)
     );
     expect(unavailableView.container.querySelector('.akilio-logo')).toBeNull();
@@ -242,9 +292,9 @@ describe('Akilio public API', () => {
       '#115E59'
     );
     await waitFor(() =>
-      expect(view.container.querySelector('.akilio-powered-by')?.textContent).toBe(
-        'Powered by Akilio'
-      )
+      expect(
+        view.container.querySelector('.akilio-powered-by')?.textContent
+      ).toBe('Powered by Akilio')
     );
   });
 

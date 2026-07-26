@@ -1,10 +1,10 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import path from 'node:path'
+import react from '@vitejs/plugin-react';
+import path from 'node:path';
+import { defineConfig } from 'vite';
 
 export default defineConfig(({ mode }) => {
-  const isLib = mode === 'production'
-  const nodeEnv = isLib ? 'production' : 'development'
+  const isLib = mode === 'production';
+  const nodeEnv = isLib ? 'production' : 'development';
 
   return {
     plugins: [react()],
@@ -31,36 +31,39 @@ export default defineConfig(({ mode }) => {
     },
     build: isLib
       ? {
-        outDir: 'dist',
-        emptyOutDir: true,
-        minify: 'esbuild',
-        cssMinify: true,
-        sourcemap: false,
-        lib: {
-          entry: path.resolve(__dirname, 'src/index.ts'),
-          name: 'AkilioWidget',
-          cssFileName: 'style',
-          fileName: (format) => (format === 'es' ? 'index.min.js' : 'index.umd.min.cjs'),
-          formats: ['es', 'umd'],
-        },
-        rollupOptions: {
-          external: (id) => /^react(?:\/.*)?$/.test(id) || /^react-dom(?:\/.*)?$/.test(id),
-          output: {
-            compact: true,
-            // Preserve the Next.js client-component boundary in the generated package.
-            // Vite/Rollup normally strips module directives while bundling.
-            banner: '"use client";',
-            intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
-            globals: {
-              react: 'React',
-              'react-dom': 'ReactDOM',
-              'react-dom/client': 'ReactDOM',
-              'react/jsx-runtime': 'ReactJSXRuntime',
-              'react/jsx-dev-runtime': 'ReactJSXRuntime',
+          outDir: 'dist',
+          emptyOutDir: true,
+          minify: 'esbuild',
+          cssMinify: true,
+          sourcemap: false,
+          lib: {
+            entry: path.resolve(__dirname, 'src/index.ts'),
+            name: 'AkilioWidget',
+            cssFileName: 'style',
+            fileName: (format) =>
+              format === 'es' ? 'index.min.js' : 'index.umd.min.cjs',
+            formats: ['es', 'umd'],
+          },
+          rollupOptions: {
+            external: (id) =>
+              /^react(?:\/.*)?$/.test(id) || /^react-dom(?:\/.*)?$/.test(id),
+            output: {
+              compact: true,
+              // Preserve the Next.js client-component boundary in the generated package.
+              // Vite/Rollup normally strips module directives while bundling.
+              banner: '"use client";',
+              intro:
+                "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
+              globals: {
+                react: 'React',
+                'react-dom': 'ReactDOM',
+                'react-dom/client': 'ReactDOM',
+                'react/jsx-runtime': 'ReactJSXRuntime',
+                'react/jsx-dev-runtime': 'ReactJSXRuntime',
+              },
             },
           },
-        },
-      }
+        }
       : undefined,
-  }
-})
+  };
+});

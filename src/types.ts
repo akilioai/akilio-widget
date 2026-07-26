@@ -6,11 +6,34 @@ export type AkilioColorMode = 'light' | 'dark' | 'system';
 export type AkilioLocale = string;
 export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
-export type AkilioAssistantMode = 'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
-export type AkilioWidgetBranding = 'akilio_required' | 'removable' | 'white_label';
-export type AkilioCommerceCapabilityType = 'product_search' | 'product_recommendation';
-export type AkilioCommerceEventType = 'search' | 'recommendation' | 'compare' | 'add_to_cart' | 'checkout' | 'purchase';
+export type AkilioAssistantMode =
+  'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
+export type AkilioWidgetBranding =
+  'akilio_required' | 'removable' | 'white_label';
+export type AkilioCommerceCapabilityType =
+  'product_search' | 'product_recommendation';
+export type AkilioCommerceEventType =
+  | 'search'
+  | 'recommendation'
+  | 'compare'
+  | 'add_to_cart'
+  | 'checkout'
+  | 'purchase';
 export type AkilioCredentialsMode = 'omit' | 'same-origin' | 'include';
+export type StreamEventType =
+  | 'open'
+  | 'close'
+  | 'answer-complete'
+  | 'question'
+  | 'answer-start'
+  | 'answer-delta'
+  | 'error'
+  | 'typing-cancel'
+  | 'draft-change'
+  | 'typing-start'
+  | 'typing-complete'
+  | 'reset'
+  | 'ready';
 export type AkilioTokenProvider = () =>
   string | null | undefined | Promise<string | null | undefined>;
 
@@ -75,7 +98,6 @@ export interface AkilioSource {
   score?: number;
   excerpt?: string | null;
 }
-
 
 export interface AkilioProductVariant {
   id: string;
@@ -190,12 +212,7 @@ export interface AkilioChatResponse {
 }
 
 export type AkilioStreamEventName =
-  | 'status'
-  | 'conversation'
-  | 'answer.delta'
-  | 'final'
-  | 'error'
-  | 'done';
+  'status' | 'conversation' | 'answer.delta' | 'final' | 'error' | 'done';
 
 export interface AkilioStreamEvent {
   event: AkilioStreamEventName | string;
@@ -207,6 +224,7 @@ export interface AkilioChatStreamHandlers {
   onStatus?: (stage: string, data: Record<string, unknown>) => void;
   onConversation?: (conversationId: string) => void;
   onDelta?: (delta: string) => void;
+  onFinish?: (finalResponse: AkilioChatResponse) => void;
 }
 
 export type AkilioPublicApiErrorCode =
@@ -264,7 +282,6 @@ export class AkilioPublicApiError extends Error {
     this.code = code;
   }
 }
-
 
 export interface AkilioConversationMessageResponse {
   id: string;
@@ -359,9 +376,7 @@ export interface AkilioLauncherRenderProps {
 }
 
 export type AkilioLauncher =
-  | 'default'
-  | 'hidden'
-  | ((controls: AkilioLauncherRenderProps) => ReactNode);
+  'default' | 'hidden' | ((controls: AkilioLauncherRenderProps) => ReactNode);
 
 export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
 
@@ -413,6 +428,9 @@ export interface AkilioWidgetProps {
   className?: string;
   onOpenChange?: (open: boolean) => void;
   onMessage?: (message: AkilioChatMessage) => void;
-  onProductClick?: (product: AkilioProduct, variant?: AkilioProductVariant) => void;
+  onProductClick?: (
+    product: AkilioProduct,
+    variant?: AkilioProductVariant
+  ) => void;
   onError?: (error: Error) => void;
 }

@@ -19,7 +19,10 @@ export const MarkdownAnswer = memo(function MarkdownAnswer({
   content: string;
 }) {
   return (
-    <ReactMarkdown rehypePlugins={[rehypeHighlight]} remarkPlugins={[remarkGfm]}>
+    <ReactMarkdown
+      rehypePlugins={[rehypeHighlight]}
+      remarkPlugins={[remarkGfm]}
+    >
       {formatRawLinks(content)}
     </ReactMarkdown>
   );

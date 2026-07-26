@@ -304,11 +304,12 @@ export class AkilioClient {
       headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
     }
 
-    const request = () => this.fetchImpl(joinUrl(this.apiBaseUrl, path), {
-      ...init,
-      credentials: this.auth?.credentials || 'omit',
-      headers: { ...headers, ...(init.headers || {}) },
-    });
+    const request = () =>
+      this.fetchImpl(joinUrl(this.apiBaseUrl, path), {
+        ...init,
+        credentials: this.auth?.credentials || 'omit',
+        headers: { ...headers, ...(init.headers || {}) },
+      });
     let response = await request();
     if (response.status === 401 && !hostToken) {
       await response.body?.cancel().catch(() => undefined);
@@ -370,7 +371,8 @@ export class AkilioClient {
       }
       throw error;
     }
-    if (!response.body) throw new Error('Streaming response body is unavailable');
+    if (!response.body)
+      throw new Error('Streaming response body is unavailable');
 
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -389,9 +391,10 @@ export class AkilioClient {
       let data: Record<string, unknown>;
       try {
         const parsed = JSON.parse(dataLines.join('\n')) as unknown;
-        data = parsed && typeof parsed === 'object'
-          ? parsed as Record<string, unknown>
-          : { value: parsed };
+        data =
+          parsed && typeof parsed === 'object'
+            ? (parsed as Record<string, unknown>)
+            : { value: parsed };
       } catch {
         data = { detail: dataLines.join('\n') };
       }
@@ -406,7 +409,14 @@ export class AkilioClient {
       } else if (eventName === 'final') {
         finalPayload = data as unknown as AkilioChatResponse;
       } else if (eventName === 'error') {
-        throw new Error(String(data.detail || data.error || data.message || 'Streaming request failed'));
+        throw new Error(
+          String(
+            data.detail ||
+              data.error ||
+              data.message ||
+              'Streaming request failed'
+          )
+        );
       }
     };
 
@@ -419,7 +429,8 @@ export class AkilioClient {
       if (done) break;
     }
     if (buffer.trim()) dispatch(buffer);
-    if (!finalPayload) throw new Error('The stream ended before a final response was received');
+    if (!finalPayload)
+      throw new Error('The stream ended before a final response was received');
     return finalPayload;
   }
 

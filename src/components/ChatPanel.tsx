@@ -69,7 +69,10 @@ interface ChatPanelProps {
 
 export interface ChatPanelHandle {
   getDraft(): string;
-  setDraft(text: string, options?: { focus?: boolean; clearExisting?: boolean }): void;
+  setDraft(
+    text: string,
+    options?: { focus?: boolean; clearExisting?: boolean }
+  ): void;
   clearDraft(): void;
   focusDraft(): void;
   submitDraft(): Promise<AkilioChatResponse>;
@@ -77,7 +80,10 @@ export interface ChatPanelHandle {
 
 interface ComposerHandle {
   getDraft(): string;
-  setDraft(text: string, options?: { focus?: boolean; clearExisting?: boolean }): void;
+  setDraft(
+    text: string,
+    options?: { focus?: boolean; clearExisting?: boolean }
+  ): void;
   clearDraft(): void;
   focus(): void;
   submit(): Promise<AkilioChatResponse>;
@@ -101,7 +107,15 @@ const MessageList = memo(function MessageList({
   onFeedback,
   onProductClick,
   onSuggestion,
-}: Pick<ChatPanelProps, 'messages' | 'copy' | 'locale' | 'onFeedback' | 'onProductClick' | 'onSuggestion'>) {
+}: Pick<
+  ChatPanelProps,
+  | 'messages'
+  | 'copy'
+  | 'locale'
+  | 'onFeedback'
+  | 'onProductClick'
+  | 'onSuggestion'
+>) {
   return (
     <>
       {messages.map((message) => (
@@ -172,23 +186,31 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     }
   };
 
-  useImperativeHandle(ref, () => ({
-    getDraft: () => queryRef.current,
-    setDraft: (text, options) => {
-      const next = options?.clearExisting === false ? `${queryRef.current}${text}` : text;
-      queryRef.current = next;
-      setQuery(next);
-      onDraftChange?.(next, false);
-      if (options?.focus) window.setTimeout(() => inputRef.current?.focus(), 0);
-    },
-    clearDraft: () => {
-      queryRef.current = '';
-      setQuery('');
-      onDraftChange?.('', false);
-    },
-    focus: () => inputRef.current?.focus(),
-    submit: submitDraft,
-  }), [onDraftChange, onSubmit, query, loading, disabled]);
+  useImperativeHandle(
+    ref,
+    () => ({
+      getDraft: () => queryRef.current,
+      setDraft: (text, options) => {
+        const next =
+          options?.clearExisting === false
+            ? `${queryRef.current}${text}`
+            : text;
+        queryRef.current = next;
+        setQuery(next);
+        onDraftChange?.(next, false);
+        if (options?.focus)
+          window.setTimeout(() => inputRef.current?.focus(), 0);
+      },
+      clearDraft: () => {
+        queryRef.current = '';
+        setQuery('');
+        onDraftChange?.('', false);
+      },
+      focus: () => inputRef.current?.focus(),
+      submit: submitDraft,
+    }),
+    [onDraftChange, onSubmit, query, loading, disabled]
+  );
 
   return (
     <form onSubmit={submit} className='akilio-composer'>
@@ -236,7 +258,13 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   );
 });
 
-function StreamActivity({ copy, label }: { copy: AkilioResolvedCopy; label?: string }) {
+function StreamActivity({
+  copy,
+  label,
+}: {
+  copy: AkilioResolvedCopy;
+  label?: string;
+}) {
   return (
     <div
       className='akilio-message-row akilio-message-row--assistant akilio-stream-activity'
@@ -271,248 +299,253 @@ function EmptyState({
   return (
     <div className='akilio-empty'>
       <div className='akilio-empty-icon'>
-        {showBranding ? (
-          <BrandLogo variant='mark' />
-        ) : (
-          <SparklesIcon />
-        )}
+        {showBranding ? <BrandLogo variant='mark' /> : <SparklesIcon />}
       </div>
       <h3>{copy.title}</h3>
       <p>{widgetAvailable ? copy.emptyState : copy.widgetUnavailable}</p>
       <div className='akilio-suggestions'>
-        {widgetAvailable && copy.suggestions.slice(0, 4).map((suggestion) => (
-          <button
-            key={suggestion}
-            type='button'
-            onClick={() => onSuggestion(suggestion)}
-          >
-            {suggestion}
-          </button>
-        ))}
+        {widgetAvailable &&
+          copy.suggestions.slice(0, 4).map((suggestion) => (
+            <button
+              key={suggestion}
+              type='button'
+              onClick={() => onSuggestion(suggestion)}
+            >
+              {suggestion}
+            </button>
+          ))}
       </div>
     </div>
   );
 }
 
-export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function ChatPanel(props, ref) {
-  const {
-    open,
-    isDesktop,
-    inline,
-    colorMode,
-    allowColorModeToggle,
-    widgetAvailable,
-    showBranding,
-    showPoweredBy,
-    copy,
-    locale,
-    messages,
-    streamingMessage,
-    loading,
-    loadingLabel,
-    consentDecision,
-    consentGranted,
-    requireConsent,
-    privacyNotice,
-    privacyNoticeUrl,
-    onConsentDecision,
-    onClose,
-    onToggleColorMode,
-    onClear,
-    onSubmit,
-    onDraftChange,
-    onFeedback,
-    onProductClick,
-    onSuggestion,
-  } = props;
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const composerRef = useRef<ComposerHandle | null>(null);
+export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
+  function ChatPanel(props, ref) {
+    const {
+      open,
+      isDesktop,
+      inline,
+      colorMode,
+      allowColorModeToggle,
+      widgetAvailable,
+      showBranding,
+      showPoweredBy,
+      copy,
+      locale,
+      messages,
+      streamingMessage,
+      loading,
+      loadingLabel,
+      consentDecision,
+      consentGranted,
+      requireConsent,
+      privacyNotice,
+      privacyNoticeUrl,
+      onConsentDecision,
+      onClose,
+      onToggleColorMode,
+      onClear,
+      onSubmit,
+      onDraftChange,
+      onFeedback,
+      onProductClick,
+      onSuggestion,
+    } = props;
+    const scrollRef = useRef<HTMLDivElement | null>(null);
+    const composerRef = useRef<ComposerHandle | null>(null);
 
-  useImperativeHandle(ref, () => ({
-    getDraft: () => composerRef.current?.getDraft() || '',
-    setDraft: (text, options) => composerRef.current?.setDraft(text, options),
-    clearDraft: () => composerRef.current?.clearDraft(),
-    focusDraft: () => composerRef.current?.focus(),
-    submitDraft: () => {
-      if (!composerRef.current) return Promise.reject(new Error('NOT_READY'));
-      return composerRef.current.submit();
-    },
-  }), []);
+    useImperativeHandle(
+      ref,
+      () => ({
+        getDraft: () => composerRef.current?.getDraft() || '',
+        setDraft: (text, options) =>
+          composerRef.current?.setDraft(text, options),
+        clearDraft: () => composerRef.current?.clearDraft(),
+        focusDraft: () => composerRef.current?.focus(),
+        submitDraft: () => {
+          if (!composerRef.current)
+            return Promise.reject(new Error('NOT_READY'));
+          return composerRef.current.submit();
+        },
+      }),
+      []
+    );
 
-  useEffect(() => {
-    if (!open) return;
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: messages.length > 1 ? 'auto' : 'smooth',
-    });
-  }, [messages.length, streamingMessage?.content, loading, open]);
+    useEffect(() => {
+      if (!open) return;
+      scrollRef.current?.scrollTo({
+        top: scrollRef.current.scrollHeight,
+        behavior: messages.length > 1 ? 'auto' : 'smooth',
+      });
+    }, [messages.length, streamingMessage?.content, loading, open]);
 
-  return (
-    <aside
-      className={clsx(
-        'akilio-panel',
-        isDesktop && 'akilio-panel--desktop',
-        inline && 'akilio-panel--inline',
-        open && 'akilio-panel--open'
-      )}
-      aria-hidden={!open}
-      aria-label={copy.title}
-    >
-      <div className='akilio-panel-glow' />
-      <header className='akilio-panel-header'>
-        <div className='akilio-header-content'>
-          <div className='akilio-header-topline'>
-            {showBranding && (
-              <div className='akilio-logo'>
-                <BrandLogo variant='wordmark' />
+    return (
+      <aside
+        className={clsx(
+          'akilio-panel',
+          isDesktop && 'akilio-panel--desktop',
+          inline && 'akilio-panel--inline',
+          open && 'akilio-panel--open'
+        )}
+        aria-hidden={!open}
+        aria-label={copy.title}
+      >
+        <div className='akilio-panel-glow' />
+        <header className='akilio-panel-header'>
+          <div className='akilio-header-content'>
+            <div className='akilio-header-topline'>
+              {showBranding && (
+                <div className='akilio-logo'>
+                  <BrandLogo variant='wordmark' />
+                </div>
+              )}
+              <div className='akilio-header-title'>
+                <h2>{copy.title}</h2>
+                <span
+                  className={clsx(
+                    'akilio-online',
+                    !widgetAvailable && 'akilio-online--unavailable'
+                  )}
+                >
+                  <i />
+                  {widgetAvailable ? copy.online : copy.widgetUnavailable}
+                </span>
               </div>
-            )}
-            <div className='akilio-header-title'>
-              <h2>{copy.title}</h2>
-              <span
-                className={clsx(
-                  'akilio-online',
-                  !widgetAvailable && 'akilio-online--unavailable'
+              <div className='akilio-header-actions'>
+                {allowColorModeToggle && (
+                  <button
+                    type='button'
+                    onClick={onToggleColorMode}
+                    title={
+                      colorMode === 'dark'
+                        ? copy.switchToLightMode
+                        : copy.switchToDarkMode
+                    }
+                    aria-label={
+                      colorMode === 'dark'
+                        ? copy.switchToLightMode
+                        : copy.switchToDarkMode
+                    }
+                  >
+                    {colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}
+                  </button>
                 )}
-              >
-                <i />
-                {widgetAvailable ? copy.online : copy.widgetUnavailable}
-              </span>
-            </div>
-            <div className='akilio-header-actions'>
-              {allowColorModeToggle && (
                 <button
                   type='button'
-                  onClick={onToggleColorMode}
-                  title={
-                    colorMode === 'dark'
-                      ? copy.switchToLightMode
-                      : copy.switchToDarkMode
-                  }
-                  aria-label={
-                    colorMode === 'dark'
-                      ? copy.switchToLightMode
-                      : copy.switchToDarkMode
-                  }
+                  onClick={onClear}
+                  title={copy.clearHistory}
+                  aria-label={copy.clearHistory}
                 >
-                  {colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}
+                  <TrashIcon />
                 </button>
+                {!inline && (
+                  <button
+                    type='button'
+                    onClick={onClose}
+                    title={copy.close}
+                    aria-label={copy.close}
+                  >
+                    <CloseIcon />
+                  </button>
+                )}
+              </div>
+            </div>
+            <p className='akilio-header-description'>{copy.description}</p>
+          </div>
+        </header>
+
+        <div
+          ref={scrollRef}
+          className='akilio-thread'
+          aria-live='polite'
+          aria-relevant='additions'
+        >
+          {messages.length === 0 && !loading ? (
+            <EmptyState
+              copy={copy}
+              onSuggestion={onSubmit}
+              widgetAvailable={widgetAvailable}
+              showBranding={showBranding}
+            />
+          ) : (
+            <MessageList
+              messages={messages}
+              copy={copy}
+              locale={locale}
+              onFeedback={onFeedback}
+              onProductClick={onProductClick}
+              onSuggestion={onSuggestion}
+            />
+          )}
+          {streamingMessage && (
+            <MessageBubble
+              message={streamingMessage}
+              copy={copy}
+              locale={locale}
+              onFeedback={onFeedback}
+              onProductClick={onProductClick}
+              onSuggestion={onSuggestion}
+            />
+          )}
+          {loading && !streamingMessage && (
+            <StreamActivity copy={copy} label={loadingLabel} />
+          )}
+        </div>
+
+        {(privacyNotice || requireConsent) && consentDecision === 'pending' && (
+          <section className='akilio-privacy' aria-label={copy.privacyTitle}>
+            <div>
+              <strong>{copy.privacyTitle}</strong>
+              <p>
+                {privacyNotice || copy.privacyDefaultNotice}{' '}
+                {privacyNoticeUrl && (
+                  <a href={privacyNoticeUrl} target='_blank' rel='noreferrer'>
+                    {copy.privacyTitle}
+                  </a>
+                )}
+              </p>
+              {requireConsent && (
+                <p className='akilio-privacy-consent-copy'>
+                  {copy.privacyAccept}
+                </p>
               )}
+            </div>
+            <div className='akilio-privacy-actions'>
               <button
                 type='button'
-                onClick={onClear}
-                title={copy.clearHistory}
-                aria-label={copy.clearHistory}
+                className='akilio-privacy-decline'
+                onClick={() => onConsentDecision('rejected')}
               >
-                <TrashIcon />
+                {copy.privacyDecline}
               </button>
-              {!inline && (
-                <button
-                  type='button'
-                  onClick={onClose}
-                  title={copy.close}
-                  aria-label={copy.close}
-                >
-                  <CloseIcon />
-                </button>
-              )}
+              <button
+                type='button'
+                className='akilio-privacy-accept'
+                onClick={() => onConsentDecision('accepted')}
+              >
+                {copy.privacyAcceptAction}
+              </button>
             </div>
-          </div>
-          <p className='akilio-header-description'>{copy.description}</p>
-        </div>
-      </header>
-
-      <div
-        ref={scrollRef}
-        className='akilio-thread'
-        aria-live='polite'
-        aria-relevant='additions'
-      >
-        {messages.length === 0 && !loading ? (
-          <EmptyState
-            copy={copy}
-            onSuggestion={onSubmit}
-            widgetAvailable={widgetAvailable}
-            showBranding={showBranding}
-          />
-        ) : (
-          <MessageList
-            messages={messages}
-            copy={copy}
-            locale={locale}
-            onFeedback={onFeedback}
-            onProductClick={onProductClick}
-            onSuggestion={onSuggestion}
-          />
+          </section>
         )}
-        {streamingMessage && (
-          <MessageBubble
-            message={streamingMessage}
-            copy={copy}
-            locale={locale}
-            onFeedback={onFeedback}
-            onProductClick={onProductClick}
-            onSuggestion={onSuggestion}
-          />
-        )}
-        {loading && !streamingMessage && (
-          <StreamActivity copy={copy} label={loadingLabel} />
-        )}
-      </div>
-
-      {(privacyNotice || requireConsent) && consentDecision === 'pending' && (
-        <section className='akilio-privacy' aria-label={copy.privacyTitle}>
-          <div>
-            <strong>{copy.privacyTitle}</strong>
-            <p>
-              {privacyNotice || copy.privacyDefaultNotice}{' '}
-              {privacyNoticeUrl && (
-                <a href={privacyNoticeUrl} target='_blank' rel='noreferrer'>
-                  {copy.privacyTitle}
-                </a>
-              )}
-            </p>
-            {requireConsent && (
-              <p className='akilio-privacy-consent-copy'>
-                {copy.privacyAccept}
-              </p>
-            )}
-          </div>
-          <div className='akilio-privacy-actions'>
-            <button
-              type='button'
-              className='akilio-privacy-decline'
-              onClick={() => onConsentDecision('rejected')}
-            >
-              {copy.privacyDecline}
-            </button>
-            <button
-              type='button'
-              className='akilio-privacy-accept'
-              onClick={() => onConsentDecision('accepted')}
-            >
-              {copy.privacyAcceptAction}
-            </button>
-          </div>
-        </section>
-      )}
-      <Composer
-        ref={composerRef}
-        loading={loading}
-        disabled={!widgetAvailable || (requireConsent && !consentGranted)}
-        disabledMessage={
-          !widgetAvailable ? copy.widgetUnavailable : copy.privacyRequired
-        }
-        showPoweredBy={showPoweredBy}
-        copy={copy}
-        onSubmit={onSubmit}
-        onDraftChange={onDraftChange}
-        onReviewConsent={
-          requireConsent && consentDecision === 'rejected'
-            ? () => onConsentDecision('pending')
-            : undefined
-        }
-      />
-    </aside>
-  );
-});
+        <Composer
+          ref={composerRef}
+          loading={loading}
+          disabled={!widgetAvailable || (requireConsent && !consentGranted)}
+          disabledMessage={
+            !widgetAvailable ? copy.widgetUnavailable : copy.privacyRequired
+          }
+          showPoweredBy={showPoweredBy}
+          copy={copy}
+          onSubmit={onSubmit}
+          onDraftChange={onDraftChange}
+          onReviewConsent={
+            requireConsent && consentDecision === 'rejected'
+              ? () => onConsentDecision('pending')
+              : undefined
+          }
+        />
+      </aside>
+    );
+  }
+);

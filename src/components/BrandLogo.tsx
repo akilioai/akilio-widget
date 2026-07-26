@@ -1,5 +1,5 @@
-import AkilioMark from "../logos/AkilioMark";
-import AkilioWordmark from "../logos/AkilioWordmark";
+import AkilioMark from '../logos/AkilioMark';
+import AkilioWordmark from '../logos/AkilioWordmark';
 
 interface BrandLogoProps {
   variant?: 'mark' | 'wordmark';
@@ -8,5 +8,9 @@ interface BrandLogoProps {
 
 export function BrandLogo({ variant = 'mark', className }: BrandLogoProps) {
   const wordmark = variant === 'wordmark';
-  return wordmark ? <AkilioWordmark className={className} /> : <AkilioMark className={className} />;
+  return wordmark ? (
+    <AkilioWordmark className={className} />
+  ) : (
+    <AkilioMark className={className} />
+  );
 }

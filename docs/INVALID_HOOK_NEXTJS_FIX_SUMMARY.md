@@ -23,7 +23,7 @@ import { AkilioWidget } from '@hachther/akilio-widget';
 import '@hachther/akilio-widget/style.css';
 
 export function AkilioAssistant() {
-  return <AkilioWidget projectKey="..." apiBaseUrl="..." />;
+  return <AkilioWidget projectKey='...' apiBaseUrl='...' />;
 }
 ```
 

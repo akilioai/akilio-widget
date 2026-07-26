@@ -84,7 +84,8 @@ function parseTheme(value: Nullable<string>): AkilioThemeConfig | undefined {
 
 function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
   const dataset = script.dataset;
-  const apiBaseUrl = dataset.apiBaseUrl || dataset.apiUrl || 'https://api.akilio-ai.com';
+  const apiBaseUrl =
+    dataset.apiBaseUrl || dataset.apiUrl || 'https://api.akilio-ai.com';
   const projectKey = dataset.projectKey;
 
   if (!apiBaseUrl) {
@@ -104,7 +105,9 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
     showAkilioBranding: parseBoolean(dataset.showAkilioBranding, true),
     streaming: parseBoolean(dataset.streaming, true),
-    styleIsolation: (dataset.styleIsolation as AkilioWidgetProps['styleIsolation']) || 'shadow',
+    styleIsolation:
+      (dataset.styleIsolation as AkilioWidgetProps['styleIsolation']) ||
+      'shadow',
     defaultOpen: parseBoolean(dataset.defaultOpen),
     launcher: dataset.launcher === 'hidden' ? 'hidden' : 'default',
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
@@ -135,7 +138,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
       channel: dataset.channel || 'website',
       audience: dataset.audience || 'visitor',
       productArea: dataset.productArea,
-    assistantMode: dataset.assistantMode as AkilioAssistantMode | undefined,
+      assistantMode: dataset.assistantMode as AkilioAssistantMode | undefined,
     }),
   };
 }

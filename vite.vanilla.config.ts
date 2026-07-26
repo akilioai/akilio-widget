@@ -1,13 +1,13 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import path from 'node:path'
+import react from '@vitejs/plugin-react';
+import path from 'node:path';
+import { defineConfig } from 'vite';
 
 const productionDefines = {
   'process.env.NODE_ENV': JSON.stringify('production'),
   'process.env': JSON.stringify({ NODE_ENV: 'production' }),
   process: JSON.stringify({ env: { NODE_ENV: 'production' } }),
   global: 'globalThis',
-}
+};
 
 export default defineConfig({
   plugins: [react()],
@@ -35,11 +35,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         compact: true,
-        intro: "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
+        intro:
+          "var process = globalThis.process || { env: { NODE_ENV: 'production' } }; var global = globalThis;",
         globals: {
           'react/jsx-runtime': 'ReactJSXRuntime',
         },
       },
     },
   },
-})
+});
