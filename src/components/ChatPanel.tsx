@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
+import AkilioMark from '../logos/AkilioMark';
 import type {
   AkilioChatMessage,
   AkilioChatResponse,
@@ -28,7 +29,6 @@ import {
   TrashIcon,
 } from './Icons';
 import { MessageBubble } from './MessageBubble';
-import AkilioMark from "../logos/AkilioMark";
 
 interface ChatPanelProps {
   open: boolean;

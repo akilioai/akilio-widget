@@ -16,7 +16,7 @@ export function resolveCopy(params: {
     ? {
         launcher: 'Demander à Akilio',
         title: 'Demander à Akilio',
-        description: 'Propulsé par l\'IA',
+        description: "Propulsé par l'IA",
         placeholder: 'Posez votre question...',
         helper: 'Entrée pour envoyer. Maj + Entrée pour une nouvelle ligne.',
         submit: 'Envoyer',
@@ -47,7 +47,8 @@ export function resolveCopy(params: {
         privacyRequired:
           'Votre consentement est requis avant d’envoyer une question.',
         widgetUnavailable: 'Cet assistant est temporairement indisponible.',
-        poweredBy: 'Propulsé par Akilio, le contenu généré par l’IA peut être inexact ou incomplet.',
+        poweredBy:
+          'Propulsé par Akilio, le contenu généré par l’IA peut être inexact ou incomplet.',
         privacyDefaultNotice:
           'Vos questions peuvent être enregistrées afin de fournir le service et améliorer sa qualité.',
         switchToLightMode: 'Passer au thème clair',
@@ -98,7 +99,8 @@ export function resolveCopy(params: {
         privacyReview: 'Review privacy choice',
         privacyRequired: 'Consent is required before sending a question.',
         widgetUnavailable: 'This assistant is temporarily unavailable.',
-        poweredBy: 'Powered by Akilio, AI content may be inaccurate or incomplete.',
+        poweredBy:
+          'Powered by Akilio, AI content may be inaccurate or incomplete.',
         privacyDefaultNotice:
           'Your questions may be stored to provide the service and improve its quality.',
         switchToLightMode: 'Switch to light mode',

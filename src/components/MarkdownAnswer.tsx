@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
-import rehypeRaw from 'rehype-raw';
 import remarkGfm from 'remark-gfm';
 
 function formatRawLinks(value: string): string {
@@ -32,7 +31,10 @@ export const MarkdownAnswer = memo(function MarkdownAnswer({
   content: string;
 }) {
   return (
-    <ReactMarkdown rehypePlugins={[rehypeHighlight]} remarkPlugins={[remarkGfm]}>
+    <ReactMarkdown
+      rehypePlugins={[rehypeHighlight]}
+      remarkPlugins={[remarkGfm]}
+    >
       {preprocessContent(content)}
     </ReactMarkdown>
   );

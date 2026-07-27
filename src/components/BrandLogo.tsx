@@ -1,6 +1,6 @@
+import React from 'react';
 import AkilioMark from '../logos/AkilioMark';
 import AkilioWordmark from '../logos/AkilioWordmark';
-import React from "react";
 
 interface BrandLogoProps {
   variant?: 'mark' | 'wordmark';
@@ -8,7 +8,11 @@ interface BrandLogoProps {
   style?: React.CSSProperties;
 }
 
-export function BrandLogo({ variant = 'mark', className, style }: BrandLogoProps) {
+export function BrandLogo({
+  variant = 'mark',
+  className,
+  style,
+}: BrandLogoProps) {
   const wordmark = variant === 'wordmark';
   return wordmark ? (
     <AkilioWordmark className={className} style={style} />

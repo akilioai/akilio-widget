@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { memo } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
+import AkilioMark from '../logos/AkilioMark';
 import type {
   AkilioChatMessage,
   AkilioFeedbackRating,
@@ -8,10 +9,9 @@ import type {
   AkilioProductVariant,
   AkilioSource,
 } from '../types';
-import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons';
+import { ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
 import { ProductCards } from './ProductCards';
-import AkilioMark from "../logos/AkilioMark";
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
   return Array.isArray(sources)

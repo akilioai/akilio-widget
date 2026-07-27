@@ -5,34 +5,7 @@ import type {
   AkilioProduct,
   AkilioProductVariant,
 } from '../types';
-
-function firstAvailableVariant(
-  product: AkilioProduct
-): AkilioProductVariant | undefined {
-  return (
-    product.variants?.find((variant) => variant.available) ||
-    product.variants?.[0]
-  );
-}
-
-function formatPrice(
-  value: string | undefined,
-  currency: string | undefined,
-  locale: string
-): string {
-  if (!value) return '';
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return value;
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: currency ? 'currency' : 'decimal',
-      currency: currency || undefined,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${amount.toFixed(2)}${currency ? ` ${currency}` : ''}`;
-  }
-}
+import ProductCard from './ProductCard';
 
 interface ProductCardsProps {
   commerce: AkilioCommerceCapability;
@@ -68,89 +41,13 @@ export const ProductCards = memo(function ProductCards({
       </div>
       <div className='akilio-product-grid' role='list'>
         {products.map((product) => {
-          const variant = firstAvailableVariant(product);
-          const available =
-            Boolean(variant?.available) && product.available !== 'false';
-          const price = formatPrice(variant?.price, variant?.currency, locale);
-          const compareAt = formatPrice(
-            variant?.compare_at_price || undefined,
-            variant?.currency,
-            locale
-          );
           return (
-            <article
-              key={product.id}
-              className='akilio-product-card'
-              role='listitem'
-            >
-              <div className='akilio-product-media'>
-                {product.image_url ? (
-                  <img
-                    src={product.image_url}
-                    alt=''
-                    loading='lazy'
-                    decoding='async'
-                  />
-                ) : (
-                  <div
-                    className='akilio-product-placeholder'
-                    aria-hidden='true'
-                  >
-                    A
-                  </div>
-                )}
-                <span
-                  className={
-                    available
-                      ? 'akilio-stock akilio-stock--available'
-                      : 'akilio-stock'
-                  }
-                >
-                  {available ? copy.inStock : copy.outOfStock}
-                </span>
-              </div>
-              <div className='akilio-product-body'>
-                {product.vendor && (
-                  <span className='akilio-product-vendor'>
-                    {product.vendor}
-                  </span>
-                )}
-                <h4>{product.title}</h4>
-                {variant?.title && variant.title !== product.title && (
-                  <span className='akilio-product-variant'>
-                    {variant.title}
-                  </span>
-                )}
-                <div className='akilio-product-price'>
-                  {price ? (
-                    <strong>{price}</strong>
-                  ) : (
-                    <strong>{copy.unavailable}</strong>
-                  )}
-                  {compareAt && compareAt !== price && <del>{compareAt}</del>}
-                </div>
-                {product.url ? (
-                  <a
-                    className='akilio-product-action'
-                    href={product.url}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    onClick={() => onProductClick?.(product, variant)}
-                  >
-                    {copy.viewProduct}
-                  </a>
-                ) : (
-                  <button
-                    type='button'
-                    className='akilio-product-action'
-                    disabled={!available}
-                    onClick={() => onProductClick?.(product, variant)}
-                  >
-                    {copy.viewProduct}
-                  </button>
-                )}
-              </div>
-            </article>
+            <ProductCard
+              product={product}
+              copy={copy}
+              locale={locale}
+              onProductClick={onProductClick}
+            />
           );
         })}
       </div>
