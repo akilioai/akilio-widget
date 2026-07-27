@@ -206,7 +206,7 @@
   gap: 12px;
   border-bottom: 1px solid rgba(212, 212, 216, 0.82);
   background: rgba(255, 255, 255, 0.78);
-  padding: 16px;
+  padding: 10px;
   backdrop-filter: blur(16px);
 }
 
@@ -217,10 +217,6 @@
   place-items: center;
 }
 
-.akilio-logo {
-  width: 94px;
-  height: 34px;
-}
 
 .akilio-logo img {
   display: block;
@@ -299,7 +295,7 @@
 
 .akilio-header-description {
   display: -webkit-box;
-  margin: 6px 0 0;
+  margin: 0;
   overflow: hidden;
   color: #71717a;
   font-size: 12px;
@@ -317,8 +313,8 @@
 
 .akilio-header-actions button {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 25px;
+  height: 25px;
   place-items: center;
   border: 0;
   border-radius: 999px;
@@ -1121,7 +1117,7 @@
     border-radius: 18px;
   }
   .akilio-panel-header {
-    padding-top: max(14px, env(safe-area-inset-top));
+    padding-top: max(10px, env(safe-area-inset-top));
   }
   .akilio-thread {
     padding-inline: 12px;
@@ -1166,13 +1162,6 @@
 }
 .akilio-root[data-akilio-color-mode='dark'] .akilio-composer-box:focus-within {
   background: #18181b;
-}
-
-@media (max-width: 420px) {
-  .akilio-logo {
-    width: 78px;
-    height: 30px;
-  }
 }
 
 .akilio-privacy-consent-copy {
@@ -1406,7 +1395,7 @@
 .akilio-response-suggestions button {
   appearance: none;
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 26%, #d4d4d8);
-  border-radius: 999px;
+  border-radius: 15px;
   background: color-mix(in srgb, var(--akilio-primary) 7%, #ffffff);
   color: color-mix(in srgb, var(--akilio-primary) 72%, #18181b);
   cursor: pointer;
@@ -1439,4 +1428,25 @@
   border-color: color-mix(in srgb, var(--akilio-primary) 34%, #3f3f46);
   background: color-mix(in srgb, var(--akilio-primary) 14%, #18181b);
   color: #f4f4f5;
+}
+
+/* Premium inline source badge used in markdown answers */
+.source-ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  vertical-align: super;
+  color: #334155;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  border: 1px solid #dbeafe;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  user-select: none;
+  white-space: nowrap;
 }

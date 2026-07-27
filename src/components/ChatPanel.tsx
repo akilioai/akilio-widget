@@ -28,6 +28,7 @@ import {
   TrashIcon,
 } from './Icons';
 import { MessageBubble } from './MessageBubble';
+import AkilioMark from "../logos/AkilioMark";
 
 interface ChatPanelProps {
   open: boolean;
@@ -273,7 +274,7 @@ function StreamActivity({
       aria-atomic='true'
     >
       <span className='akilio-stream-activity-icon' aria-hidden='true'>
-        <SparklesIcon className='akilio-mini-icon' />
+        <AkilioMark style={{ width: '20px', height: '20px' }} />
       </span>
       <div className='akilio-stream-activity-content'>
         <span key={label} className='akilio-stream-activity-label'>
@@ -392,24 +393,24 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       >
         <div className='akilio-panel-glow' />
         <header className='akilio-panel-header'>
+          {showBranding && (
+            <div className='akilio-logo'>
+              <BrandLogo variant={'mark'} style={{ width: 40, height: 40 }} />
+            </div>
+          )}
           <div className='akilio-header-content'>
             <div className='akilio-header-topline'>
-              {showBranding && (
-                <div className='akilio-logo'>
-                  <BrandLogo variant='wordmark' />
-                </div>
-              )}
               <div className='akilio-header-title'>
                 <h2>{copy.title}</h2>
-                <span
-                  className={clsx(
-                    'akilio-online',
-                    !widgetAvailable && 'akilio-online--unavailable'
-                  )}
-                >
-                  <i />
-                  {widgetAvailable ? copy.online : copy.widgetUnavailable}
-                </span>
+                {/*<span*/}
+                {/*  className={clsx(*/}
+                {/*    'akilio-online',*/}
+                {/*    !widgetAvailable && 'akilio-online--unavailable'*/}
+                {/*  )}*/}
+                {/*>*/}
+                {/*  <i />*/}
+                {/*  {widgetAvailable ? copy.online : copy.widgetUnavailable}*/}
+                {/*</span>*/}
               </div>
               <div className='akilio-header-actions'>
                 {allowColorModeToggle && (

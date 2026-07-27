@@ -1,17 +1,22 @@
+import React from "react";
+
 export interface AkilioWordmarkProps {
   className?: string;
   primaryColor?: string;
   secondaryColor?: string;
+  style?: React.CSSProperties;
 }
 
 function AkilioWordmark({
   className,
   primaryColor = '#0F766E',
   secondaryColor = '#0F1B3D',
+  style,
 }: AkilioWordmarkProps) {
   return (
     <svg
       className={className}
+      style={style}
       viewBox='0 0 1000 320'
       xmlns='http://www.w3.org/2000/svg'
     >
