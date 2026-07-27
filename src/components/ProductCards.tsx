@@ -32,6 +32,7 @@ export const ProductCards = memo(function ProductCards({
   );
 
   if (!products.length) return null;
+  const layout = 'horizontal'; // TODO: make this configurable
 
   return (
     <section className='akilio-products' aria-label={copy.products}>
@@ -39,13 +40,14 @@ export const ProductCards = memo(function ProductCards({
         <strong>{copy.products}</strong>
         <span>{products.length}</span>
       </div>
-      <div className='akilio-product-grid' role='list'>
+      <div className={`akilio-products-grid akilio-products-grid--${layout}`} role='list'>
         {products.map((product) => {
           return (
             <ProductCard
               product={product}
               copy={copy}
               locale={locale}
+              layout={products.length > 3 ? 'vertical' : 'horizontal'}
               onProductClick={onProductClick}
             />
           );

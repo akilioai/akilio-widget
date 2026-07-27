@@ -29,10 +29,13 @@ function formatPrice(
   }
 }
 
+export type ProductCardLayout = 'vertical' | 'horizontal';
+
 export interface ProductCardProps {
   product: AkilioProduct;
   copy: AkilioResolvedCopy;
   locale: string;
+  layout?: ProductCardLayout;
   onProductClick?: (
     product: AkilioProduct,
     variant?: AkilioProductVariant
@@ -43,6 +46,7 @@ function ProductCard({
   product,
   copy,
   locale,
+  layout = 'vertical',
   onProductClick,
 }: ProductCardProps) {
   const variant = firstAvailableVariant(product);
@@ -56,7 +60,11 @@ function ProductCard({
   );
 
   return (
-    <article key={product.id} className='akilio-product-card' role='listitem'>
+    <article
+      key={product.id}
+      className={`akilio-product-card akilio-product-card--${layout}`}
+      role='listitem'
+    >
       <div className='akilio-product-media'>
         {product.image_url ? (
           <img src={product.image_url} alt='' loading='lazy' decoding='async' />
