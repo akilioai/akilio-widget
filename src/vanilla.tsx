@@ -7,7 +7,7 @@ import type {
   AkilioColorMode,
   AkilioMode,
   AkilioThemeConfig,
-  AkilioWidgetProps,
+  AkilioWidgetProps, IntegrationType,
 } from './types';
 
 type Nullable<T> = T | null | undefined;
@@ -140,6 +140,7 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
       productArea: dataset.productArea,
       assistantMode: dataset.assistantMode as AkilioAssistantMode | undefined,
     }),
+    integration: dataset.integration as IntegrationType | undefined,
   };
 }
 

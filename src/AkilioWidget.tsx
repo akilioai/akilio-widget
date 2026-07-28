@@ -208,8 +208,8 @@ function AkilioWidgetContent({
     [accessToken, auth]
   );
   const client = useMemo(
-    () => new AkilioClient({ apiBaseUrl, auth: effectiveAuth }),
-    [apiBaseUrl, effectiveAuth]
+    () => new AkilioClient({ apiBaseUrl, auth: effectiveAuth, mode, locale }),
+    [apiBaseUrl, effectiveAuth, mode, locale]
   );
   const isDesktop = useIsDesktop();
   const [projectConfig, setProjectConfig] =

@@ -382,6 +382,22 @@ export type AkilioLauncher =
 
 export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
 
+export type IntegrationType =
+  | "shopify"
+  | "woocommerce"
+  | "wordpress"
+  | "prestashop"
+  | "magento"
+  | "wix"
+  | "webflow"
+  | "squarespace"
+  | "nextjs"
+  | "react"
+  | "vue"
+  | "angular"
+  | "vanilla"
+  | "unknown";
+
 export interface AkilioWidgetProps {
   apiBaseUrl?: string;
   projectKey: string;
@@ -435,6 +451,7 @@ export interface AkilioWidgetProps {
     variant?: AkilioProductVariant
   ) => void;
   onError?: (error: Error) => void;
+  integration?: IntegrationType;
 }
 
 export interface ChatPanelProps {
@@ -475,3 +492,8 @@ export interface ChatPanelProps {
   ) => void;
 }
 
+export type IntegrationDetection = {
+  integration: IntegrationType;
+  confidence: "high" | "medium" | "low";
+  signals: string[];
+};

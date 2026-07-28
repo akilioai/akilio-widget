@@ -5,15 +5,19 @@ import type {
   AkilioChatStreamHandlers,
   AkilioCommerceEvent,
   AkilioConversationResponse,
-  AkilioFeedbackRating,
+  AkilioFeedbackRating, AkilioMode,
   AkilioProjectConfig,
   AkilioWidgetTokenResponse,
 } from '../types';
+import {detectIntegration} from "./detector";
+import pkg from "../../package.json";
 
 export interface AkilioClientOptions {
   apiBaseUrl: string;
   auth?: AkilioAuthConfig;
   fetchImpl?: typeof fetch;
+  mode: AkilioMode;
+  locale: string;
 }
 
 interface CachedWidgetToken {
@@ -100,6 +104,8 @@ export class AkilioClient {
   private widgetToken: CachedWidgetToken | null = null;
   private widgetTokenPromise: Promise<CachedWidgetToken> | null = null;
   private widgetTokenPromiseKey: string | null = null;
+  private mode: AkilioMode;
+  private locale: string;
 
   constructor(options: AkilioClientOptions) {
     this.apiBaseUrl = options.apiBaseUrl;
@@ -108,6 +114,8 @@ export class AkilioClient {
       throw new Error('Fetch API is not available in this environment');
     this.fetchImpl = fetchFunction.bind(globalThis);
     this.auth = options.auth;
+    this.mode = options.mode;
+    this.locale = options.locale;
   }
 
   private hasHostManagedToken(): boolean {
@@ -322,8 +330,26 @@ export class AkilioClient {
   }
 
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
+    const integration = detectIntegration();
     return this.publicRequest(
-      `/api/v1/projects/${encodeURIComponent(projectKey)}/config/`
+      `/api/v1/projects/${encodeURIComponent(projectKey)}/config/`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          widget: {
+            version: pkg.version,
+            mode: this.mode,
+            locale: this.locale,
+            integration: integration
+          },
+          browser: {
+            screen_width: window.innerWidth,
+            viewport_width: window.innerWidth,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            referrer: document.referrer || undefined,
+          },
+        }),
+      }
     );
   }
 
