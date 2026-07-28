@@ -1,0 +1,158 @@
+import {FormEvent, forwardRef, KeyboardEvent, useImperativeHandle, useLayoutEffect, useRef, useState,} from 'react';
+import type {AkilioChatResponse} from "../types";
+import type {AkilioResolvedCopy} from "../lib/copy";
+import {SendIcon} from "./Icons";
+
+export interface ComposerHandle {
+  getDraft(): string;
+  setDraft(
+    text: string,
+    options?: { focus?: boolean; clearExisting?: boolean }
+  ): void;
+  clearDraft(): void;
+  focus(): void;
+  submit(): Promise<AkilioChatResponse>;
+}
+
+interface ComposerProps {
+  loading: boolean;
+  disabled: boolean;
+  copy: AkilioResolvedCopy;
+  onSubmit: (query: string) => Promise<AkilioChatResponse>;
+  onReviewConsent?: () => void;
+  onDraftChange?: (draft: string, manual: boolean) => void;
+  disabledMessage?: string;
+  showPoweredBy?: boolean;
+}
+
+const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
+  {
+    loading,
+    disabled,
+    copy,
+    onSubmit,
+    onReviewConsent,
+    onDraftChange,
+    disabledMessage,
+    showPoweredBy,
+  },
+  ref
+) {
+  const [query, setQuery] = useState('');
+  const queryRef = useRef('');
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useLayoutEffect(() => {
+    const textarea = inputRef.current;
+    if (!textarea) return;
+    textarea.style.height = 'auto';
+    const height = Math.max(48, Math.min(textarea.scrollHeight, 148));
+    textarea.style.height = `${height}px`;
+    textarea.style.overflowY = textarea.scrollHeight > 148 ? 'auto' : 'hidden';
+  }, [query]);
+
+  const submitDraft = async (): Promise<AkilioChatResponse> => {
+    const trimmed = queryRef.current.trim();
+    if (!trimmed) throw new Error('EMPTY_DRAFT');
+    if (loading) throw new Error('BUSY');
+    if (disabled) throw new Error('INVALID_QUESTION');
+    setQuery('');
+    queryRef.current = '';
+    onDraftChange?.('', false);
+    return onSubmit(trimmed);
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void submitDraft().catch(() => undefined);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      submit(event as unknown as FormEvent);
+    }
+  };
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      getDraft: () => queryRef.current,
+      setDraft: (text, options) => {
+        const next =
+          options?.clearExisting === false
+            ? `${queryRef.current}${text}`
+            : text;
+        queryRef.current = next;
+        setQuery(next);
+        onDraftChange?.(next, false);
+        if (options?.focus)
+          window.setTimeout(() => inputRef.current?.focus(), 0);
+      },
+      clearDraft: () => {
+        queryRef.current = '';
+        setQuery('');
+        onDraftChange?.('', false);
+      },
+      focus: () => inputRef.current?.focus(),
+      submit: submitDraft,
+    }),
+    [onDraftChange, onSubmit, query, loading, disabled]
+  );
+
+  return (
+    <form onSubmit={submit} className='akilio-composer'>
+      <div className='akilio-composer-box'>
+        <textarea
+          ref={inputRef}
+          value={query}
+          rows={2}
+          onChange={(event) => {
+            queryRef.current = event.target.value;
+            setQuery(event.target.value);
+            onDraftChange?.(event.target.value, true);
+          }}
+          onKeyDown={onKeyDown}
+          placeholder={copy.placeholder}
+          aria-label={copy.placeholder}
+          disabled={disabled}
+        />
+        <div className='akilio-composer-footer'>
+          <span>
+            {disabled ? disabledMessage || copy.privacyRequired : copy.helper}
+            {disabled && onReviewConsent && (
+              <>
+                {' '}
+                <button
+                  type='button'
+                  className='akilio-privacy-review'
+                  onClick={onReviewConsent}
+                >
+                  {copy.privacyReview}
+                </button>
+              </>
+            )}
+          </span>
+          <button type='submit' disabled={loading || disabled || !query.trim()}>
+            {loading ? copy.loading : copy.submit}
+            <SendIcon />
+          </button>
+        </div>
+      </div>
+      {showPoweredBy && (
+        <div className={'akilio-powered-by'}>
+          {copy.poweredBy}{' '}
+          <a href={'https://akilio-ai.com'}>
+            Akilio
+          </a>. {copy.aiContentWarning}
+        </div>
+      )}
+    </form>
+  );
+});
+
+export default Composer;

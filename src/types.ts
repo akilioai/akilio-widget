@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type {AkilioResolvedCopy} from "./lib/copy";
 
 export type AkilioMode =
   'floating' | 'inline' | 'side-panel' | 'drawer' | 'hybrid';
@@ -435,3 +436,42 @@ export interface AkilioWidgetProps {
   ) => void;
   onError?: (error: Error) => void;
 }
+
+export interface ChatPanelProps {
+  open: boolean;
+  isDesktop: boolean;
+  inline: boolean;
+  colorMode: 'light' | 'dark';
+  allowColorModeToggle: boolean;
+  widgetAvailable: boolean;
+  showBranding: boolean;
+  showPoweredBy: boolean;
+  copy: AkilioResolvedCopy;
+  locale: string;
+  messages: AkilioChatMessage[];
+  streamingMessage?: AkilioChatMessage | null;
+  loading: boolean;
+  loadingLabel?: string;
+  consentDecision: 'pending' | 'accepted' | 'rejected';
+  consentGranted: boolean;
+  requireConsent: boolean;
+  privacyNotice: string;
+  privacyNoticeUrl?: string;
+  onConsentDecision: (decision: 'pending' | 'accepted' | 'rejected') => void;
+  onClose: () => void;
+  onToggleColorMode: () => void;
+  onClear: () => void;
+  onSubmit: (query: string) => Promise<AkilioChatResponse>;
+  onDraftChange?: (draft: string, manual: boolean) => void;
+  onFeedback: (
+    message: AkilioChatMessage,
+    rating: AkilioFeedbackRating
+  ) => void;
+  onSuggestion: (suggestion: string) => void;
+  onProductClick: (
+    message: AkilioChatMessage,
+    product: AkilioProduct,
+    variant?: AkilioProductVariant
+  ) => void;
+}
+
