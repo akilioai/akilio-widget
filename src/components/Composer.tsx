@@ -110,7 +110,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         <textarea
           ref={inputRef}
           value={query}
-          rows={2}
+          rows={1}
           onChange={(event) => {
             queryRef.current = event.target.value;
             setQuery(event.target.value);
@@ -120,29 +120,29 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           placeholder={copy.placeholder}
           aria-label={copy.placeholder}
           disabled={disabled}
+          title={disabled ? disabledMessage || copy.privacyRequired : copy.helper}
         />
-        <div className='akilio-composer-footer'>
-          <span>
-            {disabled ? disabledMessage || copy.privacyRequired : copy.helper}
-            {disabled && onReviewConsent && (
-              <>
-                {' '}
-                <button
-                  type='button'
-                  className='akilio-privacy-review'
-                  onClick={onReviewConsent}
-                >
-                  {copy.privacyReview}
-                </button>
-              </>
-            )}
-          </span>
-          <button type='submit' disabled={loading || disabled || !query.trim()}>
-            {loading ? copy.loading : copy.submit}
-            <SendIcon />
+        <button
+          type='submit'
+          disabled={loading || disabled || !query.trim()}
+          className='akilio-composer-submit'
+          title={loading ? copy.loading : copy.submit}
+        >
+          <SendIcon color={'#FFF'} />
+        </button>
+      </div>
+      {disabled && onReviewConsent && (
+        <div className='akilio-composer-help'>
+          {disabledMessage || copy.privacyRequired}{' '}
+          <button
+            type='button'
+            className='akilio-privacy-review'
+            onClick={onReviewConsent}
+          >
+            {copy.privacyReview}
           </button>
         </div>
-      </div>
+      )}
       {showPoweredBy && (
         <div className={'akilio-powered-by'}>
           {copy.poweredBy}{' '}
