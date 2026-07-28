@@ -65,21 +65,21 @@ export interface AkilioAuthConfig {
 }
 
 export interface AkilioThemeConfig {
-  primary?: string;
-  primaryDark?: string;
-  primaryForeground?: string;
-  accent?: string;
-  surface?: string;
-  text?: string;
-  muted?: string;
+  primary_color?: string;
+  primary_dark_color?: string;
+  primary_foreground_color?: string;
+  accent_color?: string;
+  surface_color?: string;
+  text_color?: string;
+  muted_color?: string;
   radius?: string;
-  launcherLabel?: string;
-  panelWidth?: number;
-  zIndex?: number;
-  logoUrl?: string;
-  brandName?: string;
-  colorMode?: AkilioColorMode;
-  [key: string]: unknown;
+  launcher_label?: string;
+  panel_width?: number;
+  z_index?: number;
+  logo_url?: string;
+  brand_name?: string;
+  color_mode?: AkilioColorMode;
+  // [key: string]: unknown;
 }
 
 export interface AkilioPageContext {
@@ -357,6 +357,7 @@ export interface AkilioCopyOverrides {
   privacyRequired?: string;
   widgetUnavailable?: string;
   poweredBy?: string;
+  aiContentWarning?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;

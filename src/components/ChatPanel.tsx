@@ -253,7 +253,12 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         </div>
       </div>
       {showPoweredBy && (
-        <div className='akilio-powered-by'>{copy.poweredBy}</div>
+        <div className={'akilio-powered-by'}>
+          {copy.poweredBy}{' '}
+          <a href={'https://akilio-ai.com'}>
+            Akilio
+          </a>. {copy.aiContentWarning}
+        </div>
       )}
     </form>
   );

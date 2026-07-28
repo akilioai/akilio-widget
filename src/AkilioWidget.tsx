@@ -72,16 +72,18 @@ function resolveTheme(
 ): Record<string, string> {
   const theme = { ...(config?.theme_config || {}), ...(override || {}) };
   return {
-    '--akilio-primary': String(theme.primary || '#0F766E'),
-    '--akilio-primary-hover': String(theme.primaryDark || '#115E59'),
-    '--akilio-primary-foreground': String(theme.primaryForeground || '#ffffff'),
-    '--akilio-accent': String(theme.accent || '#2563eb'),
+    '--akilio-primary': String(theme.primary_color || '#0F766E'),
+    '--akilio-primary-hover': String(theme.primary_dark_color || '#115E59'),
+    '--akilio-primary-foreground': String(
+      theme.primary_foreground_color || '#ffffff'
+    ),
+    '--akilio-accent': String(theme.accent_color || '#2563eb'),
     '--akilio-radius': String(theme.radius || '22px'),
-    '--akilio-panel-width': `${Number(theme.panelWidth || 440)}px`,
-    '--akilio-z-index': String(Number(theme.zIndex || 2147483647)),
-    '--akilio-surface': String(theme.surface || ''),
-    '--akilio-text': String(theme.text || ''),
-    '--akilio-muted': String(theme.muted || ''),
+    '--akilio-panel-width': `${Number(theme.panel_width || 440)}px`,
+    '--akilio-z-index': String(Number(theme.z_index || 2147483647)),
+    '--akilio-surface': String(theme.surface_color || ''),
+    '--akilio-text': String(theme.text_color || ''),
+    '--akilio-muted': String(theme.muted_color || ''),
   };
 }
 function useBodyPush(open: boolean, enabled: boolean) {
@@ -271,8 +273,8 @@ function AkilioWidgetContent({
   const panelOpen = inline || (controlledOpen ?? uncontrolledOpen);
   const configuredColorMode =
     colorMode ||
-    theme?.colorMode ||
-    projectConfig?.theme_config?.colorMode ||
+    theme?.color_mode ||
+    projectConfig?.theme_config?.color_mode ||
     'system';
   const selectedColorMode =
     storedColorMode === 'light' ||

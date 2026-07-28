@@ -40,7 +40,10 @@ export const ProductCards = memo(function ProductCards({
         <strong>{copy.products}</strong>
         <span>{products.length}</span>
       </div>
-      <div className={`akilio-products-grid akilio-products-grid--${layout}`} role='list'>
+      <div
+        className={`akilio-products-grid akilio-products-grid--${layout}`}
+        role='list'
+      >
         {products.map((product) => {
           return (
             <ProductCard

@@ -1542,22 +1542,31 @@
   box-shadow: none;
 }
 
-.akilio-root[data-akilio-color-mode='dark'] .akilio-product-card--vertical .akilio-product-media,
-.akilio-root[data-akilio-color-mode='dark'] .akilio-product-card--horizontal .akilio-product-media {
+.akilio-root[data-akilio-color-mode='dark']
+  .akilio-product-card--vertical
+  .akilio-product-media,
+.akilio-root[data-akilio-color-mode='dark']
+  .akilio-product-card--horizontal
+  .akilio-product-media {
   background: #1e293b;
 }
 
 /* System dark mode for horizontal */
 @media (prefers-color-scheme: dark) {
   .akilio-root[data-akilio-color-mode='system'] .akilio-product-card--vertical,
-  .akilio-root[data-akilio-color-mode='system'] .akilio-product-card--horizontal {
+  .akilio-root[data-akilio-color-mode='system']
+    .akilio-product-card--horizontal {
     background: #111827;
     border-color: #334155;
     box-shadow: none;
   }
 
-  .akilio-root[data-akilio-color-mode='system'] .akilio-product-card--vertical .akilio-product-media,
-  .akilio-root[data-akilio-color-mode='system'] .akilio-product-card--horizontal .akilio-product-media {
+  .akilio-root[data-akilio-color-mode='system']
+    .akilio-product-card--vertical
+    .akilio-product-media,
+  .akilio-root[data-akilio-color-mode='system']
+    .akilio-product-card--horizontal
+    .akilio-product-media {
     background: #1e293b;
   }
 }
