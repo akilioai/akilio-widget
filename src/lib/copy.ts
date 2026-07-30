@@ -50,6 +50,11 @@ export function resolveCopy(params: {
         poweredBy: 'Propulsé par',
         aiContentWarning:
           'Le contenu généré par l’IA peut être inexact ou incomplet.',
+        tourTitle: 'Besoin d’aide ?',
+        tourMessage:
+          'Posez une question à l’assistant pour trouver rapidement une réponse.',
+        tourAction: 'Essayer',
+        tourDismiss: 'Fermer cette aide',
         privacyDefaultNotice:
           'Vos questions peuvent être enregistrées afin de fournir le service et améliorer sa qualité.',
         switchToLightMode: 'Passer au thème clair',
@@ -102,6 +107,11 @@ export function resolveCopy(params: {
         widgetUnavailable: 'This assistant is temporarily unavailable.',
         poweredBy: 'Powered by',
         aiContentWarning: 'AI content may be inaccurate or incomplete.',
+        tourTitle: 'Need help?',
+        tourMessage:
+          'Ask the assistant a question to quickly find the information you need.',
+        tourAction: 'Try it',
+        tourDismiss: 'Dismiss this tip',
         privacyDefaultNotice:
           'Your questions may be stored to provide the service and improve its quality.',
         switchToLightMode: 'Switch to light mode',

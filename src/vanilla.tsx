@@ -113,6 +113,10 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     launcher: dataset.launcher === 'hidden' ? 'hidden' : 'default',
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
+    tourDelayMs: dataset.tourDelayMs
+      ? Math.max(0, Number(dataset.tourDelayMs) || 0)
+      : undefined,
+    tourVersion: dataset.tourVersion || undefined,
     enableLocalHistory: parseBoolean(dataset.enableLocalHistory, true),
     enableServerHistorySync: parseBoolean(
       dataset.enableServerHistorySync,

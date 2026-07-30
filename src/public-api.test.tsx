@@ -102,6 +102,7 @@ async function mountWidget() {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     value: vi.fn(() => ({
@@ -291,11 +292,13 @@ describe('Akilio public API', () => {
     expect(root.style.getPropertyValue('--akilio-primary-hover')).toBe(
       '#115E59'
     );
-    await waitFor(() =>
-      expect(
-        view.container.querySelector('.akilio-powered-by')?.textContent
-      ).toBe('Powered by Akilio')
-    );
+    await waitFor(() => {
+      const branding = view.container.querySelector(
+        '.akilio-powered-by'
+      )?.textContent;
+      expect(branding).toContain('Powered by Akilio');
+      expect(branding).toContain('AI content may be inaccurate or incomplete.');
+    });
   });
 
   it('places shadow overlay modes in a maximum-z viewport host', async () => {
@@ -319,5 +322,56 @@ describe('Akilio public API', () => {
     expect(host.style.zIndex).toBe('2147483647');
     expect(host.style.pointerEvents).toBe('none');
     expect(host.shadowRoot?.querySelector('.akilio-root')).not.toBeNull();
+  });
+
+  it('shows, persists, and manually replays the dependency-free coachmark', async () => {
+    installFetch();
+    const renderCoachmark = () =>
+      render(
+        <AkilioWidget
+          apiBaseUrl='https://api.example.test'
+          projectKey='public-key'
+          styleIsolation='scoped'
+          enableTour
+          tourDelayMs={0}
+          tourVersion='test-v1'
+          enableLocalHistory={false}
+          enableServerHistorySync={false}
+        />
+      );
+
+    const firstView = renderCoachmark();
+    await waitFor(() =>
+      expect(firstView.container.querySelector('.akilio-coachmark')).not.toBeNull()
+    );
+    fireEvent.click(
+      firstView.container.querySelector('.akilio-coachmark-close')!
+    );
+    await waitFor(() =>
+      expect(
+        window.localStorage.getItem(
+          'akilio:public-key:coachmark:test-v1'
+        )
+      ).toBe('seen')
+    );
+    cleanup();
+
+    const secondView = renderCoachmark();
+    await new Promise((resolve) => window.setTimeout(resolve, 10));
+    expect(secondView.container.querySelector('.akilio-coachmark')).toBeNull();
+
+    act(() => {
+      window.dispatchEvent(new Event('akilio:start-tour'));
+    });
+    await waitFor(() =>
+      expect(secondView.container.querySelector('.akilio-coachmark')).not.toBeNull()
+    );
+    fireEvent.click(
+      secondView.container.querySelector('.akilio-coachmark-action')!
+    );
+    await waitFor(() =>
+      expect(window.AkilioWidget?.getState().open).toBe(true)
+    );
+    expect(secondView.container.querySelector('.akilio-coachmark')).toBeNull();
   });
 });

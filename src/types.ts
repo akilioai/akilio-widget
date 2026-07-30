@@ -359,6 +359,10 @@ export interface AkilioCopyOverrides {
   widgetUnavailable?: string;
   poweredBy?: string;
   aiContentWarning?: string;
+  tourTitle?: string;
+  tourMessage?: string;
+  tourAction?: string;
+  tourDismiss?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;
@@ -421,7 +425,12 @@ export interface AkilioWidgetProps {
   /** Built-in launcher, no launcher, or a custom React launcher renderer. */
   launcher?: AkilioLauncher;
   persistOpenState?: boolean;
+  /** Show a one-time, dependency-free coachmark beside the default launcher. */
   enableTour?: boolean;
+  /** Delay before the automatic coachmark appears. Defaults to 3000ms. */
+  tourDelayMs?: number;
+  /** Change this value to show a revised coachmark again. Defaults to "v1". */
+  tourVersion?: string;
   enableLocalHistory?: boolean;
   enableServerHistorySync?: boolean;
   anonymousId?: string;

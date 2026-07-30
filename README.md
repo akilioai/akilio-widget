@@ -105,6 +105,33 @@ Lifecycle events are dispatched on `window`: `akilio:ready`, `akilio:open`,
 `akilio:answer-start`, `akilio:answer-delta`, `akilio:answer-complete`,
 `akilio:error`, and `akilio:reset`.
 
+## Launcher coachmark
+
+The default launcher includes a dependency-free, one-time discovery coachmark.
+It appears after a short delay, never submits or opens the widget automatically,
+and is dismissed when the visitor closes it, opens the widget, or presses
+Escape. Dismissal is stored per project and tour version.
+
+```tsx
+<AkilioWidget
+  enableTour
+  tourDelayMs={3000}
+  tourVersion="v1"
+/>
+```
+
+Standalone attributes are `data-enable-tour`, `data-tour-delay-ms`, and
+`data-tour-version`. Set `enableTour={false}` to disable it. To replay the
+coachmark programmatically, dispatch:
+
+```js
+window.dispatchEvent(new Event('akilio:start-tour'));
+```
+
+The coachmark stays inside the widget’s style boundary, does not darken or block
+the host page, does not steal keyboard focus, and respects reduced-motion
+preferences.
+
 Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes

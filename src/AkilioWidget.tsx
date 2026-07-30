@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { Launcher } from './components/Launcher';
+import { LauncherCoachmark } from './components/LauncherCoachmark';
 import { useIsDesktop } from './hooks/responsive';
 import {
   MAX_AKILIO_HISTORY_MESSAGES,
@@ -165,6 +166,9 @@ function AkilioWidgetContent({
   open: controlledOpen,
   launcher = 'default',
   persistOpenState = true,
+  enableTour = true,
+  tourDelayMs = 3000,
+  tourVersion = 'v1',
   enableLocalHistory = true,
   enableServerHistorySync = true,
   anonymousId,
@@ -242,6 +246,11 @@ function AkilioWidgetContent({
     key: `akilio:${projectKey}:panel-open:v2`,
     initialValue: defaultOpen ? 'true' : '',
   });
+  const [tourSeen, setTourSeen] = useLocalString({
+    enabled: true,
+    key: `akilio:${projectKey}:coachmark:${tourVersion || 'v1'}`,
+  });
+  const [coachmarkVisible, setCoachmarkVisible] = useState(false);
   const [storedConsent, setStoredConsent] = useLocalString({
     enabled: true,
     key: `akilio:${projectKey}:consent:${consentNoticeVersion}`,
@@ -348,6 +357,14 @@ function AkilioWidgetContent({
     }),
     [panelOpen, setOpen]
   );
+  const dismissCoachmark = useCallback(() => {
+    setCoachmarkVisible(false);
+    setTourSeen('seen');
+  }, [setTourSeen]);
+  const openFromCoachmark = useCallback(() => {
+    dismissCoachmark();
+    setOpen(true);
+  }, [dismissCoachmark, setOpen]);
   const setConsentDecision = useCallback(
     (decision: 'pending' | 'accepted' | 'rejected') => {
       setStoredConsent(decision === 'pending' ? '' : decision);
@@ -372,6 +389,53 @@ function AkilioWidgetContent({
   }, [effectiveColorMode, setStoredColorMode]);
 
   useBodyPush(panelOpen, desktopPanel && legacySidePanel);
+
+  useEffect(() => {
+    const eligible =
+      enableTour &&
+      !inline &&
+      launcher === 'default' &&
+      widgetAvailable &&
+      !panelOpen;
+
+    if (!eligible) {
+      setCoachmarkVisible(false);
+      if (panelOpen && enableTour) setTourSeen('seen');
+      return;
+    }
+
+    const showCoachmark = (force = false) => {
+      if (force || tourSeen !== 'seen') setCoachmarkVisible(true);
+    };
+    const timer = window.setTimeout(
+      () => showCoachmark(false),
+      Math.min(60000, Math.max(0, Number(tourDelayMs) || 0))
+    );
+    const replay = () => showCoachmark(true);
+    window.addEventListener('akilio:start-tour', replay);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('akilio:start-tour', replay);
+    };
+  }, [
+    enableTour,
+    inline,
+    launcher,
+    panelOpen,
+    setTourSeen,
+    tourDelayMs,
+    tourSeen,
+    widgetAvailable,
+  ]);
+
+  useEffect(() => {
+    if (!coachmarkVisible) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismissCoachmark();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [coachmarkVisible, dismissCoachmark]);
 
   useEffect(() => {
     let cancelled = false;
@@ -893,12 +957,29 @@ function AkilioWidgetContent({
       data-akilio-color-mode={effectiveColorMode}
     >
       {!inline && launcher === 'default' && (
-        <Launcher
-          label={displayAkilioBranding ? copy.launcher : copy.title}
-          onClick={launcherControls.toggleChat}
-          showBranding={displayAkilioBranding}
-          primaryColor={styleVars['--akilio-primary'] || undefined}
-        />
+        <>
+          {coachmarkVisible && (
+            <LauncherCoachmark
+              title={copy.tourTitle}
+              message={copy.tourMessage}
+              actionLabel={copy.tourAction}
+              dismissLabel={copy.tourDismiss}
+              onDismiss={dismissCoachmark}
+              onOpen={openFromCoachmark}
+              primaryColor={styleVars['--akilio-primary'] || undefined}
+              showBranding={showAkilioBranding}
+            />
+          )}
+          <Launcher
+            label={displayAkilioBranding ? copy.launcher : copy.title}
+            onClick={() => {
+              dismissCoachmark();
+              launcherControls.toggleChat();
+            }}
+            showBranding={displayAkilioBranding}
+            primaryColor={styleVars['--akilio-primary'] || undefined}
+          />
+        </>
       )}
       {!inline && typeof launcher === 'function' && launcher(launcherControls)}
       {drawerPanel && panelOpen && (

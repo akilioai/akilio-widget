@@ -32,9 +32,9 @@ function hasLinkContaining(value: string): boolean {
 }
 
 function hasMeta(attribute: 'name' | 'property', value: string): boolean {
-  return Boolean(
-    document.querySelector(`meta[${attribute}="${CSS.escape(value)}"]`)
-  );
+  return Array.from(
+    document.querySelectorAll<HTMLMetaElement>(`meta[${attribute}]`)
+  ).some((meta) => meta.getAttribute(attribute) === value);
 }
 
 function bodyHasClassContaining(value: string): boolean {

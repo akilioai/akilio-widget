@@ -26,6 +26,8 @@
 
 ## Unreleased
 
+- Added a dependency-free, one-time launcher coachmark using the existing `enableTour` option.
+- Added coachmark delay/version controls, persistent dismissal, Escape handling, and manual replay via `akilio:start-tour`.
 - Moved non-inline Shadow DOM widgets into the browser top layer with a maximum-z fallback.
 - Prevented host-site overlays from covering the widget when its composer receives focus.
 - Updated the default primary and interactive colors to the Akilio palette.
