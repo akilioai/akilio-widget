@@ -9,7 +9,7 @@ import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
 import { useIsDesktop } from './hooks/responsive';
 import {
-  MAX_AKILIO_HISTORY_MESSAGES,
+  MAX_AKILIO_HISTORY_MESSAGES, safeJsonParse,
   useLocalMessages,
   useLocalString,
 } from './hooks/storage';
@@ -206,6 +206,7 @@ function AkilioWidgetContent({
     busy: false,
     conversationId: null as string | null,
   });
+  const projectConfigStorageKey =  `akilio:${projectKey}:config`;
   const [widgetRoot, setWidgetRoot] = useState<HTMLDivElement | null>(null);
   const effectiveAuth = useMemo(
     () => ({ ...(auth || {}), accessToken: auth?.accessToken || accessToken }),
@@ -217,7 +218,7 @@ function AkilioWidgetContent({
   );
   const isDesktop = useIsDesktop();
   const [projectConfig, setProjectConfig] =
-    useState<AkilioProjectConfig | null>(null);
+    useState<AkilioProjectConfig | null>(safeJsonParse<AkilioProjectConfig | null>(localStorage.getItem(projectConfigStorageKey), null));
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [streamActivity, setStreamActivity] = useState({
@@ -443,6 +444,7 @@ function AkilioWidgetContent({
       .getProjectConfig(projectKey)
       .then((config) => {
         if (!cancelled) {
+          window.localStorage.setItem(projectConfigStorageKey, JSON.stringify(config));
           setProjectConfig(config);
           setConfigError(null);
         }

@@ -42,8 +42,6 @@ function App() {
         locale={import.meta.env.VITE_AKILIO_LOCALE || 'fr'}
         mode={'floating'}
         enableTour
-        tourDelayMs={3000}
-        tourVersion="v1"
         pageContext={() => ({
           url: window.location.href,
           title: document.title,
