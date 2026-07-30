@@ -1,7 +1,15 @@
-import {FormEvent, forwardRef, KeyboardEvent, useImperativeHandle, useLayoutEffect, useRef, useState,} from 'react';
-import type {AkilioChatResponse} from "../types";
-import type {AkilioResolvedCopy} from "../lib/copy";
-import {SendIcon} from "./Icons";
+import {
+  FormEvent,
+  forwardRef,
+  KeyboardEvent,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { AkilioResolvedCopy } from '../lib/copy';
+import type { AkilioChatResponse } from '../types';
+import { SendIcon } from './Icons';
 
 export interface ComposerHandle {
   getDraft(): string;
@@ -120,7 +128,9 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           placeholder={copy.placeholder}
           aria-label={copy.placeholder}
           disabled={disabled}
-          title={disabled ? disabledMessage || copy.privacyRequired : copy.helper}
+          title={
+            disabled ? disabledMessage || copy.privacyRequired : copy.helper
+          }
         />
         <button
           type='submit'
@@ -145,10 +155,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       )}
       {showPoweredBy && (
         <div className={'akilio-powered-by'}>
-          {copy.poweredBy}{' '}
-          <a href={'https://akilio-ai.com'}>
-            Akilio
-          </a>. {copy.aiContentWarning}
+          {copy.poweredBy} <a href={'https://akilio-ai.com'}>Akilio</a>.{' '}
+          {copy.aiContentWarning}
         </div>
       )}
     </form>

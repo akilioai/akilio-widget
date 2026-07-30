@@ -1,12 +1,14 @@
-import AkilioMark from "../logos/AkilioMark";
 import type { AkilioResolvedCopy } from '../lib/copy';
+import AkilioMark from '../logos/AkilioMark';
 
 function StreamActivity({
-                          copy,
-                          label,
-                        }: {
+  copy,
+  label,
+  primaryColor,
+}: {
   copy: AkilioResolvedCopy;
   label?: string;
+  primaryColor?: string;
 }) {
   return (
     <div
@@ -16,7 +18,10 @@ function StreamActivity({
       aria-atomic='true'
     >
       <span className='akilio-stream-activity-icon' aria-hidden='true'>
-        <AkilioMark style={{ width: '20px', height: '20px' }} />
+        <AkilioMark
+          style={{ width: '20px', height: '20px' }}
+          primaryColor={primaryColor}
+        />
       </span>
       <div className='akilio-stream-activity-content'>
         <span key={label} className='akilio-stream-activity-label'>

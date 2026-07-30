@@ -1,15 +1,16 @@
-import {MessageBubble} from "./MessageBubble";
-import {ChatPanelProps} from "../types";
-import {memo} from "react";
+import { memo } from 'react';
+import { ChatPanelProps } from '../types';
+import { MessageBubble } from './MessageBubble';
 
 const MessageList = memo(function MessageList({
-                                                messages,
-                                                copy,
-                                                locale,
-                                                onFeedback,
-                                                onProductClick,
-                                                onSuggestion,
-                                              }: Pick<
+  messages,
+  copy,
+  locale,
+  onFeedback,
+  onProductClick,
+  onSuggestion,
+  primaryColor,
+}: Pick<
   ChatPanelProps,
   | 'messages'
   | 'copy'
@@ -17,6 +18,7 @@ const MessageList = memo(function MessageList({
   | 'onFeedback'
   | 'onProductClick'
   | 'onSuggestion'
+  | 'primaryColor'
 >) {
   return (
     <>
@@ -29,6 +31,7 @@ const MessageList = memo(function MessageList({
           onFeedback={onFeedback}
           onProductClick={onProductClick}
           onSuggestion={onSuggestion}
+          primaryColor={primaryColor}
         />
       ))}
     </>

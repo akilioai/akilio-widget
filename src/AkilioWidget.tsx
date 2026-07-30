@@ -897,6 +897,7 @@ function AkilioWidgetContent({
           label={displayAkilioBranding ? copy.launcher : copy.title}
           onClick={launcherControls.toggleChat}
           showBranding={displayAkilioBranding}
+          primaryColor={styleVars['--akilio-primary'] || undefined}
         />
       )}
       {!inline && typeof launcher === 'function' && launcher(launcherControls)}
@@ -967,6 +968,7 @@ function AkilioWidgetContent({
         onSuggestion={(suggestion) =>
           void submit(suggestion).catch(() => undefined)
         }
+        primaryColor={styleVars['--akilio-primary'] || undefined}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type {AkilioResolvedCopy} from "./lib/copy";
+import type { AkilioResolvedCopy } from './lib/copy';
 
 export type AkilioMode =
   'floating' | 'inline' | 'side-panel' | 'drawer' | 'hybrid';
@@ -383,20 +383,20 @@ export type AkilioLauncher =
 export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
 
 export type IntegrationType =
-  | "shopify"
-  | "woocommerce"
-  | "wordpress"
-  | "prestashop"
-  | "magento"
-  | "wix"
-  | "webflow"
-  | "squarespace"
-  | "nextjs"
-  | "react"
-  | "vue"
-  | "angular"
-  | "vanilla"
-  | "unknown";
+  | 'shopify'
+  | 'woocommerce'
+  | 'wordpress'
+  | 'prestashop'
+  | 'magento'
+  | 'wix'
+  | 'webflow'
+  | 'squarespace'
+  | 'nextjs'
+  | 'react'
+  | 'vue'
+  | 'angular'
+  | 'vanilla'
+  | 'unknown';
 
 export interface AkilioWidgetProps {
   apiBaseUrl?: string;
@@ -490,10 +490,11 @@ export interface ChatPanelProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  primaryColor?: string;
 }
 
 export type IntegrationDetection = {
   integration: IntegrationType;
-  confidence: "high" | "medium" | "low";
+  confidence: 'high' | 'medium' | 'low';
   signals: string[];
 };

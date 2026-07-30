@@ -7,7 +7,8 @@ import type {
   AkilioColorMode,
   AkilioMode,
   AkilioThemeConfig,
-  AkilioWidgetProps, IntegrationType,
+  AkilioWidgetProps,
+  IntegrationType,
 } from './types';
 
 type Nullable<T> = T | null | undefined;

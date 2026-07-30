@@ -5,10 +5,12 @@ export function Launcher({
   label,
   onClick,
   showBranding = true,
+  primaryColor,
 }: {
   label: string;
   onClick: () => void;
   showBranding?: boolean;
+  primaryColor?: string;
 }) {
   return (
     <button
@@ -19,7 +21,11 @@ export function Launcher({
     >
       <span>
         {showBranding ? (
-          <BrandLogo variant='mark' className='akilio-launcher-logo' />
+          <BrandLogo
+            variant='mark'
+            className='akilio-launcher-logo'
+            primaryColor={primaryColor}
+          />
         ) : (
           <SparklesIcon className='akilio-launcher-logo' />
         )}

@@ -1,3 +1,4 @@
+import pkg from '../../package.json';
 import type {
   AkilioAuthConfig,
   AkilioChatRequest,
@@ -5,12 +6,12 @@ import type {
   AkilioChatStreamHandlers,
   AkilioCommerceEvent,
   AkilioConversationResponse,
-  AkilioFeedbackRating, AkilioMode,
+  AkilioFeedbackRating,
+  AkilioMode,
   AkilioProjectConfig,
   AkilioWidgetTokenResponse,
 } from '../types';
-import {detectIntegration} from "./detector";
-import pkg from "../../package.json";
+import { detectIntegration } from './detector';
 
 export interface AkilioClientOptions {
   apiBaseUrl: string;
@@ -340,7 +341,7 @@ export class AkilioClient {
             version: pkg.version,
             mode: this.mode,
             locale: this.locale,
-            integration: integration
+            integration: integration,
           },
           browser: {
             screen_width: window.innerWidth,

@@ -19,12 +19,6 @@ function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
     : [];
 }
 
-function confidenceLabel(confidence: AkilioChatMessage['confidence']) {
-  if (typeof confidence === 'number') return `${Math.round(confidence * 100)}%`;
-  if (typeof confidence === 'string' && confidence.trim()) return confidence;
-  return null;
-}
-
 interface MessageBubbleProps {
   message: AkilioChatMessage;
   copy: AkilioResolvedCopy;
@@ -39,6 +33,7 @@ interface MessageBubbleProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  primaryColor?: string;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -48,10 +43,10 @@ export const MessageBubble = memo(function MessageBubble({
   onFeedback,
   onProductClick,
   onSuggestion,
+  primaryColor,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
-  const confidence = confidenceLabel(message.confidence);
 
   return (
     <div
@@ -69,7 +64,10 @@ export const MessageBubble = memo(function MessageBubble({
       >
         {!isUser && !message.error && (
           <div className='akilio-bubble-meta'>
-            <AkilioMark style={{ width: '20px', height: '20px' }} />
+            <AkilioMark
+              style={{ width: '20px', height: '20px' }}
+              primaryColor={primaryColor}
+            />
             {/*<SparklesIcon className='akilio-mini-icon' />*/}
             <span>{copy.title}</span>
             {/*{confidence && (*/}

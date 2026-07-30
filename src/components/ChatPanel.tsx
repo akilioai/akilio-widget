@@ -1,13 +1,13 @@
 import clsx from 'clsx';
-import {forwardRef, useEffect, useImperativeHandle, useRef,} from 'react';
-import type {AkilioChatResponse, ChatPanelProps,} from '../types';
-import {BrandLogo} from './BrandLogo';
-import {CloseIcon, MoonIcon, SunIcon, TrashIcon,} from './Icons';
-import {MessageBubble} from './MessageBubble';
-import EmptyState from "./EmptyState";
-import MessageList from "./MessageList";
-import StreamActivity from "./StreamActivity";
-import Composer, {ComposerHandle} from "./Composer";
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import type { AkilioChatResponse, ChatPanelProps } from '../types';
+import { BrandLogo } from './BrandLogo';
+import Composer, { ComposerHandle } from './Composer';
+import EmptyState from './EmptyState';
+import { CloseIcon, MoonIcon, SunIcon, TrashIcon } from './Icons';
+import { MessageBubble } from './MessageBubble';
+import MessageList from './MessageList';
+import StreamActivity from './StreamActivity';
 
 export interface ChatPanelHandle {
   getDraft(): string;
@@ -19,7 +19,6 @@ export interface ChatPanelHandle {
   focusDraft(): void;
   submitDraft(): Promise<AkilioChatResponse>;
 }
-
 
 export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
   function ChatPanel(props, ref) {
@@ -52,6 +51,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onFeedback,
       onProductClick,
       onSuggestion,
+      primaryColor,
     } = props;
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
@@ -96,7 +96,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
         <header className='akilio-panel-header'>
           {showBranding && (
             <div className='akilio-logo'>
-              <BrandLogo variant={'mark'} style={{ width: 40, height: 40 }} />
+              <BrandLogo
+                variant={'mark'}
+                style={{ width: 40, height: 40 }}
+                primaryColor={primaryColor}
+              />
             </div>
           )}
           <div className='akilio-header-content'>
@@ -168,6 +172,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onSuggestion={onSubmit}
               widgetAvailable={widgetAvailable}
               showBranding={showBranding}
+              primaryColor={primaryColor}
             />
           ) : (
             <MessageList
@@ -177,6 +182,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onFeedback={onFeedback}
               onProductClick={onProductClick}
               onSuggestion={onSuggestion}
+              primaryColor={primaryColor}
             />
           )}
           {streamingMessage && (
@@ -187,10 +193,15 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onFeedback={onFeedback}
               onProductClick={onProductClick}
               onSuggestion={onSuggestion}
+              primaryColor={primaryColor}
             />
           )}
           {loading && !streamingMessage && (
-            <StreamActivity copy={copy} label={loadingLabel} />
+            <StreamActivity
+              copy={copy}
+              label={loadingLabel}
+              primaryColor={primaryColor}
+            />
           )}
         </div>
 

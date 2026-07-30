@@ -80,7 +80,7 @@
   background: linear-gradient(
     135deg,
     var(--akilio-primary),
-    var(--akilio-primary-hover)
+    color-mix(in srgb, var(--akilio-primary) 80%, transparent)
   );
   color: #fff !important;
   padding: 11px 16px 11px 12px;
@@ -443,7 +443,7 @@
   background: linear-gradient(
     135deg,
     var(--akilio-primary),
-    var(--akilio-primary-hover)
+    color-mix(in srgb, var(--akilio-primary) 80%, transparent)
   );
   color: #fff;
 }
@@ -882,7 +882,6 @@
   line-height: 1.2;
   text-align: center;
 }
-
 
 .akilio-tour {
   max-width: 360px;
