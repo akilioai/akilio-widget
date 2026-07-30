@@ -483,8 +483,14 @@
 
 .akilio-answer {
   color: inherit;
-  font-size: 14px;
+  font-size: 0.8rem;
   line-height: 1.7;
+}
+
+.akilio-answer h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
 }
 
 .akilio-answer p {
