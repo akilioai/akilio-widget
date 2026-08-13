@@ -93,3 +93,6 @@
 - Suggestion clicks submit the selected text as the next chat message.
 - Suggestions persist in local history and are restored from server message metadata or `structured_content` when available.
 - Added accessible light/dark styling for follow-up suggestion controls.
+
+## 0.6.6
+- Point the api on version v1

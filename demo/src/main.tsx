@@ -33,12 +33,10 @@ function App() {
       </section>
 
       <EjibuWidget
-        apiBaseUrl={
-          import.meta.env.VITE_AKILIO_API_BASE_URL || 'http://localhost:8000'
-        }
-        projectKey={
-          import.meta.env.VITE_AKILIO_PROJECT_KEY || 'ask_pk_replace_me'
-        }
+        // apiBaseUrl={
+        //   import.meta.env.VITE_AKILIO_API_BASE_URL || 'http://localhost:8000'
+        // }
+        projectKey={'ask_demo_jpcMfGZD7AdZgAntASMPGlnNDw9tnLAQ'}
         locale={import.meta.env.VITE_AKILIO_LOCALE || 'fr'}
         mode={'floating'}
         enableTour
