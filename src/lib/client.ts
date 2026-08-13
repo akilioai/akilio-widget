@@ -159,7 +159,7 @@ export class AkilioClient {
     subject?: string
   ): Promise<CachedWidgetToken> {
     const response = await this.publicRequest<AkilioWidgetTokenResponse>(
-      `/api/v1/projects/${encodeURIComponent(projectKey)}/widget-token/`,
+      `/projects/${encodeURIComponent(projectKey)}/widget-token/`,
       {
         method: 'POST',
         body: JSON.stringify(subject ? { subject } : {}),
@@ -333,7 +333,7 @@ export class AkilioClient {
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
     const integration = detectIntegration();
     return this.publicRequest(
-      `/api/v1/projects/${encodeURIComponent(projectKey)}/config/`,
+      `/projects/${encodeURIComponent(projectKey)}/config/`,
       {
         method: 'POST',
         body: JSON.stringify({
@@ -368,7 +368,7 @@ export class AkilioClient {
     subject: string | undefined,
     request: AkilioChatRequest
   ): Promise<AkilioChatResponse> {
-    return this.authenticatedRequest(projectKey, subject, '/api/v1/chat/', {
+    return this.authenticatedRequest(projectKey, subject, '/chat/', {
       method: 'POST',
       body: JSON.stringify(request),
     });
@@ -386,7 +386,7 @@ export class AkilioClient {
       response = await this.authenticatedResponse(
         projectKey,
         subject,
-        '/api/v1/chat/stream/',
+        '/chat/stream/',
         { method: 'POST', body: JSON.stringify(request), signal }
       );
     } catch (error) {
@@ -470,7 +470,7 @@ export class AkilioClient {
     return this.authenticatedRequest(
       projectKey,
       subject,
-      `/api/v1/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`
+      `/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`
     );
   }
 
@@ -483,7 +483,7 @@ export class AkilioClient {
     return this.authenticatedRequest(
       projectKey,
       subject,
-      `/api/v1/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`,
+      `/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`,
       { method: 'DELETE' }
     );
   }
@@ -496,7 +496,7 @@ export class AkilioClient {
     return this.authenticatedRequest(
       projectKey,
       subject,
-      '/api/v1/commerce/events/',
+      '/commerce/events/',
       { method: 'POST', body: JSON.stringify(event) }
     );
   }
@@ -512,7 +512,7 @@ export class AkilioClient {
     return this.authenticatedRequest(
       params.projectKey,
       params.subject,
-      `/api/v1/messages/${encodeURIComponent(params.messageId)}/feedback/`,
+      `/messages/${encodeURIComponent(params.messageId)}/feedback/`,
       {
         method: 'POST',
         body: JSON.stringify({

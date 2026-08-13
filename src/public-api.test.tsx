@@ -71,7 +71,7 @@ function installFetch(
         if (options.delayed) await gate;
         return streamResponse('Streamed answer', options.finalOverrides);
       }
-      if (url.endsWith('/api/v1/chat/')) {
+      if (url.endsWith('/chat/')) {
         return json({
           conversation_id: 'sync-1',
           message_id: 'sync-message',
@@ -211,7 +211,7 @@ describe('Akilio public API', () => {
     });
     expect(
       fetchMock.mock.calls.some(([url]) =>
-        String(url).endsWith('/api/v1/chat/')
+        String(url).endsWith('/chat/')
       )
     ).toBe(true);
   });

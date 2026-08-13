@@ -154,7 +154,7 @@ function mapBackendMessage(
 }
 
 function AkilioWidgetContent({
-  apiBaseUrl = 'https://api.akilio-ai.com',
+  apiBaseUrl = 'https://api.akilio-ai.com/v1',
   projectKey,
   locale = 'en',
   mode = 'floating',
