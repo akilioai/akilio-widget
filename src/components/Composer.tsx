@@ -31,6 +31,7 @@ interface ComposerProps {
   onDraftChange?: (draft: string, manual: boolean) => void;
   disabledMessage?: string;
   showPoweredBy?: boolean;
+  slug?: string;
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
@@ -43,6 +44,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     onDraftChange,
     disabledMessage,
     showPoweredBy,
+    slug,
   },
   ref
 ) {
@@ -155,7 +157,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       )}
       {showPoweredBy && (
         <div className={'akilio-powered-by'}>
-          {copy.poweredBy} <a href={'https://akilio-ai.com'}>Akilio</a>.{' '}
+          {copy.poweredBy} <a href={`https://akilio-ai.com?utm_medium=akilio_widget&utm_source=${slug}`}>Akilio</a>.{' '}
           {copy.aiContentWarning}
         </div>
       )}

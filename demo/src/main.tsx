@@ -33,10 +33,10 @@ function App() {
       </section>
 
       <EjibuWidget
-        // apiBaseUrl={
-        //   import.meta.env.VITE_AKILIO_API_BASE_URL || 'http://localhost:8000'
-        // }
-        projectKey={'ask_demo_jpcMfGZD7AdZgAntASMPGlnNDw9tnLAQ'}
+        apiBaseUrl={
+          'http://localhost:8000/public/api/v1'
+        }
+        projectKey={'ask_pk_pAGFQtIR05M9I1mKIut9bOvAXgEMJq'}
         locale={import.meta.env.VITE_AKILIO_LOCALE || 'fr'}
         mode={'floating'}
         enableTour
@@ -47,7 +47,7 @@ function App() {
           audience: 'visitor',
         })}
         assistantMode={'knowledge'}
-        streaming={true}
+        streaming={false}
       />
     </main>
   );

@@ -500,6 +500,7 @@ export interface ChatPanelProps {
     variant?: AkilioProductVariant
   ) => void;
   primaryColor?: string;
+  slug?: string;
 }
 
 export type IntegrationDetection = {

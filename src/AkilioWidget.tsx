@@ -1052,6 +1052,7 @@ function AkilioWidgetContent({
           void submit(suggestion).catch(() => undefined)
         }
         primaryColor={styleVars['--akilio-primary'] || undefined}
+        slug={projectConfig?.slug}
       />
     </div>
   );

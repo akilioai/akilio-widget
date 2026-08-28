@@ -52,6 +52,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onProductClick,
       onSuggestion,
       primaryColor,
+      slug
     } = props;
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
@@ -257,6 +258,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               ? () => onConsentDecision('pending')
               : undefined
           }
+          slug={slug}
         />
       </aside>
     );

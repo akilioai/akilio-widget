@@ -883,6 +883,11 @@
   text-align: center;
 }
 
+.akilio-powered-by a {
+  text-decoration: none;
+  font-weight: 700;
+}
+
 .akilio-coachmark {
   position: fixed;
   right: 22px;
