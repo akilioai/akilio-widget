@@ -24,6 +24,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
   function ChatPanel(props, ref) {
     const {
       open,
+      panelId,
       isDesktop,
       inline,
       colorMode,
@@ -86,6 +87,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
 
     return (
       <aside
+        id={panelId}
         className={clsx(
           'akilio-panel',
           isDesktop && 'akilio-panel--desktop',

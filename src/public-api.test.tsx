@@ -422,6 +422,49 @@ describe('Akilio public API', () => {
     expect(host.shadowRoot?.querySelector('.akilio-root')).not.toBeNull();
   });
 
+  it('uses the vertical right-middle launcher to open a desktop drawer', async () => {
+    installFetch();
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    });
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        mode='floating'
+        launcherPosition='right-middle'
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+      />
+    );
+
+    const root = await waitFor(() => {
+      const element = view.container.querySelector('.akilio-root');
+      expect(element?.getAttribute('data-akilio-mode')).toBe('drawer');
+      return element!;
+    });
+    expect(root.getAttribute('data-akilio-launcher-position')).toBe(
+      'right-middle'
+    );
+
+    fireEvent.click(view.container.querySelector('.akilio-launcher')!);
+
+    await waitFor(() => {
+      expect(root.getAttribute('data-akilio-open')).toBe('true');
+      expect(view.container.querySelector('.akilio-overlay')).not.toBeNull();
+      expect(
+        view.container.querySelector('.akilio-panel--open')
+      ).not.toBeNull();
+    });
+  });
+
   it('shows, persists, and manually replays the dependency-free coachmark', async () => {
     installFetch();
     const renderCoachmark = () =>

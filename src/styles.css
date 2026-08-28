@@ -124,6 +124,57 @@
   letter-spacing: -0.01em;
 }
 
+/* Optional edge tab launcher. The desktop widget becomes a full-height drawer;
+   the mobile media rules below restore the compact bottom launcher. */
+.akilio-root[data-akilio-launcher-position='bottom-left'] .akilio-launcher {
+  right: auto;
+  left: 22px;
+}
+
+.akilio-root[data-akilio-launcher-position='right-middle'] .akilio-launcher {
+  top: 50%;
+  right: 0;
+  bottom: auto;
+  min-width: 52px;
+  min-height: 164px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  transform: translateY(-50%);
+  border-right: 0;
+  border-radius: 18px 0 0 18px;
+  padding: 13px 10px 15px;
+}
+
+.akilio-root[data-akilio-launcher-position='right-middle']
+  .akilio-launcher:hover {
+  transform: translate(-3px, -50%);
+}
+
+.akilio-root[data-akilio-launcher-position='right-middle']
+  .akilio-launcher
+  strong {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.02em;
+}
+
+.akilio-root[data-akilio-launcher-position='right-middle'] .akilio-coachmark {
+  top: 50%;
+  right: 72px;
+  bottom: auto;
+  transform: translateY(-50%);
+  animation: akilio-coachmark-side-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.akilio-root[data-akilio-launcher-position='right-middle']
+  .akilio-coachmark::after {
+  top: 50%;
+  right: -7px;
+  bottom: auto;
+  transform: translateY(-50%) rotate(-45deg);
+}
+
 .akilio-overlay {
   position: fixed;
   inset: 0;
@@ -1003,7 +1054,103 @@
   }
 }
 
+@keyframes akilio-coachmark-side-in {
+  from {
+    transform: translate(8px, -50%) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, -50%) scale(1);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1279px) {
+  .akilio-root[data-akilio-launcher-position='right-middle'] .akilio-launcher {
+    top: auto;
+    right: 22px;
+    bottom: 22px;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: row;
+    transform: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    padding: 11px 16px 11px 12px;
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-launcher:hover {
+    transform: translateY(-2px);
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-launcher
+    strong {
+    writing-mode: initial;
+    transform: none;
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-coachmark {
+    top: auto;
+    right: 22px;
+    bottom: 94px;
+    transform: none;
+    animation: akilio-coachmark-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-coachmark::after {
+    top: auto;
+    right: 30px;
+    bottom: -7px;
+    transform: rotate(45deg);
+  }
+}
+
 @media (max-width: 640px) {
+  .akilio-root[data-akilio-launcher-position='right-middle'] .akilio-launcher {
+    top: auto;
+    right: 16px;
+    bottom: 16px;
+    left: auto;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: row;
+    transform: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-launcher:hover {
+    transform: translateY(-2px);
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-launcher
+    strong {
+    writing-mode: initial;
+    transform: none;
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-coachmark {
+    top: auto;
+    right: 16px;
+    bottom: 82px;
+    animation: akilio-coachmark-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .akilio-root[data-akilio-launcher-position='right-middle']
+    .akilio-coachmark::after {
+    top: auto;
+    right: 30px;
+    bottom: -7px;
+    transform: rotate(45deg);
+  }
+
   .akilio-launcher {
     right: 16px;
     bottom: 16px;

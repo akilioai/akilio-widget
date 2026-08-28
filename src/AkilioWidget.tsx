@@ -2,7 +2,14 @@
 
 import clsx from 'clsx';
 import type { CSSProperties } from 'react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { Launcher } from './components/Launcher';
@@ -169,6 +176,7 @@ function AkilioWidgetContent({
   defaultOpen = false,
   open: controlledOpen,
   launcher = 'default',
+  launcherPosition = 'bottom-right',
   persistOpenState = true,
   enableTour = true,
   tourDelayMs = 3000,
@@ -199,6 +207,7 @@ function AkilioWidgetContent({
   onError,
 }: AkilioWidgetProps) {
   const chatPanelRef = useRef<ChatPanelHandle | null>(null);
+  const panelId = `akilio-chat-panel-${useId().replace(/:/g, '')}`;
   const { prepare: prepareResponseSound, play: playResponseSound } =
     useResponseSound(enableResponseSound, responseSoundVolume);
   const typingRef = useRef<{
@@ -275,14 +284,16 @@ function AkilioWidgetContent({
   );
 
   const inline = mode === 'inline';
-  const floatingPopup = mode === 'floating';
+  const edgeDrawer =
+    !inline && launcherPosition === 'right-middle' && isDesktop;
+  const floatingPopup = mode === 'floating' && !edgeDrawer;
   const legacySidePanel = mode === 'hybrid' || mode === 'side-panel';
   const desktopPanel =
     !inline && (mode === 'side-panel' || (mode === 'hybrid' && isDesktop));
   const drawerPanel =
     !inline &&
     !floatingPopup &&
-    (mode === 'drawer' || (mode === 'hybrid' && !isDesktop));
+    (edgeDrawer || mode === 'drawer' || (mode === 'hybrid' && !isDesktop));
   const uncontrolledOpen = persistOpenState
     ? storedOpen === 'true' || openState
     : openState;
@@ -990,6 +1001,8 @@ function AkilioWidgetContent({
               : 'drawer'
       }
       data-akilio-color-mode={effectiveColorMode}
+      data-akilio-launcher-position={launcherPosition}
+      data-akilio-open={panelOpen ? 'true' : 'false'}
     >
       {!inline && launcher === 'default' && (
         <>
@@ -1013,6 +1026,8 @@ function AkilioWidgetContent({
             }}
             showBranding={displayAkilioBranding}
             primaryColor={styleVars['--akilio-primary'] || undefined}
+            open={panelOpen}
+            controlsId={panelId}
           />
         </>
       )}
@@ -1027,6 +1042,7 @@ function AkilioWidgetContent({
       )}
       <ChatPanel
         ref={chatPanelRef}
+        panelId={panelId}
         open={panelOpen}
         isDesktop={desktopPanel}
         inline={inline}

@@ -26,6 +26,9 @@
 
 ## Unreleased
 
+- Add bottom-left and vertical right-middle launcher positions. The
+  right-middle edge tab opens a full-height desktop drawer and falls back to
+  the compact mobile launcher on small screens.
 - Add an opt-in, dependency-free final-response notification chime with a
   configurable volume and standalone data attributes.
 - Read public runtime chat capabilities and expose supported widget intent

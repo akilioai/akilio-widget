@@ -48,7 +48,7 @@ function App() {
         })}
         assistantMode={'knowledge'}
         streaming={false}
-        enableResponseSound
+        launcherPosition={'bottom-left'}
       />
     </main>
   );

@@ -4,6 +4,10 @@ import type { AkilioResolvedCopy } from './lib/copy';
 export type AkilioMode =
   'floating' | 'inline' | 'side-panel' | 'drawer' | 'hybrid';
 export type AkilioColorMode = 'light' | 'dark' | 'system';
+export type AkilioLauncherPosition =
+  | 'bottom-right'
+  | 'bottom-left'
+  | 'right-middle';
 export type AkilioLocale = string;
 export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
@@ -452,6 +456,8 @@ export interface AkilioWidgetProps {
   open?: boolean;
   /** Built-in launcher, no launcher, or a custom React launcher renderer. */
   launcher?: AkilioLauncher;
+  /** Position of the built-in launcher. right-middle opens a desktop drawer. */
+  launcherPosition?: AkilioLauncherPosition;
   persistOpenState?: boolean;
   /** Show a one-time, dependency-free coachmark beside the default launcher. */
   enableTour?: boolean;
@@ -492,6 +498,7 @@ export interface AkilioWidgetProps {
 }
 
 export interface ChatPanelProps {
+  panelId: string;
   open: boolean;
   isDesktop: boolean;
   inline: boolean;

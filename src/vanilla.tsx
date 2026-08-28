@@ -115,6 +115,9 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
       'shadow',
     defaultOpen: parseBoolean(dataset.defaultOpen),
     launcher: dataset.launcher === 'hidden' ? 'hidden' : 'default',
+    launcherPosition:
+      (dataset.launcherPosition as AkilioWidgetProps['launcherPosition']) ||
+      'bottom-right',
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
     tourDelayMs: dataset.tourDelayMs

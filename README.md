@@ -56,6 +56,26 @@ prepared when the visitor sends a question to comply with browser autoplay
 rules, plays only for successful final responses, downloads no audio file, and
 never blocks message delivery if audio is unavailable or denied.
 
+## Launcher position
+
+The built-in launcher defaults to the bottom-right corner. It can also be
+placed at the bottom-left or displayed as a vertical tab in the middle of the
+right viewport edge:
+
+```tsx
+<AkilioWidget
+  projectKey='your-project-key'
+  launcherPosition='right-middle'
+/>
+```
+
+Supported values are `bottom-right`, `bottom-left`, and `right-middle`. The
+`right-middle` position automatically opens a full-height right drawer on
+desktop, even when the configured mode is `floating`. On mobile it returns to
+the compact bottom-right launcher and the normal mobile presentation.
+
+The standalone equivalent is `data-launcher-position="right-middle"`.
+
 ## Server widget policy
 
 The public project configuration may include an authoritative `widget_policy`.

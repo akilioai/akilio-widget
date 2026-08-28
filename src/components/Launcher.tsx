@@ -6,11 +6,15 @@ export function Launcher({
   onClick,
   showBranding = true,
   primaryColor,
+  open,
+  controlsId,
 }: {
   label: string;
   onClick: () => void;
   showBranding?: boolean;
   primaryColor?: string;
+  open?: boolean;
+  controlsId?: string;
 }) {
   return (
     <button
@@ -18,6 +22,8 @@ export function Launcher({
       type='button'
       className='akilio-launcher'
       onClick={onClick}
+      aria-expanded={Boolean(open)}
+      aria-controls={controlsId}
     >
       <span>
         {showBranding ? (
