@@ -26,6 +26,8 @@
 
 ## Unreleased
 
+- Anchor floating panels above the bottom-left launcher when that position is
+  selected.
 - Add bottom-left and vertical right-middle launcher positions. The
   right-middle edge tab opens a full-height desktop drawer and falls back to
   the compact mobile launcher on small screens.

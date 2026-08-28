@@ -236,6 +236,13 @@
   pointer-events: auto;
 }
 
+.akilio-root[data-akilio-mode='floating'][data-akilio-launcher-position='bottom-left']
+  .akilio-panel {
+  right: auto;
+  left: 22px;
+  transform-origin: left bottom;
+}
+
 .akilio-panel-glow {
   position: absolute;
   inset: 0 0 auto 0;
@@ -1373,6 +1380,10 @@
 }
 
 @media (max-width: 640px) {
+  .akilio-root[data-akilio-launcher-position='bottom-left'] .akilio-launcher {
+    right: auto;
+    left: 14px;
+  }
   .akilio-launcher {
     right: 14px;
     bottom: max(14px, env(safe-area-inset-bottom));
@@ -1394,6 +1405,11 @@
     min-height: min(420px, calc(100dvh - 104px));
     border: 1px solid rgba(212, 212, 216, 0.9);
     border-radius: 18px;
+  }
+  .akilio-root[data-akilio-mode='floating'][data-akilio-launcher-position='bottom-left']
+    .akilio-panel {
+    right: auto;
+    left: 14px;
   }
   .akilio-panel-header {
     padding-top: max(10px, env(safe-area-inset-top));

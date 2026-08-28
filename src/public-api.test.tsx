@@ -465,6 +465,29 @@ describe('Akilio public API', () => {
     });
   });
 
+  it('anchors a floating panel above the bottom-left launcher', async () => {
+    installFetch();
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        mode='floating'
+        launcherPosition='bottom-left'
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+      />
+    );
+
+    const root = view.container.querySelector('.akilio-root')!;
+    expect(root.getAttribute('data-akilio-mode')).toBe('floating');
+    expect(root.getAttribute('data-akilio-launcher-position')).toBe(
+      'bottom-left'
+    );
+    expect(view.container.querySelector('.akilio-panel')).not.toBeNull();
+  });
+
   it('shows, persists, and manually replays the dependency-free coachmark', async () => {
     installFetch();
     const renderCoachmark = () =>
