@@ -8,6 +8,7 @@ import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
 import { useIsDesktop } from './hooks/responsive';
+import { useResponseSound } from './hooks/response-sound';
 import {
   MAX_AKILIO_HISTORY_MESSAGES, safeJsonParse,
   useLocalMessages,
@@ -163,6 +164,8 @@ function AkilioWidgetContent({
   allowColorModeToggle = true,
   showAkilioBranding = true,
   streaming = true,
+  enableResponseSound = false,
+  responseSoundVolume = 0.22,
   defaultOpen = false,
   open: controlledOpen,
   launcher = 'default',
@@ -196,6 +199,8 @@ function AkilioWidgetContent({
   onError,
 }: AkilioWidgetProps) {
   const chatPanelRef = useRef<ChatPanelHandle | null>(null);
+  const { prepare: prepareResponseSound, play: playResponseSound } =
+    useResponseSound(enableResponseSound, responseSoundVolume);
   const typingRef = useRef<{
     id: number;
     reject: (error: AkilioPublicApiError) => void;
@@ -560,6 +565,7 @@ function AkilioWidgetContent({
       if (effectiveRequireConsent && !consentGranted) {
         throw publicApiError('INVALID_QUESTION', 'Privacy consent is required');
       }
+      prepareResponseSound();
       const context = getCurrentPageContext(pageContext);
       const userMessage: AkilioChatMessage = {
         id: createMessageId(),
@@ -645,6 +651,7 @@ function AkilioWidgetContent({
         );
         onMessage?.(assistantMessage);
         dispatchAkilioEvent('answer-complete', { response });
+        playResponseSound();
         return response;
       } catch (error) {
         const err =
@@ -693,6 +700,8 @@ function AkilioWidgetContent({
       onError,
       onMessage,
       pageContext,
+      playResponseSound,
+      prepareResponseSound,
       productArea,
       projectKey,
       setConversationId,

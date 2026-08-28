@@ -37,6 +37,25 @@ citations, products, and suggestions).
 Use `streaming={false}` or `data-streaming="false"` to use `POST /api/v1/chat/`
 for compatibility with an older backend or proxy.
 
+## Response notification sound
+
+An optional dependency-free chime can notify visitors when the final response
+arrives, including while the browser tab is in the background:
+
+```tsx
+<AkilioWidget
+  projectKey='your-project-key'
+  enableResponseSound
+  responseSoundVolume={0.22}
+/>
+```
+
+Standalone scripts use `data-enable-response-sound="true"` and optionally
+`data-response-sound-volume="0.22"`. The sound is disabled by default. It is
+prepared when the visitor sends a question to comply with browser autoplay
+rules, plays only for successful final responses, downloads no audio file, and
+never blocks message delivery if audio is unavailable or denied.
+
 ## Server widget policy
 
 The public project configuration may include an authoritative `widget_policy`.

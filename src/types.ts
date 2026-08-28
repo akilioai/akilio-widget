@@ -441,6 +441,10 @@ export interface AkilioWidgetProps {
   showAkilioBranding?: boolean;
   /** Use the authenticated SSE chat endpoint. Set false for synchronous compatibility. */
   streaming?: boolean;
+  /** Play a short notification chime after a successful final response. */
+  enableResponseSound?: boolean;
+  /** Notification volume from 0 to 1. Defaults to 0.22. */
+  responseSoundVolume?: number;
   /** Isolate widget CSS from the host page. Shadow DOM is the safest default. */
   styleIsolation?: AkilioStyleIsolation;
   defaultOpen?: boolean;

@@ -206,6 +206,51 @@ describe('Akilio public API', () => {
     expect(lifecycle).toEqual(names);
   });
 
+  it('plays the opt-in notification chime after the final response', async () => {
+    const oscillatorStart = vi.fn();
+    class MockAudioContext {
+      state = 'running';
+      currentTime = 1;
+      destination = {};
+      resume = vi.fn(async () => {});
+      close = vi.fn(async () => {});
+      createGain = () => ({
+        gain: {
+          setValueAtTime: vi.fn(),
+          exponentialRampToValueAtTime: vi.fn(),
+        },
+        connect: vi.fn(),
+      });
+      createOscillator = () => ({
+        type: 'sine',
+        frequency: { setValueAtTime: vi.fn() },
+        connect: vi.fn(),
+        start: oscillatorStart,
+        stop: vi.fn(),
+      });
+    }
+    vi.stubGlobal('AudioContext', MockAudioContext);
+    installFetch();
+    render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        enableTour={false}
+        enableResponseSound
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+      />
+    );
+    await waitFor(() =>
+      expect(window.AkilioWidget?.getState().ready).toBe(true)
+    );
+
+    await act(() => window.AkilioWidget!.ask('Notify me'));
+
+    expect(oscillatorStart).toHaveBeenCalledTimes(2);
+  });
+
   it('ask fills and submits, empty submit is stable, and unavailable SSE falls back', async () => {
     const { fetchMock } = installFetch({ streamStatus: 404 });
     await mountWidget();

@@ -48,6 +48,7 @@ function App() {
         })}
         assistantMode={'knowledge'}
         streaming={false}
+        enableResponseSound
       />
     </main>
   );

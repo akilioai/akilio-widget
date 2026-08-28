@@ -106,6 +106,10 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
     showAkilioBranding: parseBoolean(dataset.showAkilioBranding, true),
     streaming: parseBoolean(dataset.streaming, true),
+    enableResponseSound: parseBoolean(dataset.enableResponseSound, false),
+    responseSoundVolume: dataset.responseSoundVolume
+      ? Math.min(1, Math.max(0, Number(dataset.responseSoundVolume) || 0))
+      : undefined,
     styleIsolation:
       (dataset.styleIsolation as AkilioWidgetProps['styleIsolation']) ||
       'shadow',

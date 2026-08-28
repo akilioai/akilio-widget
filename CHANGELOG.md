@@ -26,6 +26,8 @@
 
 ## Unreleased
 
+- Add an opt-in, dependency-free final-response notification chime with a
+  configurable volume and standalone data attributes.
 - Read public runtime chat capabilities and expose supported widget intent
   actions, including an explicit, requirement-aware `summarize_page` action.
 - Added a dependency-free, one-time launcher coachmark using the existing `enableTour` option.
