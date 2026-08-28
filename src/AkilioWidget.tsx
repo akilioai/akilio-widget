@@ -216,6 +216,7 @@ function AkilioWidgetContent({
     timer?: number;
   } | null>(null);
   const typingSequenceRef = useRef(0);
+  const feedbackRequestsRef = useRef(new Set<string>());
   const publicStateRef = useRef({
     open: false,
     busy: false,
@@ -242,6 +243,9 @@ function AkilioWidgetContent({
   });
   const [streamingMessage, setStreamingMessage] =
     useState<AkilioChatMessage | null>(null);
+  const [feedbackPending, setFeedbackPending] = useState<
+    Record<string, AkilioFeedbackRating | undefined>
+  >({});
   const [messages, setMessages] = useLocalMessages({
     enabled: enableLocalHistory,
     projectKey,
@@ -557,6 +561,8 @@ function AkilioWidgetContent({
   const clearHistory = useCallback(() => {
     setMessages([]);
     setConversationId('');
+    feedbackRequestsRef.current.clear();
+    setFeedbackPending({});
   }, [setConversationId, setMessages]);
   const submit = useCallback(
     async (
@@ -932,11 +938,9 @@ function AkilioWidgetContent({
   const sendFeedback = useCallback(
     async (message: AkilioChatMessage, rating: AkilioFeedbackRating) => {
       if (!message.backendMessageId) return;
-      setMessages((current) =>
-        current.map((item) =>
-          item.id === message.id ? { ...item, feedback: rating } : item
-        )
-      );
+      if (feedbackRequestsRef.current.has(message.id)) return;
+      feedbackRequestsRef.current.add(message.id);
+      setFeedbackPending((current) => ({ ...current, [message.id]: rating }));
       try {
         await client.sendFeedback({
           projectKey,
@@ -949,10 +953,22 @@ function AkilioWidgetContent({
             page: getCurrentPageContext(pageContext),
           },
         });
+        setMessages((current) =>
+          current.map((item) =>
+            item.id === message.id ? { ...item, feedback: rating } : item
+          )
+        );
       } catch (error) {
         onError?.(
           error instanceof Error ? error : new Error('Feedback request failed')
         );
+      } finally {
+        feedbackRequestsRef.current.delete(message.id);
+        setFeedbackPending((current) => {
+          const next = { ...current };
+          delete next[message.id];
+          return next;
+        });
       }
     },
     [
@@ -1059,6 +1075,7 @@ function AkilioWidgetContent({
             : copy.description,
         }}
         messages={displayedMessages}
+        feedbackPending={feedbackPending}
         streamingMessage={streamingMessage}
         loading={loading}
         loadingLabel={

@@ -10,6 +10,7 @@ const MessageList = memo(function MessageList({
   onProductClick,
   onSuggestion,
   primaryColor,
+  feedbackPending,
 }: Pick<
   ChatPanelProps,
   | 'messages'
@@ -19,6 +20,7 @@ const MessageList = memo(function MessageList({
   | 'onProductClick'
   | 'onSuggestion'
   | 'primaryColor'
+  | 'feedbackPending'
 >) {
   return (
     <>
@@ -32,6 +34,7 @@ const MessageList = memo(function MessageList({
           onProductClick={onProductClick}
           onSuggestion={onSuggestion}
           primaryColor={primaryColor}
+          feedbackPending={feedbackPending[message.id]}
         />
       ))}
     </>

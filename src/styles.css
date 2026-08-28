@@ -721,6 +721,33 @@
   color: var(--akilio-primary);
 }
 
+.akilio-feedback button:disabled {
+  cursor: wait;
+  opacity: 0.62;
+}
+
+.akilio-feedback .akilio-feedback-pending {
+  border-color: color-mix(in srgb, var(--akilio-primary) 35%, #d4d4d8);
+  color: var(--akilio-primary);
+  opacity: 1;
+}
+
+.akilio-feedback-spinner {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 2px solid color-mix(in srgb, var(--akilio-primary) 24%, transparent);
+  border-top-color: currentColor;
+  border-radius: 999px;
+  animation: akilio-feedback-spin 650ms linear infinite;
+}
+
+@keyframes akilio-feedback-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .akilio-feedback svg {
   width: 14px;
   height: 14px;

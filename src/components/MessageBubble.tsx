@@ -34,6 +34,7 @@ interface MessageBubbleProps {
     variant?: AkilioProductVariant
   ) => void;
   primaryColor?: string;
+  feedbackPending?: AkilioFeedbackRating;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -44,6 +45,7 @@ export const MessageBubble = memo(function MessageBubble({
   onProductClick,
   onSuggestion,
   primaryColor,
+  feedbackPending,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
@@ -139,29 +141,50 @@ export const MessageBubble = memo(function MessageBubble({
         )}
 
         {!isUser && !message.error && message.backendMessageId && (
-          <div className='akilio-feedback'>
+          <div
+            className='akilio-feedback'
+            aria-busy={feedbackPending ? 'true' : undefined}
+          >
             <span>
-              {message.feedback ? copy.feedbackThanks : copy.feedbackQuestion}
+              {feedbackPending
+                ? copy.feedbackSending
+                : message.feedback
+                  ? copy.feedbackThanks
+                  : copy.feedbackQuestion}
             </span>
             <button
               type='button'
               className={clsx(
-                message.feedback === 'up' && 'akilio-feedback-active'
+                message.feedback === 'up' && 'akilio-feedback-active',
+                feedbackPending === 'up' && 'akilio-feedback-pending'
               )}
               onClick={() => onFeedback?.(message, 'up')}
               aria-label={copy.voteUp}
+              aria-pressed={message.feedback === 'up'}
+              disabled={Boolean(feedbackPending)}
             >
-              <ThumbsUpIcon />
+              {feedbackPending === 'up' ? (
+                <i className='akilio-feedback-spinner' aria-hidden='true' />
+              ) : (
+                <ThumbsUpIcon />
+              )}
             </button>
             <button
               type='button'
               className={clsx(
-                message.feedback === 'down' && 'akilio-feedback-active'
+                message.feedback === 'down' && 'akilio-feedback-active',
+                feedbackPending === 'down' && 'akilio-feedback-pending'
               )}
               onClick={() => onFeedback?.(message, 'down')}
               aria-label={copy.voteDown}
+              aria-pressed={message.feedback === 'down'}
+              disabled={Boolean(feedbackPending)}
             >
-              <ThumbsDownIcon />
+              {feedbackPending === 'down' ? (
+                <i className='akilio-feedback-spinner' aria-hidden='true' />
+              ) : (
+                <ThumbsDownIcon />
+              )}
             </button>
           </div>
         )}

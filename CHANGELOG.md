@@ -26,6 +26,8 @@
 
 ## Unreleased
 
+- Show a per-message loading indicator while feedback is being submitted,
+  prevent duplicate votes, and restore feedback controls after failures.
 - Anchor floating panels above the bottom-left launcher when that position is
   selected.
 - Add bottom-left and vertical right-middle launcher positions. The

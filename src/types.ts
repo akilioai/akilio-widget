@@ -372,6 +372,7 @@ export interface AkilioCopyOverrides {
   online?: string;
   feedbackQuestion?: string;
   feedbackThanks?: string;
+  feedbackSending?: string;
   voteUp?: string;
   voteDown?: string;
   requestFailed?: string;
@@ -510,6 +511,7 @@ export interface ChatPanelProps {
   copy: AkilioResolvedCopy;
   locale: string;
   messages: AkilioChatMessage[];
+  feedbackPending: Record<string, AkilioFeedbackRating | undefined>;
   streamingMessage?: AkilioChatMessage | null;
   loading: boolean;
   loadingLabel?: string;

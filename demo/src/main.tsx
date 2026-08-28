@@ -48,7 +48,7 @@ function App() {
         })}
         assistantMode={'knowledge'}
         streaming={false}
-        launcherPosition={'bottom-left'}
+        launcherPosition={'bottom-right'}
       />
     </main>
   );

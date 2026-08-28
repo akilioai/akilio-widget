@@ -35,6 +35,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       copy,
       locale,
       messages,
+      feedbackPending,
       streamingMessage,
       loading,
       loadingLabel,
@@ -190,6 +191,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onProductClick={onProductClick}
               onSuggestion={onSuggestion}
               primaryColor={primaryColor}
+              feedbackPending={feedbackPending}
             />
           )}
           {streamingMessage && (
@@ -201,6 +203,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onProductClick={onProductClick}
               onSuggestion={onSuggestion}
               primaryColor={primaryColor}
+              feedbackPending={feedbackPending[streamingMessage.id]}
             />
           )}
           {loading && !streamingMessage && (

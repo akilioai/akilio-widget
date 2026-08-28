@@ -41,6 +41,7 @@ function streamResponse(
 function installFetch(
   options: {
     delayed?: boolean;
+    delayedFeedback?: boolean;
     streamStatus?: number;
     widgetPolicy?: AkilioWidgetPolicy;
     capabilities?: AkilioProjectConfig['capabilities'];
@@ -50,6 +51,10 @@ function installFetch(
   let release: (() => void) | undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
+  });
+  let releaseFeedback: (() => void) | undefined;
+  const feedbackGate = new Promise<void>((resolve) => {
+    releaseFeedback = resolve;
   });
   const fetchMock = vi.fn(
     async (input: RequestInfo | URL, _init?: RequestInit) => {
@@ -85,11 +90,19 @@ function installFetch(
           sources: [],
         });
       }
+      if (url.includes('/feedback/')) {
+        if (options.delayedFeedback) await feedbackGate;
+        return json({ ok: true, feedback_id: 'feedback-1' });
+      }
       throw new Error(`Unexpected request: ${url}`);
     }
   );
   vi.stubGlobal('fetch', fetchMock);
-  return { fetchMock, release: () => release?.() };
+  return {
+    fetchMock,
+    release: () => release?.(),
+    releaseFeedback: () => releaseFeedback?.(),
+  };
 }
 
 async function mountWidget() {
@@ -249,6 +262,41 @@ describe('Akilio public API', () => {
     await act(() => window.AkilioWidget!.ask('Notify me'));
 
     expect(oscillatorStart).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows feedback progress and prevents duplicate votes', async () => {
+    const network = installFetch({ delayedFeedback: true });
+    const view = await mountWidget();
+    await act(() => window.AkilioWidget!.ask('Can you help?'));
+    const useful = view.container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Useful"]'
+    )!;
+    const notUseful = view.container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Not useful"]'
+    )!;
+
+    fireEvent.click(useful);
+
+    await waitFor(() => {
+      expect(useful.disabled).toBe(true);
+      expect(notUseful.disabled).toBe(true);
+      expect(useful.querySelector('.akilio-feedback-spinner')).not.toBeNull();
+      expect(view.container.textContent).toContain('Sending feedback...');
+    });
+    fireEvent.click(notUseful);
+    expect(
+      network.fetchMock.mock.calls.filter(([input]) =>
+        String(input).includes('/feedback/')
+      )
+    ).toHaveLength(1);
+
+    network.releaseFeedback();
+
+    await waitFor(() => {
+      expect(view.container.textContent).toContain('Thanks for your feedback.');
+      expect(useful.disabled).toBe(false);
+      expect(useful.getAttribute('aria-pressed')).toBe('true');
+    });
   });
 
   it('ask fills and submits, empty submit is stable, and unavailable SSE falls back', async () => {
