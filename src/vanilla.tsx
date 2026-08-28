@@ -118,6 +118,24 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     launcherPosition:
       (dataset.launcherPosition as AkilioWidgetProps['launcherPosition']) ||
       'bottom-right',
+    contextualPrompt:
+      dataset.contextualPrompt !== undefined
+        ? {
+            enabled: parseBoolean(dataset.contextualPrompt),
+            trigger: 'near-page-end',
+            threshold: dataset.contextualPromptThreshold
+              ? Math.min(
+                  2000,
+                  Math.max(0, Number(dataset.contextualPromptThreshold) || 0)
+                )
+              : undefined,
+            placeholder: dataset.contextualPromptPlaceholder || undefined,
+            dismissible: parseBoolean(
+              dataset.contextualPromptDismissible,
+              true
+            ),
+          }
+        : undefined,
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
     enableTour: parseBoolean(dataset.enableTour, true),
     tourDelayMs: dataset.tourDelayMs

@@ -12,9 +12,11 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
+import { ContextualPrompt } from './components/ContextualPrompt';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
 import { useIsDesktop } from './hooks/responsive';
+import { useNearPageEnd } from './hooks/page-end';
 import { useResponseSound } from './hooks/response-sound';
 import {
   MAX_AKILIO_HISTORY_MESSAGES, safeJsonParse,
@@ -177,6 +179,7 @@ function AkilioWidgetContent({
   open: controlledOpen,
   launcher = 'default',
   launcherPosition = 'bottom-right',
+  contextualPrompt = false,
   persistOpenState = true,
   enableTour = true,
   tourDelayMs = 3000,
@@ -288,6 +291,21 @@ function AkilioWidgetContent({
   );
 
   const inline = mode === 'inline';
+  const contextualPromptOptions =
+    typeof contextualPrompt === 'boolean'
+      ? { enabled: contextualPrompt }
+      : contextualPrompt;
+  const contextualPromptEnabled = contextualPromptOptions?.enabled === true;
+  const contextualPromptThreshold = Math.min(
+    2000,
+    Math.max(0, Number(contextualPromptOptions?.threshold ?? 320) || 0)
+  );
+  const nearPageEnd = useNearPageEnd(
+    contextualPromptEnabled && !inline,
+    contextualPromptThreshold
+  );
+  const [contextualPromptDismissed, setContextualPromptDismissed] =
+    useState(false);
   const edgeDrawer =
     !inline && launcherPosition === 'right-middle' && isDesktop;
   const floatingPopup = mode === 'floating' && !edgeDrawer;
@@ -1002,6 +1020,25 @@ function AkilioWidgetContent({
     return [{ intent: 'summarize_page' as const, label: copy.summarizePage }];
   }, [copy.summarizePage, pageContext, projectConfig?.capabilities]);
 
+  const submitContextualQuestion = useCallback(
+    async (question: string) => {
+      setContextualPromptDismissed(true);
+      dismissCoachmark();
+      setOpen(true);
+      await submit(question);
+    },
+    [dismissCoachmark, setOpen, submit]
+  );
+
+  const showContextualPrompt =
+    contextualPromptEnabled &&
+    nearPageEnd &&
+    !contextualPromptDismissed &&
+    !panelOpen &&
+    !loading &&
+    widgetAvailable &&
+    (!effectiveRequireConsent || consentGranted);
+
   return (
     <div
       ref={setWidgetRoot}
@@ -1020,6 +1057,17 @@ function AkilioWidgetContent({
       data-akilio-launcher-position={launcherPosition}
       data-akilio-open={panelOpen ? 'true' : 'false'}
     >
+      {showContextualPrompt && (
+        <ContextualPrompt
+          placeholder={
+            contextualPromptOptions?.placeholder || copy.contextualPlaceholder
+          }
+          dismissLabel={copy.contextualDismiss}
+          dismissible={contextualPromptOptions?.dismissible !== false}
+          onDismiss={() => setContextualPromptDismissed(true)}
+          onSubmit={submitContextualQuestion}
+        />
+      )}
       {!inline && launcher === 'default' && (
         <>
           {coachmarkVisible && (

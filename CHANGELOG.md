@@ -26,6 +26,10 @@
 
 ## Unreleased
 
+- Keep contextual-prompt focus styling on the rounded container instead of the
+  inner text input.
+- Add an opt-in page-end contextual question prompt for documentation pages;
+  submissions open the main chat and use the existing authenticated stream.
 - Show a per-message loading indicator while feedback is being submitted,
   prevent duplicate votes, and restore feedback controls after failures.
 - Anchor floating panels above the bottom-left launcher when that position is

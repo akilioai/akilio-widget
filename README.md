@@ -76,6 +76,35 @@ the compact bottom-right launcher and the normal mobile presentation.
 
 The standalone equivalent is `data-launcher-position="right-middle"`.
 
+## Page-end contextual prompt
+
+Documentation pages can show a compact “Ask about this page” input when the
+reader approaches the end of the document:
+
+```tsx
+<AkilioWidget
+  projectKey='your-project-key'
+  contextualPrompt={{
+    enabled: true,
+    trigger: 'near-page-end',
+    threshold: 320,
+    placeholder: 'Ask a question about this page...',
+    dismissible: true,
+  }}
+/>
+```
+
+Submitting opens the main chat and sends the question through its normal
+authenticated streaming flow with the current page URL and title. The prompt
+does not steal focus, stays hidden while chat is open, supports Escape and a
+dismiss button, and does not appear before required privacy consent is granted.
+It uses an `IntersectionObserver` end marker with a scroll fallback.
+
+Standalone attributes are `data-contextual-prompt="true"`,
+`data-contextual-prompt-threshold="320"`,
+`data-contextual-prompt-placeholder="Ask about this page..."`, and
+`data-contextual-prompt-dismissible="true"`.
+
 ## Server widget policy
 
 The public project configuration may include an authoritative `widget_policy`.

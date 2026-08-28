@@ -536,6 +536,62 @@ describe('Akilio public API', () => {
     expect(view.container.querySelector('.akilio-panel')).not.toBeNull();
   });
 
+  it('reveals the page-end prompt and continues the question in chat', async () => {
+    let intersectionCallback:
+      | ((entries: IntersectionObserverEntry[]) => void)
+      | undefined;
+    class MockIntersectionObserver {
+      constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
+        intersectionCallback = callback;
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+    }
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const { fetchMock } = installFetch();
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        contextualPrompt={{ enabled: true, threshold: 320 }}
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+      />
+    );
+    await waitFor(() => expect(intersectionCallback).toBeDefined());
+
+    act(() => intersectionCallback?.([{ isIntersecting: true } as IntersectionObserverEntry]));
+
+    const input = await waitFor(() => {
+      const element = view.container.querySelector<HTMLInputElement>(
+        '.akilio-contextual-prompt input'
+      );
+      expect(element).not.toBeNull();
+      return element!;
+    });
+    fireEvent.change(input, { target: { value: 'Explain this section' } });
+    fireEvent.click(
+      view.container.querySelector('.akilio-contextual-submit')!
+    );
+
+    await waitFor(() => {
+      expect(
+        view.container.querySelector('.akilio-panel--open')
+      ).not.toBeNull();
+      expect(view.container.querySelector('.akilio-contextual-prompt')).toBeNull();
+      const streamCall = fetchMock.mock.calls.find(([request]) =>
+        String(request).includes('/chat/stream/')
+      );
+      const body = JSON.parse(
+        String((streamCall?.[1] as RequestInit | undefined)?.body)
+      );
+      expect(body.message).toBe('Explain this section');
+      expect(body.page.url).toBeTruthy();
+    });
+  });
+
   it('shows, persists, and manually replays the dependency-free coachmark', async () => {
     installFetch();
     const renderCoachmark = () =>

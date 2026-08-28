@@ -373,6 +373,8 @@ export interface AkilioCopyOverrides {
   feedbackQuestion?: string;
   feedbackThanks?: string;
   feedbackSending?: string;
+  contextualPlaceholder?: string;
+  contextualDismiss?: string;
   voteUp?: string;
   voteDown?: string;
   requestFailed?: string;
@@ -414,6 +416,15 @@ export type AkilioLauncher =
   'default' | 'hidden' | ((controls: AkilioLauncherRenderProps) => ReactNode);
 
 export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
+
+export interface AkilioContextualPromptOptions {
+  enabled?: boolean;
+  trigger?: 'near-page-end';
+  /** Distance from the document end that reveals the prompt. Defaults to 320px. */
+  threshold?: number;
+  placeholder?: string;
+  dismissible?: boolean;
+}
 
 export type IntegrationType =
   | 'shopify'
@@ -459,6 +470,8 @@ export interface AkilioWidgetProps {
   launcher?: AkilioLauncher;
   /** Position of the built-in launcher. right-middle opens a desktop drawer. */
   launcherPosition?: AkilioLauncherPosition;
+  /** Show a question prompt as the reader approaches the end of the page. */
+  contextualPrompt?: boolean | AkilioContextualPromptOptions;
   persistOpenState?: boolean;
   /** Show a one-time, dependency-free coachmark beside the default launcher. */
   enableTour?: boolean;
