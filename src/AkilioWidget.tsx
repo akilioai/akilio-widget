@@ -18,6 +18,7 @@ import { resolveCopy } from './lib/copy';
 import widgetCss from './styles.css?inline';
 import {
   AkilioChatMessage,
+  AkilioChatRequest,
   AkilioChatResponse,
   AkilioCommerceCapability,
   AkilioDraftOptions,
@@ -542,7 +543,10 @@ function AkilioWidgetContent({
     setConversationId('');
   }, [setConversationId, setMessages]);
   const submit = useCallback(
-    async (trimmed: string): Promise<AkilioChatResponse> => {
+    async (
+      trimmed: string,
+      intent?: AkilioChatRequest['intent']
+    ): Promise<AkilioChatResponse> => {
       if (!trimmed)
         throw publicApiError('INVALID_QUESTION', 'Question is empty');
       if (!widgetAvailable) {
@@ -580,6 +584,7 @@ function AkilioWidgetContent({
           project_key: projectKey,
           conversation_id: conversationId || undefined,
           message: trimmed,
+          intent,
           locale,
           channel: channel || context.channel || 'docs',
           audience: audience || context.audience,
@@ -942,6 +947,25 @@ function AkilioWidgetContent({
     ]
   );
 
+  const intentActions = useMemo(() => {
+    const context = getCurrentPageContext(pageContext);
+    const requirementsSatisfied = (requirements: string[]) =>
+      requirements.every((requirement) => {
+        if (requirement === 'page.url') return Boolean(context.url);
+        return false;
+      });
+    const summarize = projectConfig?.capabilities?.chat?.intents?.find(
+      (capability) => capability.code === 'summarize_page'
+    );
+    if (
+      !summarize?.enabled ||
+      !summarize.surfaces.includes('widget') ||
+      !requirementsSatisfied(summarize.requirements)
+    )
+      return [];
+    return [{ intent: 'summarize_page' as const, label: copy.summarizePage }];
+  }, [copy.summarizePage, pageContext, projectConfig?.capabilities]);
+
   return (
     <div
       ref={setWidgetRoot}
@@ -1050,6 +1074,10 @@ function AkilioWidgetContent({
         onProductClick={handleProductClick}
         onSuggestion={(suggestion) =>
           void submit(suggestion).catch(() => undefined)
+        }
+        intentActions={intentActions}
+        onIntentAction={(intent, label) =>
+          void submit(label, intent).catch(() => undefined)
         }
         primaryColor={styleVars['--akilio-primary'] || undefined}
         slug={projectConfig?.slug}

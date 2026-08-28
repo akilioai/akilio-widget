@@ -9,7 +9,11 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AkilioWidget } from './AkilioWidget';
-import type { AkilioPublicApiError, AkilioWidgetPolicy } from './types';
+import type {
+  AkilioProjectConfig,
+  AkilioPublicApiError,
+  AkilioWidgetPolicy,
+} from './types';
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -39,6 +43,7 @@ function installFetch(
     delayed?: boolean;
     streamStatus?: number;
     widgetPolicy?: AkilioWidgetPolicy;
+    capabilities?: AkilioProjectConfig['capabilities'];
     finalOverrides?: Record<string, unknown>;
   } = {}
 ) {
@@ -61,6 +66,7 @@ function installFetch(
           default_language: 'en',
           supported_languages: ['en'],
           widget_policy: options.widgetPolicy,
+          capabilities: options.capabilities,
         });
       }
       if (url.includes('/widget-token/'))
@@ -298,6 +304,53 @@ describe('Akilio public API', () => {
       )?.textContent;
       expect(branding).toContain('Powered by Akilio');
       expect(branding).toContain('AI content may be inaccurate or incomplete.');
+    });
+  });
+
+  it('exposes supported widget intents and sends the selected intent', async () => {
+    const { fetchMock } = installFetch({
+      capabilities: {
+        chat: {
+          intents_schema_version: '1',
+          default_intent: 'answer',
+          intents: [
+            {
+              code: 'answer',
+              enabled: true,
+              requirements: [],
+              surfaces: ['widget', 'public_api'],
+            },
+            {
+              code: 'summarize_page',
+              enabled: true,
+              requirements: ['page.url'],
+              surfaces: ['widget'],
+            },
+          ],
+        },
+      },
+    });
+    const view = await mountWidget();
+    const action = await waitFor(() => {
+      const element = view.container.querySelector<HTMLButtonElement>(
+        '[data-akilio-intent="summarize_page"]'
+      );
+      expect(element).not.toBeNull();
+      return element!;
+    });
+
+    fireEvent.click(action);
+
+    await waitFor(() => {
+      const streamCall = fetchMock.mock.calls.find(([input]) =>
+        String(input).includes('/chat/stream/')
+      );
+      expect(streamCall).toBeDefined();
+      const body = JSON.parse(
+        String((streamCall?.[1] as RequestInit | undefined)?.body)
+      );
+      expect(body.intent).toBe('summarize_page');
+      expect(body.page.url).toBeTruthy();
     });
   });
 

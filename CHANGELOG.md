@@ -26,6 +26,8 @@
 
 ## Unreleased
 
+- Read public runtime chat capabilities and expose supported widget intent
+  actions, including an explicit, requirement-aware `summarize_page` action.
 - Added a dependency-free, one-time launcher coachmark using the existing `enableTour` option.
 - Added coachmark delay/version controls, persistent dismissal, Escape handling, and manual replay via `akilio:start-tour`.
 - Moved non-inline Shadow DOM widgets into the browser top layer with a maximum-z fallback.

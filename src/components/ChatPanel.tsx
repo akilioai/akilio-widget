@@ -51,6 +51,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onFeedback,
       onProductClick,
       onSuggestion,
+      intentActions,
+      onIntentAction,
       primaryColor,
       slug
     } = props;
@@ -174,6 +176,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               widgetAvailable={widgetAvailable}
               showBranding={showBranding}
               primaryColor={primaryColor}
+              intentActions={intentActions}
+              onIntentAction={onIntentAction}
             />
           ) : (
             <MessageList

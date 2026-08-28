@@ -55,6 +55,7 @@ export function resolveCopy(params: {
           'Posez une question à l’assistant pour trouver rapidement une réponse.',
         tourAction: 'Essayer',
         tourDismiss: 'Fermer cette aide',
+        summarizePage: 'Résumer cette page',
         privacyDefaultNotice:
           'Vos questions peuvent être enregistrées afin de fournir le service et améliorer sa qualité.',
         switchToLightMode: 'Passer au thème clair',
@@ -112,6 +113,7 @@ export function resolveCopy(params: {
           'Ask the assistant a question to quickly find the information you need.',
         tourAction: 'Try it',
         tourDismiss: 'Dismiss this tip',
+        summarizePage: 'Summarize this page',
         privacyDefaultNotice:
           'Your questions may be stored to provide the service and improve its quality.',
         switchToLightMode: 'Switch to light mode',
@@ -142,7 +144,9 @@ export function resolveCopy(params: {
       overrides.placeholder || config?.placeholder || base.placeholder,
     suggestions: config?.starter_questions?.length
       ? config.starter_questions
-      : base.suggestions,
+      : config?.capabilities?.chat
+        ? base.suggestions.slice(0, 3)
+        : base.suggestions,
     ...overrides,
   } as AkilioResolvedCopy;
 }

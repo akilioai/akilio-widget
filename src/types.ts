@@ -9,6 +9,8 @@ export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
 export type AkilioAssistantMode =
   'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
+export type AkilioChatIntent = 'answer' | 'summarize_page';
+export type AkilioCapabilitySurface = 'widget' | 'public_api';
 export type AkilioWidgetBranding =
   'akilio_required' | 'removable' | 'white_label';
 export type AkilioCommerceCapabilityType =
@@ -156,9 +158,27 @@ export interface AkilioProjectConfig {
   default_language: string;
   supported_languages: string[];
   widget_policy?: AkilioWidgetPolicy;
+  capabilities?: AkilioPublicRuntimeCapabilities;
   privacy_notice?: string;
   privacy_notice_url?: string;
   require_consent?: boolean;
+}
+
+export interface AkilioChatIntentCapability {
+  code: AkilioChatIntent | string;
+  enabled: boolean;
+  requirements: string[];
+  surfaces: AkilioCapabilitySurface[];
+}
+
+export interface AkilioChatIntentCatalog {
+  intents_schema_version: string;
+  default_intent: AkilioChatIntent | string;
+  intents: AkilioChatIntentCapability[];
+}
+
+export interface AkilioPublicRuntimeCapabilities {
+  chat: AkilioChatIntentCatalog;
 }
 
 export interface AkilioWidgetPolicy {
@@ -176,6 +196,8 @@ export interface AkilioChatRequest {
   project_key: string;
   conversation_id?: string;
   message: string;
+  /** Explicit action selected from the public config capability catalog. */
+  intent?: AkilioChatIntent;
   locale?: string;
   channel?: string;
   audience?: string;
@@ -207,6 +229,7 @@ export interface AkilioChatResponse {
   cost_usd?: string;
   commerce?: AkilioCommerceCapability | null;
   suggestions?: string[];
+  intent?: AkilioChatIntent;
   warnings?: string[];
   assistant_mode?: string;
   active_route?: string;
@@ -363,6 +386,7 @@ export interface AkilioCopyOverrides {
   tourMessage?: string;
   tourAction?: string;
   tourDismiss?: string;
+  summarizePage?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;
@@ -494,6 +518,8 @@ export interface ChatPanelProps {
     rating: AkilioFeedbackRating
   ) => void;
   onSuggestion: (suggestion: string) => void;
+  intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
+  onIntentAction: (intent: AkilioChatIntent, label: string) => void;
   onProductClick: (
     message: AkilioChatMessage,
     product: AkilioProduct,

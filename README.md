@@ -132,6 +132,16 @@ The coachmark stays inside the widget’s style boundary, does not darken or blo
 the host page, does not steal keyboard focus, and respects reduced-motion
 preferences.
 
+## Capability-driven chat actions
+
+The widget reads `capabilities.chat` from the public project configuration. An
+enabled `summarize_page` intent that supports the `widget` surface is shown as
+an explicit “Summarize this page” action when its `page.url` requirement is
+available. Selecting it sends `intent: "summarize_page"` and the current page
+context to the chat endpoint. Unsupported, disabled, wrong-surface, or
+unmet-requirement actions are not displayed. Older API responses without the
+capability catalog retain the previous suggestion behavior.
+
 Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes

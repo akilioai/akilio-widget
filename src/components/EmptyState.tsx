@@ -1,4 +1,5 @@
 import type { AkilioResolvedCopy } from '../lib/copy';
+import type { AkilioChatIntent } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { SparklesIcon } from './Icons';
 
@@ -8,12 +9,16 @@ function EmptyState({
   widgetAvailable,
   showBranding,
   primaryColor,
+  intentActions = [],
+  onIntentAction,
 }: {
   copy: AkilioResolvedCopy;
   onSuggestion: (suggestion: string) => void;
   widgetAvailable: boolean;
   showBranding: boolean;
   primaryColor?: string;
+  intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
+  onIntentAction: (intent: AkilioChatIntent, label: string) => void;
 }) {
   return (
     <div className='akilio-empty'>
@@ -35,6 +40,17 @@ function EmptyState({
               onClick={() => onSuggestion(suggestion)}
             >
               {suggestion}
+            </button>
+          ))}
+        {widgetAvailable &&
+          intentActions.map((action) => (
+            <button
+              key={action.intent}
+              type='button'
+              data-akilio-intent={action.intent}
+              onClick={() => onIntentAction(action.intent, action.label)}
+            >
+              {action.label}
             </button>
           ))}
       </div>
