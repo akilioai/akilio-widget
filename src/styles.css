@@ -1719,12 +1719,15 @@
 }
 .akilio-contact-options {
   display: grid;
+  grid-auto-rows: 1fr;
   gap: 7px;
 }
 .akilio-contact-options a {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  /*min-height: 72px;*/
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
   gap: 10px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -1733,14 +1736,22 @@
   padding: 9px 11px;
   text-decoration: none;
 }
+.akilio-contact-options strong {
+  align-self: flex-start;
+  text-align: left;
+}
 .akilio-contact-options a:hover {
   border-color: color-mix(in srgb, var(--akilio-primary) 40%, #e2e8f0);
   color: var(--akilio-primary);
 }
 .akilio-contact-options span {
+  align-self: flex-end;
+  max-width: 100%;
+  margin-top: auto;
   overflow: hidden;
   color: #64748b;
   font-size: 11px;
+  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

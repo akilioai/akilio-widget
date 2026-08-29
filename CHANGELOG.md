@@ -42,6 +42,8 @@ All notable changes to the Akilio widget are documented here.
 
 ### Changed
 
+- Redesigned contact-option cards with equal heights, top-left labels, and
+  bottom-right contact values.
 - Refined the contact-request form layout into full-width name and message
   rows with paired email/phone and contact-method/time rows; aligned select and
   input sizing and removed the duplicate input focus outline.
