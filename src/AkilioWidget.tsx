@@ -31,6 +31,9 @@ import {
   AkilioChatRequest,
   AkilioChatResponse,
   AkilioCommerceCapability,
+  AkilioContactRequest,
+  AkilioContactOption,
+  AkilioCustomerAction,
   AkilioDraftOptions,
   AkilioFeedbackRating,
   AkilioPageContext,
@@ -160,6 +163,10 @@ function mapBackendMessage(
     // costUsd: response.cost_usd,
     commerce: commerceEnabled ? response.commerce || null : null,
     suggestions: normalizeSuggestions(response.suggestions),
+    contactOptions: Array.isArray(response.contact_options)
+      ? response.contact_options
+      : [],
+    actions: Array.isArray(response.actions) ? response.actions : [],
     createdAt: nowIso(),
   };
 }
@@ -554,6 +561,31 @@ function AkilioWidgetContent({
                 return normalizeSuggestions(
                   metadata?.suggestions || structured?.suggestions
                 );
+              })(),
+              contactOptions: (() => {
+                const metadata = message.metadata as
+                  | Record<string, unknown>
+                  | undefined;
+                const structured = parseStructuredContent(
+                  message.structured_content
+                );
+                const options =
+                  metadata?.contact_options || structured?.contact_options;
+                return Array.isArray(options)
+                  ? (options as AkilioContactOption[])
+                  : [];
+              })(),
+              actions: (() => {
+                const metadata = message.metadata as
+                  | Record<string, unknown>
+                  | undefined;
+                const structured = parseStructuredContent(
+                  message.structured_content
+                );
+                const actions = metadata?.actions || structured?.actions;
+                return Array.isArray(actions)
+                  ? (actions as AkilioCustomerAction[])
+                  : [];
               })(),
               createdAt: message.created_at,
             }))
@@ -1001,6 +1033,12 @@ function AkilioWidgetContent({
     ]
   );
 
+  const sendContactRequest = useCallback(
+    (request: AkilioContactRequest) =>
+      client.sendContactRequest(projectKey, widgetSubject, request),
+    [client, projectKey, widgetSubject]
+  );
+
   const intentActions = useMemo(() => {
     const context = getCurrentPageContext(pageContext);
     const requirementsSatisfied = (requirements: string[]) =>
@@ -1008,17 +1046,19 @@ function AkilioWidgetContent({
         if (requirement === 'page.url') return Boolean(context.url);
         return false;
       });
-    const summarize = projectConfig?.capabilities?.chat?.intents?.find(
-      (capability) => capability.code === 'summarize_page'
-    );
-    if (
-      !summarize?.enabled ||
-      !summarize.surfaces.includes('widget') ||
-      !requirementsSatisfied(summarize.requirements)
-    )
-      return [];
-    return [{ intent: 'summarize_page' as const, label: copy.summarizePage }];
-  }, [copy.summarizePage, pageContext, projectConfig?.capabilities]);
+    const intents = projectConfig?.capabilities?.chat?.intents || [];
+    return [
+      { intent: 'summarize_page' as const, label: copy.summarizePage },
+      { intent: 'contact' as const, label: copy.contact },
+    ].filter((action) => {
+      const capability = intents.find((item) => item.code === action.intent);
+      return Boolean(
+        capability?.enabled &&
+          capability.surfaces.includes('widget') &&
+          requirementsSatisfied(capability.requirements)
+      );
+    });
+  }, [copy.contact, copy.summarizePage, pageContext, projectConfig?.capabilities]);
 
   const submitContextualQuestion = useCallback(
     async (question: string) => {
@@ -1161,6 +1201,10 @@ function AkilioWidgetContent({
         onSubmit={submit}
         onDraftChange={handleDraftChange}
         onFeedback={sendFeedback}
+        contactRequestCapability={
+          projectConfig?.capabilities?.chat?.contact_request
+        }
+        onContactRequest={sendContactRequest}
         onProductClick={handleProductClick}
         onSuggestion={(suggestion) =>
           void submit(suggestion).catch(() => undefined)

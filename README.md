@@ -210,6 +210,16 @@ context to the chat endpoint. Unsupported, disabled, wrong-surface, or
 unmet-requirement actions are not displayed. Older API responses without the
 capability catalog retain the previous suggestion behavior.
 
+An enabled `contact` intent adds a “Contact the team” action. Contact responses
+can display validated `email`, `phone`, and `form` links from `contact_options`.
+When the response includes a `start_contact_request` action and public
+configuration enables `capabilities.chat.contact_request`, the widget renders
+the advertised fields as an inline contact form. It applies the server-provided
+consent text, submits through the authenticated `/contact-requests/` endpoint,
+prevents submission without required consent, and displays success, progress,
+failure, dark-mode, and mobile states. Repeating the source message remains
+idempotent on the API.
+
 Production React and standalone JavaScript widget for the Akilio backend.
 
 ## Included modes

@@ -4,6 +4,9 @@ import type { AkilioResolvedCopy } from '../lib/copy';
 import AkilioMark from '../logos/AkilioMark';
 import type {
   AkilioChatMessage,
+  AkilioContactRequest,
+  AkilioContactRequestCapability,
+  AkilioContactRequestResponse,
   AkilioFeedbackRating,
   AkilioProduct,
   AkilioProductVariant,
@@ -11,6 +14,7 @@ import type {
 } from '../types';
 import { ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
+import { ContactActions } from './ContactActions';
 import { ProductCards } from './ProductCards';
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
@@ -35,6 +39,10 @@ interface MessageBubbleProps {
   ) => void;
   primaryColor?: string;
   feedbackPending?: AkilioFeedbackRating;
+  contactRequestCapability?: AkilioContactRequestCapability;
+  onContactRequest?: (
+    request: AkilioContactRequest
+  ) => Promise<AkilioContactRequestResponse>;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -46,6 +54,8 @@ export const MessageBubble = memo(function MessageBubble({
   onSuggestion,
   primaryColor,
   feedbackPending,
+  contactRequestCapability,
+  onContactRequest,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
@@ -85,6 +95,15 @@ export const MessageBubble = memo(function MessageBubble({
             <MarkdownAnswer content={message.content} />
           )}
         </div>
+
+        {!isUser && !message.error && (
+          <ContactActions
+            message={message}
+            capability={contactRequestCapability}
+            copy={copy}
+            onSubmit={onContactRequest}
+          />
+        )}
 
         {!isUser && message.commerce?.products?.length ? (
           <ProductCards

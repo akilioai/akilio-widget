@@ -94,6 +94,16 @@ function installFetch(
         if (options.delayedFeedback) await feedbackGate;
         return json({ ok: true, feedback_id: 'feedback-1' });
       }
+      if (url.includes('/contact-requests/')) {
+        return json(
+          {
+            id: 'contact-request-1',
+            status: 'received',
+            created_at: new Date().toISOString(),
+          },
+          201
+        );
+      }
       throw new Error(`Unexpected request: ${url}`);
     }
   );
@@ -444,6 +454,114 @@ describe('Akilio public API', () => {
       );
       expect(body.intent).toBe('summarize_page');
       expect(body.page.url).toBeTruthy();
+    });
+  });
+
+  it('handles the contact intent, contact options, and consented request', async () => {
+    const { fetchMock } = installFetch({
+      capabilities: {
+        chat: {
+          intents_schema_version: '2',
+          default_intent: 'answer',
+          intents: [
+            {
+              code: 'contact',
+              enabled: true,
+              requirements: [],
+              surfaces: ['widget'],
+            },
+          ],
+          contact_request: {
+            enabled: true,
+            endpoint: '/contact-requests/',
+            method: 'POST',
+            consent_required: true,
+            consent_text: 'I agree to be contacted.',
+            required_fields: ['name', 'email', 'message'],
+          },
+        },
+      },
+      finalOverrides: {
+        intent: 'contact',
+        contact_options: [
+          {
+            type: 'email',
+            label: 'Email support',
+            value: 'support@example.test',
+            url: 'mailto:support@example.test',
+          },
+        ],
+        actions: [
+          {
+            type: 'start_contact_request',
+            label: 'Leave a message',
+            prompt: 'Tell us how we can help.',
+            endpoint: '/contact-requests/',
+            method: 'POST',
+            requires_confirmation: true,
+            fields: ['name', 'email', 'message'],
+          },
+        ],
+      },
+    });
+    const view = await mountWidget();
+    const contactIntent = await waitFor(() => {
+      const button = view.container.querySelector<HTMLButtonElement>(
+        '[data-akilio-intent="contact"]'
+      );
+      expect(button).not.toBeNull();
+      return button!;
+    });
+    fireEvent.click(contactIntent);
+
+    const start = await waitFor(() => {
+      const link = view.container.querySelector<HTMLAnchorElement>(
+        'a[href="mailto:support@example.test"]'
+      );
+      expect(link?.textContent).toContain('Email support');
+      const button = view.container.querySelector<HTMLButtonElement>(
+        '.akilio-contact-start'
+      );
+      expect(button).not.toBeNull();
+      return button!;
+    });
+    fireEvent.click(start);
+    fireEvent.change(view.container.querySelector('input[name="name"]')!, {
+      target: { value: 'Jane Doe' },
+    });
+    fireEvent.change(view.container.querySelector('input[name="email"]')!, {
+      target: { value: 'jane@example.test' },
+    });
+    fireEvent.change(view.container.querySelector('textarea[name="message"]')!, {
+      target: { value: 'Please contact me.' },
+    });
+    fireEvent.click(
+      view.container.querySelector<HTMLInputElement>(
+        '.akilio-contact-consent input'
+      )!
+    );
+    fireEvent.click(
+      view.container.querySelector<HTMLButtonElement>('.akilio-contact-submit')!
+    );
+
+    await waitFor(() => {
+      expect(view.container.textContent).toContain(
+        'Your request has been sent.'
+      );
+      const contactCall = fetchMock.mock.calls.find(([request]) =>
+        String(request).includes('/contact-requests/')
+      );
+      const body = JSON.parse(
+        String((contactCall?.[1] as RequestInit | undefined)?.body)
+      );
+      expect(body).toMatchObject({
+        conversation_id: 'conversation-1',
+        source_message_id: 'message-1',
+        name: 'Jane Doe',
+        email: 'jane@example.test',
+        message: 'Please contact me.',
+        consent_given: true,
+      });
     });
   });
 

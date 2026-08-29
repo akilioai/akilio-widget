@@ -5,6 +5,8 @@ import type {
   AkilioChatResponse,
   AkilioChatStreamHandlers,
   AkilioCommerceEvent,
+  AkilioContactRequest,
+  AkilioContactRequestResponse,
   AkilioConversationResponse,
   AkilioFeedbackRating,
   AkilioMode,
@@ -521,6 +523,22 @@ export class AkilioClient {
           comment: params.comment || '',
           metadata: params.metadata || {},
         }),
+      }
+    );
+  }
+
+  sendContactRequest(
+    projectKey: string,
+    subject: string | undefined,
+    request: AkilioContactRequest
+  ): Promise<AkilioContactRequestResponse> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      '/contact-requests/',
+      {
+        method: 'POST',
+        body: JSON.stringify({ project_key: projectKey, ...request }),
       }
     );
   }

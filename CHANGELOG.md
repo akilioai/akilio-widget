@@ -6,6 +6,9 @@ All notable changes to the Akilio widget are documented here.
 
 ### Added
 
+- Added capability-driven support for the public `contact` intent, including
+  direct contact-option links and authenticated, consent-aware contact request
+  forms returned by chat actions.
 - Added an opt-in page-end contextual question prompt for documentation pages.
   It appears near the document end, includes the current page context, and
   opens the main authenticated streaming conversation when submitted.

@@ -13,7 +13,7 @@ export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
 export type AkilioAssistantMode =
   'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
-export type AkilioChatIntent = 'answer' | 'summarize_page';
+export type AkilioChatIntent = 'answer' | 'summarize_page' | 'contact';
 export type AkilioCapabilitySurface = 'widget' | 'public_api';
 export type AkilioWidgetBranding =
   'akilio_required' | 'removable' | 'white_label';
@@ -179,6 +179,53 @@ export interface AkilioChatIntentCatalog {
   intents_schema_version: string;
   default_intent: AkilioChatIntent | string;
   intents: AkilioChatIntentCapability[];
+  contact_request?: AkilioContactRequestCapability;
+}
+
+export interface AkilioContactRequestCapability {
+  enabled: boolean;
+  endpoint: string;
+  method: string;
+  consent_required: boolean;
+  consent_text: string;
+  required_fields: string[];
+}
+
+export type AkilioContactOptionType = 'email' | 'phone' | 'form';
+export interface AkilioContactOption {
+  type: AkilioContactOptionType;
+  label: string;
+  value?: string;
+  url: string;
+}
+
+export interface AkilioCustomerAction {
+  type: 'start_contact_request';
+  label: string;
+  prompt: string;
+  endpoint: string;
+  method: string;
+  requires_confirmation: boolean;
+  fields: string[];
+}
+
+export type AkilioPreferredContactMethod = 'email' | 'phone' | 'either';
+export interface AkilioContactRequest {
+  conversation_id: string;
+  source_message_id: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+  preferred_contact_method: AkilioPreferredContactMethod;
+  preferred_contact_time?: string;
+  message: string;
+  consent_given: boolean;
+}
+
+export interface AkilioContactRequestResponse {
+  id: string;
+  status?: string;
+  created_at: string;
 }
 
 export interface AkilioPublicRuntimeCapabilities {
@@ -234,6 +281,8 @@ export interface AkilioChatResponse {
   commerce?: AkilioCommerceCapability | null;
   suggestions?: string[];
   intent?: AkilioChatIntent;
+  contact_options?: AkilioContactOption[];
+  actions?: AkilioCustomerAction[];
   warnings?: string[];
   assistant_mode?: string;
   active_route?: string;
@@ -350,6 +399,8 @@ export interface AkilioChatMessage {
   streaming?: boolean;
   error?: boolean;
   feedback?: AkilioFeedbackRating;
+  contactOptions?: AkilioContactOption[];
+  actions?: AkilioCustomerAction[];
 }
 
 export interface AkilioCopyOverrides {
@@ -375,6 +426,21 @@ export interface AkilioCopyOverrides {
   feedbackSending?: string;
   contextualPlaceholder?: string;
   contextualDismiss?: string;
+  contact?: string;
+  contactName?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  contactMethod?: string;
+  contactMethodEmail?: string;
+  contactMethodPhone?: string;
+  contactMethodEither?: string;
+  contactTime?: string;
+  contactMessage?: string;
+  contactConsent?: string;
+  contactSubmit?: string;
+  contactSending?: string;
+  contactSuccess?: string;
+  contactFailed?: string;
   voteUp?: string;
   voteDown?: string;
   requestFailed?: string;
@@ -543,6 +609,10 @@ export interface ChatPanelProps {
     message: AkilioChatMessage,
     rating: AkilioFeedbackRating
   ) => void;
+  contactRequestCapability?: AkilioContactRequestCapability;
+  onContactRequest: (
+    request: AkilioContactRequest
+  ) => Promise<AkilioContactRequestResponse>;
   onSuggestion: (suggestion: string) => void;
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
   onIntentAction: (intent: AkilioChatIntent, label: string) => void;
