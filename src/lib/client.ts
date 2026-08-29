@@ -535,7 +535,7 @@ export class AkilioClient {
     return this.authenticatedRequest(
       projectKey,
       subject,
-      '/contact-requests/',
+      '/chat/contact-requests/',
       {
         method: 'POST',
         body: JSON.stringify({ project_key: projectKey, ...request }),

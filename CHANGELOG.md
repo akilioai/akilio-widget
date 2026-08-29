@@ -42,6 +42,9 @@ All notable changes to the Akilio widget are documented here.
 
 ### Changed
 
+- Refined the contact-request form layout into full-width name and message
+  rows with paired email/phone and contact-method/time rows; aligned select and
+  input sizing and removed the duplicate input focus outline.
 - Feedback controls now show a per-message sending indicator, disable duplicate
   votes while a request is active, confirm successful ratings, and recover for
   retry after failure.

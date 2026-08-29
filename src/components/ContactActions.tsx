@@ -36,6 +36,10 @@ export function ContactActions({
       ]),
     [action?.fields, capability?.required_fields]
   );
+  const requiredFields = useMemo(
+    () => new Set(capability?.required_fields || []),
+    [capability?.required_fields]
+  );
   const [expanded, setExpanded] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -114,32 +118,32 @@ export function ContactActions({
           {expanded && (
             <form className='akilio-contact-form' onSubmit={submit}>
               {fields.has('name') && (
-                <label>
+                <label className='akilio-contact-field akilio-contact-name'>
                   <span>{copy.contactName}</span>
-                  <input name='name' required={fields.has('name')} />
+                  <input name='name' required={requiredFields.has('name')} />
                 </label>
               )}
               {fields.has('email') && (
-                <label>
+                <label className='akilio-contact-field akilio-contact-email'>
                   <span>{copy.contactEmail}</span>
                   <input
                     name='email'
                     type='email'
-                    required={fields.has('email')}
+                    required={requiredFields.has('email')}
                   />
                 </label>
               )}
               {fields.has('phone') && (
-                <label>
+                <label className='akilio-contact-field akilio-contact-phone'>
                   <span>{copy.contactPhone}</span>
                   <input
                     name='phone'
                     type='tel'
-                    required={fields.has('phone')}
+                    required={requiredFields.has('phone')}
                   />
                 </label>
               )}
-              <label>
+              <label className='akilio-contact-field akilio-contact-method'>
                 <span>{copy.contactMethod}</span>
                 <select name='preferred_contact_method' defaultValue='either'>
                   <option value='email'>{copy.contactMethodEmail}</option>
@@ -148,12 +152,12 @@ export function ContactActions({
                 </select>
               </label>
               {fields.has('preferred_contact_time') && (
-                <label>
+                <label className='akilio-contact-field akilio-contact-time'>
                   <span>{copy.contactTime}</span>
                   <input name='preferred_contact_time' />
                 </label>
               )}
-              <label className='akilio-contact-message'>
+              <label className='akilio-contact-field akilio-contact-message'>
                 <span>{copy.contactMessage}</span>
                 <textarea name='message' rows={3} required maxLength={4000} />
               </label>

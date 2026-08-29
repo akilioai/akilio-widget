@@ -499,7 +499,14 @@ describe('Akilio public API', () => {
             endpoint: '/contact-requests/',
             method: 'POST',
             requires_confirmation: true,
-            fields: ['name', 'email', 'message'],
+            fields: [
+              'name',
+              'email',
+              'phone',
+              'preferred_contact_method',
+              'preferred_contact_time',
+              'message',
+            ],
           },
         ],
       },
@@ -526,6 +533,20 @@ describe('Akilio public API', () => {
       return button!;
     });
     fireEvent.click(start);
+    expect(
+      view.container.querySelector('.akilio-contact-name')
+    ).not.toBeNull();
+    expect(
+      view.container.querySelector('.akilio-contact-email')?.nextElementSibling
+        ?.classList
+    ).toContain('akilio-contact-phone');
+    expect(
+      view.container.querySelector('.akilio-contact-method')
+        ?.nextElementSibling?.classList
+    ).toContain('akilio-contact-time');
+    expect(
+      view.container.querySelector('.akilio-contact-message')
+    ).not.toBeNull();
     fireEvent.change(view.container.querySelector('input[name="name"]')!, {
       target: { value: 'Jane Doe' },
     });

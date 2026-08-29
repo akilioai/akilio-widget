@@ -1649,7 +1649,7 @@
 .akilio-root[data-akilio-color-mode='dark'] .akilio-contact-form select,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-contact-form textarea {
   border-color: #52525b;
-  background: #27272a;
+  background-color: #27272a;
   color: #fafafa;
 }
 .akilio-root[data-akilio-color-mode='dark'] .akilio-coachmark::after {
@@ -1776,6 +1776,12 @@
   font-size: 11px;
   font-weight: 650;
 }
+.akilio-contact-form label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.akilio-contact-name,
 .akilio-contact-message,
 .akilio-contact-consent,
 .akilio-contact-error,
@@ -1795,6 +1801,17 @@
   outline: 0;
   font-size: 12px;
 }
+.akilio-contact-form input:not([type='checkbox']),
+.akilio-contact-form select {
+  height: 36px;
+}
+.akilio-contact-form select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 20 20'%3E%3Cpath d='m5 7.5 5 5 5-5' fill='none' stroke='%2371717a' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E");
+  background-position: right 9px center;
+  background-repeat: no-repeat;
+  padding-right: 28px;
+}
 .akilio-contact-form textarea {
   resize: vertical;
 }
@@ -1805,12 +1822,25 @@
   box-shadow: 0 0 0 2px
     color-mix(in srgb, var(--akilio-primary) 14%, transparent);
 }
+.akilio-root .akilio-contact-form input:not([type='checkbox']):focus,
+.akilio-root .akilio-contact-form input:not([type='checkbox']):focus-visible,
+.akilio-root .akilio-contact-form select:focus,
+.akilio-root .akilio-contact-form select:focus-visible,
+.akilio-root .akilio-contact-form textarea:focus,
+.akilio-root .akilio-contact-form textarea:focus-visible {
+  outline: none;
+}
 .akilio-contact-form .akilio-contact-consent {
   display: flex;
   grid-template-columns: none;
   align-items: flex-start;
   gap: 7px;
   font-weight: 500;
+}
+.akilio-contact-form .akilio-contact-consent > span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
 }
 .akilio-contact-consent input {
   width: 15px;
