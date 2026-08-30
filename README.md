@@ -245,7 +245,11 @@ dist/index.min.js
 dist/index.umd.min.cjs
 dist/index.d.ts
 dist/style.css
+dist/loader.js
+dist/widget-manifest.json
+dist/releases/0.7.0/akilio-widget.min.js
 dist/akilio-widget.min.js
+dist/_headers
 ```
 
 ## React
@@ -315,10 +319,13 @@ The token resolver is evaluated for every request, so a host application can rot
 
 ## Standalone script
 
+For production websites, use the stable loader URL:
+
 ```html
 <script
   data-akilio-widget
-  src="/assets/akilio-widget.min.js"
+  data-cfasync="false"
+  src="https://cdn.example.com/widget/loader.js"
   data-api-base-url="https://api.akilio-ai.com"
   data-project-key="ask_pk_xxx"
   data-mode="floating"
@@ -334,18 +341,40 @@ For an inline widget:
 
 ```html
 <div id="support-assistant" style="height: 680px"></div>
-<script src="/assets/akilio-widget.min.js" data-auto-init="false"></script>
+<script
+  src="https://cdn.example.com/widget/loader.js"
+  data-akilio-widget
+  data-auto-init="false"
+></script>
 <script>
-  window.Akilio.mount({
-    target: '#support-assistant',
-    apiBaseUrl: 'https://api.akilio-ai.com',
-    projectKey: 'ask_pk_xxx',
-    mode: 'inline',
-    colorMode: 'system',
-    accessToken: 'short-lived-widget-token',
+  window.addEventListener('akilio:loader-ready', () => {
+    window.Akilio.mount({
+      target: '#support-assistant',
+      apiBaseUrl: 'https://api.akilio-ai.com',
+      projectKey: 'ask_pk_xxx',
+      mode: 'inline',
+      colorMode: 'system',
+      accessToken: 'short-lived-widget-token',
+    });
   });
 </script>
 ```
+
+`loader.js` is revalidated by the browser and loads the immutable release file
+for the current package version. Deploy the complete `dist` directory without
+deleting earlier `dist/releases/*` versions. Each build also keeps
+`akilio-widget.min.js` as a non-immutable compatibility file.
+
+For Cloudflare Pages, the generated `dist/_headers` requires browser and edge
+revalidation for `loader.js` and `widget-manifest.json`. Files under
+`releases/*` receive a one-year immutable browser and edge cache. Configure
+Cloudflare Browser Cache TTL to **Respect Existing Headers** for this path so a
+cache rule does not keep the loader stale.
+
+Publishing a new package version updates only the loader and manifest pointers;
+existing embed snippets do not change and a manual cache purge is not normally
+required. The manifest includes the active version, release path, byte size,
+and SHA-256 digest for deployment verification.
 
 The standalone API can hide the launcher and control the chat imperatively:
 

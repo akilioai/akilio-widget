@@ -18,7 +18,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "npm run build:react && npm run build:vanilla",
     "build:react": "vite build && tsc -p tsconfig.build.json && cp src/styles.css dist/style.css",
-    "build:vanilla": "vite build --config vite.vanilla.config.ts",
+    "build:vanilla": "vite build --config vite.vanilla.config.ts && node scripts/finalize-vanilla-build.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

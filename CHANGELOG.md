@@ -6,6 +6,9 @@ All notable changes to the Akilio widget are documented here.
 
 ### Added
 
+- Added a stable vanilla `loader.js`, immutable versioned release bundles, a
+  deployment manifest with SHA-256 metadata, generated Cloudflare Pages cache
+  headers, and `akilio:loader-ready`/`akilio:loader-error` events.
 - Added capability-driven support for the public `contact` intent, including
   direct contact-option links and authenticated, consent-aware contact request
   forms returned by chat actions.
@@ -42,6 +45,9 @@ All notable changes to the Akilio widget are documented here.
 
 ### Changed
 
+- Vanilla embeds can retain one permanent loader URL while new package versions
+  resolve to unique immutable release URLs; the legacy unversioned bundle
+  remains available for compatibility.
 - Redesigned contact-option cards with equal heights, top-left labels, and
   bottom-right contact values in a compact layout.
 - Refined the contact-request form layout into full-width name and message

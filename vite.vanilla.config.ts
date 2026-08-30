@@ -1,6 +1,11 @@
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vite';
+
+const packageJson = JSON.parse(
+  readFileSync(new URL('./package.json', import.meta.url), 'utf8')
+) as { version: string };
 
 const productionDefines = {
   'process.env.NODE_ENV': JSON.stringify('production'),
@@ -30,7 +35,8 @@ export default defineConfig({
       entry: path.resolve(__dirname, 'src/vanilla.tsx'),
       name: 'Akilio',
       formats: ['iife'],
-      fileName: () => 'akilio-widget.min.js',
+      fileName: () =>
+        `releases/${packageJson.version}/akilio-widget.min.js`,
     },
     rollupOptions: {
       output: {
