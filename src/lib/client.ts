@@ -161,7 +161,7 @@ export class AkilioClient {
     subject?: string
   ): Promise<CachedWidgetToken> {
     const response = await this.publicRequest<AkilioWidgetTokenResponse>(
-      `/projects/${encodeURIComponent(projectKey)}/widget-token/`,
+      `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
       {
         method: 'POST',
         body: JSON.stringify(subject ? { subject } : {}),
@@ -335,7 +335,7 @@ export class AkilioClient {
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
     const integration = detectIntegration();
     return this.publicRequest(
-      `/projects/${encodeURIComponent(projectKey)}/config/`,
+      `/workspaces/${encodeURIComponent(projectKey)}/config/`,
       {
         method: 'POST',
         body: JSON.stringify({

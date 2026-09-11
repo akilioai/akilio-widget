@@ -158,6 +158,17 @@
   opacity: 1;
 }
 
+.akilio-launcher[data-typing='true'] .akilio-launcher-label::after {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 3px;
+  background: currentColor;
+  content: '';
+  vertical-align: -0.12em;
+  animation: akilio-launcher-caret 700ms steps(1, end) infinite;
+}
+
 .akilio-launcher[data-answer-ready='true'] {
   animation: akilio-launcher-answer-ready 700ms cubic-bezier(0.2, 0.8, 0.2, 1)
     both;
@@ -174,6 +185,12 @@
     box-shadow:
       0 24px 60px rgba(24, 24, 27, 0.25),
       0 0 0 7px color-mix(in srgb, var(--akilio-primary) 28%, transparent);
+  }
+}
+
+@keyframes akilio-launcher-caret {
+  50% {
+    opacity: 0;
   }
 }
 

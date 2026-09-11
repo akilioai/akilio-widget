@@ -11,6 +11,8 @@ export function Launcher({
   experience = 'adaptive',
   expanded = false,
   answerReady = false,
+  typing = false,
+  accessibleLabel,
 }: {
   label: string;
   onClick: () => void;
@@ -21,6 +23,8 @@ export function Launcher({
   experience?: 'adaptive' | 'static';
   expanded?: boolean;
   answerReady?: boolean;
+  typing?: boolean;
+  accessibleLabel?: string;
 }) {
   return (
     <button
@@ -30,9 +34,11 @@ export function Launcher({
       onClick={onClick}
       aria-expanded={Boolean(open)}
       aria-controls={controlsId}
+      aria-label={accessibleLabel || label}
       data-experience={experience}
       data-expanded={expanded ? 'true' : 'false'}
       data-answer-ready={answerReady ? 'true' : 'false'}
+      data-typing={typing ? 'true' : 'false'}
     >
       <span>
         {showBranding ? (
@@ -45,7 +51,9 @@ export function Launcher({
           <SparklesIcon className='akilio-launcher-logo' />
         )}
       </span>
-      <strong className='akilio-launcher-label'>{label}</strong>
+      <strong className='akilio-launcher-label' aria-hidden='true'>
+        {label}
+      </strong>
     </button>
   );
 }

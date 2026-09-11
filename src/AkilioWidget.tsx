@@ -288,6 +288,8 @@ function AkilioWidgetContent({
   const [coachmarkVisible, setCoachmarkVisible] = useState(false);
   const [launcherExpanded, setLauncherExpanded] = useState(false);
   const [answerReady, setAnswerReady] = useState(false);
+  const [launcherTypedLabel, setLauncherTypedLabel] = useState('');
+  const [launcherTyping, setLauncherTyping] = useState(false);
   const [storedConsent, setStoredConsent] = useLocalString({
     enabled: true,
     key: `akilio:${projectKey}:consent:${consentNoticeVersion}`,
@@ -1145,6 +1147,33 @@ function AkilioWidgetContent({
     pageContext,
   ]);
 
+  useEffect(() => {
+    if (!launcherExpanded) {
+      setLauncherTypedLabel(launcherLabel);
+      setLauncherTyping(false);
+      return;
+    }
+    const reduceMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (reduceMotion) {
+      setLauncherTypedLabel(launcherLabel);
+      setLauncherTyping(false);
+      return;
+    }
+    let index = 0;
+    setLauncherTypedLabel('');
+    setLauncherTyping(true);
+    const timer = window.setInterval(() => {
+      index += 1;
+      setLauncherTypedLabel(launcherLabel.slice(0, index));
+      if (index < launcherLabel.length) return;
+      window.clearInterval(timer);
+      setLauncherTyping(false);
+    }, 28);
+    return () => window.clearInterval(timer);
+  }, [launcherExpanded, launcherLabel]);
+
   const submitContextualQuestion = useCallback(
     async (question: string) => {
       setContextualPromptDismissed(true);
@@ -1209,7 +1238,8 @@ function AkilioWidgetContent({
             />
           )}
           <Launcher
-            label={launcherLabel}
+            label={launcherExpanded ? launcherTypedLabel : launcherLabel}
+            accessibleLabel={launcherLabel}
             onClick={() => {
               dismissCoachmark();
               setLauncherExpanded(false);
@@ -1224,6 +1254,7 @@ function AkilioWidgetContent({
             experience={effectiveLauncherExperience}
             expanded={launcherExpanded}
             answerReady={answerReady}
+            typing={launcherTyping}
           />
         </>
       )}
