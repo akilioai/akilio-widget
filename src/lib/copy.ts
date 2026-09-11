@@ -51,6 +51,18 @@ export function resolveCopy(params: {
         contactSending: 'Envoi de la demande...',
         contactSuccess: 'Votre demande a été envoyée.',
         contactFailed: 'Impossible d’envoyer votre demande. Réessayez.',
+        humanRequestTitle: 'Demander l’aide de l’équipe ? ',
+        humanRequestDescription:
+          'Votre demande et le contexte de cette conversation seront transmis à l’équipe.',
+        humanRequestConsequences:
+          'Vous recevrez un suivi par le canal de contact approprié.',
+        humanRequestConfirm: 'Demander l’aide de l’équipe',
+        humanRequestCancel: 'Pas maintenant',
+        humanRequestSending: 'Envoi de votre demande…',
+        humanRequestFailed:
+          'Impossible d’envoyer votre demande. Réessayez.',
+        humanRequestSuccess:
+          'Votre demande a été envoyée à l’équipe. Vous recevrez un suivi prochainement.',
         voteUp: 'Utile',
         voteDown: 'Pas utile',
         requestFailed: 'Impossible d’obtenir une réponse pour le moment.',
@@ -129,6 +141,17 @@ export function resolveCopy(params: {
         contactSending: 'Sending request...',
         contactSuccess: 'Your request has been sent.',
         contactFailed: 'Unable to send your request. Please try again.',
+        humanRequestTitle: 'Request help from the team?',
+        humanRequestDescription:
+          'Your request and this conversation’s context will be sent to the team.',
+        humanRequestConsequences:
+          'The team will follow up through the appropriate contact channel.',
+        humanRequestConfirm: 'Request help from the team',
+        humanRequestCancel: 'Not now',
+        humanRequestSending: 'Sending your request…',
+        humanRequestFailed: 'Unable to send your request. Please try again.',
+        humanRequestSuccess:
+          'Your request has been sent to the team. You will receive a follow-up soon.',
         voteUp: 'Useful',
         voteDown: 'Not useful',
         requestFailed: 'Unable to get an answer right now.',

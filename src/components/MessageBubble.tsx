@@ -1,9 +1,10 @@
 import clsx from 'clsx';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import AkilioMark from '../logos/AkilioMark';
 import type {
   AkilioChatMessage,
+  AkilioAgentTool,
   AkilioContactRequest,
   AkilioContactRequestCapability,
   AkilioContactRequestResponse,
@@ -43,6 +44,10 @@ interface MessageBubbleProps {
   onContactRequest?: (
     request: AkilioContactRequest
   ) => Promise<AkilioContactRequestResponse>;
+  onConfirmHumanRequest?: (
+    message: AkilioChatMessage,
+    tool: AkilioAgentTool
+  ) => Promise<void>;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -56,9 +61,18 @@ export const MessageBubble = memo(function MessageBubble({
   feedbackPending,
   contactRequestCapability,
   onContactRequest,
+  onConfirmHumanRequest,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
+  const [confirmingHumanRequest, setConfirmingHumanRequest] = useState(false);
+  const [humanRequestError, setHumanRequestError] = useState<string | null>(null);
+  const [humanRequestDismissed, setHumanRequestDismissed] = useState(false);
+  const [humanRequestConfirmed, setHumanRequestConfirmed] = useState(false);
+  const humanRequest =
+    message.agentTool?.action === 'confirm_human_request'
+      ? message.agentTool
+      : null;
 
   return (
     <div
@@ -86,6 +100,65 @@ export const MessageBubble = memo(function MessageBubble({
             {/*  <span className='akilio-confidence'>{confidence}</span>*/}
             {/*)}*/}
           </div>
+        )}
+
+        {humanRequest && onConfirmHumanRequest && !humanRequestDismissed && (
+          <section className='akilio-human-confirmation' aria-live='polite'>
+            <div className='akilio-human-confirmation-icon' aria-hidden='true'>
+              <AkilioMark primaryColor={primaryColor} />
+            </div>
+            <div className='akilio-human-confirmation-content'>
+              <strong>
+                {humanRequestConfirmed
+                  ? copy.humanRequestConfirm
+                  : copy.humanRequestTitle}
+              </strong>
+              <p>
+                {humanRequestConfirmed
+                  ? copy.humanRequestSuccess
+                  : copy.humanRequestDescription}
+              </p>
+              {!humanRequestConfirmed && (
+                <p className='akilio-human-confirmation-consequences'>
+                  {copy.humanRequestConsequences}
+                </p>
+              )}
+              {humanRequestError && (
+                <p className='akilio-human-confirmation-error' role='alert'>
+                  {humanRequestError}
+                </p>
+              )}
+              {!humanRequestConfirmed && (
+                <div className='akilio-human-confirmation-actions'>
+                <button
+                  type='button'
+                  className='akilio-human-confirmation-confirm'
+                  disabled={confirmingHumanRequest}
+                  onClick={() => {
+                    setConfirmingHumanRequest(true);
+                    setHumanRequestError(null);
+                    onConfirmHumanRequest(message, humanRequest)
+                      .then(() => setHumanRequestConfirmed(true))
+                      .catch(() => setHumanRequestError(copy.humanRequestFailed))
+                      .finally(() => setConfirmingHumanRequest(false));
+                  }}
+                >
+                  {confirmingHumanRequest
+                    ? copy.humanRequestSending
+                    : copy.humanRequestConfirm}
+                </button>
+                <button
+                  type='button'
+                  className='akilio-human-confirmation-cancel'
+                  disabled={confirmingHumanRequest}
+                  onClick={() => setHumanRequestDismissed(true)}
+                >
+                  {copy.humanRequestCancel}
+                </button>
+                </div>
+              )}
+            </div>
+          </section>
         )}
 
         <div className={clsx('akilio-answer', isUser && 'akilio-answer--user')}>

@@ -428,6 +428,7 @@ export interface AkilioChatMessage {
   model?: string;
   costUsd?: string;
   commerce?: AkilioCommerceCapability | null;
+  agentTool?: AkilioAgentTool | null;
   suggestions?: string[];
   /** True while answer deltas are still arriving. */
   streaming?: boolean;
@@ -475,6 +476,14 @@ export interface AkilioCopyOverrides {
   contactSending?: string;
   contactSuccess?: string;
   contactFailed?: string;
+  humanRequestTitle?: string;
+  humanRequestDescription?: string;
+  humanRequestConsequences?: string;
+  humanRequestConfirm?: string;
+  humanRequestCancel?: string;
+  humanRequestSending?: string;
+  humanRequestFailed?: string;
+  humanRequestSuccess?: string;
   voteUp?: string;
   voteDown?: string;
   requestFailed?: string;
@@ -651,6 +660,10 @@ export interface ChatPanelProps {
   onContactRequest: (
     request: AkilioContactRequest
   ) => Promise<AkilioContactRequestResponse>;
+  onConfirmHumanRequest: (
+    message: AkilioChatMessage,
+    tool: AkilioAgentTool
+  ) => Promise<void>;
   onSuggestion: (suggestion: string) => void;
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
   onIntentAction: (intent: AkilioChatIntent, label: string) => void;

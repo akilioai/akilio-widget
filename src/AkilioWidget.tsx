@@ -160,6 +160,7 @@ function mapBackendMessage(
     model: response.model,
     // costUsd: response.cost_usd,
     commerce: commerceEnabled ? response.commerce || null : null,
+    agentTool: response.agent_tool || null,
     suggestions: normalizeSuggestions(response.suggestions),
     contactOptions: Array.isArray(response.contact_options)
       ? response.contact_options
@@ -691,7 +692,9 @@ function AkilioWidgetContent({
   const submit = useCallback(
     async (
       trimmed: string,
-      intent?: AkilioChatRequest['intent']
+      intent?: AkilioChatRequest['intent'],
+      capabilityConfirmationId?: string,
+      replay = false
     ): Promise<AkilioChatResponse> => {
       if (!trimmed)
         throw publicApiError('INVALID_QUESTION', 'Question is empty');
@@ -715,11 +718,13 @@ function AkilioWidgetContent({
         createdAt: nowIso(),
         conversationId: conversationId || undefined,
       };
-      setMessages((current) =>
-        [...current, userMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
-      );
-      onMessage?.(userMessage);
-      dispatchAkilioEvent('question', { question: trimmed });
+      if (!replay) {
+        setMessages((current) =>
+          [...current, userMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
+        );
+        onMessage?.(userMessage);
+        dispatchAkilioEvent('question', { question: trimmed });
+      }
       setLoading(true);
       publicStateRef.current.busy = true;
       dispatchAkilioEvent('answer-start', { question: trimmed });
@@ -731,6 +736,7 @@ function AkilioWidgetContent({
           project_key: projectKey,
           conversation_id: conversationId || undefined,
           context_id: contextId || undefined,
+          capability_confirmation_id: capabilityConfirmationId,
           message: trimmed,
           intent,
           locale,
@@ -780,6 +786,12 @@ function AkilioWidgetContent({
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
+        if (
+          capabilityConfirmationId &&
+          !response.agent_tool?.result?.escalation_id
+        ) {
+          throw new Error('The human-help request was not completed');
+        }
         const assistantMessage = {
           ...mapBackendMessage(response, commerceEnabled),
           id: streamedContent ? streamingMessageId : createMessageId(),
@@ -1114,6 +1126,25 @@ function AkilioWidgetContent({
     [client, projectKey, widgetSubject]
   );
 
+  const confirmHumanRequest = useCallback(
+    async (_message: AkilioChatMessage, tool: import('./types').AkilioAgentTool) => {
+      if (tool.action !== 'confirm_human_request' || !tool.payload)
+        throw new Error('The human-help request is unavailable');
+      const question = tool.payload.question;
+      if (typeof question !== 'string' || !question.trim())
+        throw new Error('The human-help request is invalid');
+      const confirmation = await client.createCapabilityConfirmation(
+        projectKey,
+        widgetSubject,
+        tool.tool_id,
+        tool.payload
+      );
+      await client.confirmCapability(projectKey, widgetSubject, confirmation.id);
+      await submit(question, undefined, confirmation.id, true);
+    },
+    [client, projectKey, submit, widgetSubject]
+  );
+
   const intentActions = useMemo(() => {
     const context = getCurrentPageContext(pageContext);
     const requirementsSatisfied = (requirements: string[]) =>
@@ -1352,6 +1383,7 @@ function AkilioWidgetContent({
           projectConfig?.capabilities?.chat?.contact_request
         }
         onContactRequest={sendContactRequest}
+        onConfirmHumanRequest={confirmHumanRequest}
         onProductClick={handleProductClick}
         onSuggestion={(suggestion) =>
           void submit(suggestion).catch(() => undefined)

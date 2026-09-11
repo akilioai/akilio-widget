@@ -749,6 +749,177 @@
   margin-bottom: 0;
 }
 
+.akilio-human-confirmation {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 24%, #d4d4d8);
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--akilio-primary) 10%, #fff),
+    #fff 70%
+  );
+}
+
+.akilio-human-confirmation-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
+
+.akilio-human-confirmation-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.akilio-human-confirmation-content {
+  min-width: 0;
+}
+
+.akilio-human-confirmation strong {
+  display: block;
+  margin: 0;
+  color: #17211f;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.akilio-human-confirmation p {
+  margin-top: 4px;
+  color: #52525b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.akilio-human-confirmation-consequences {
+  color: #3f5f5a !important;
+}
+
+.akilio-human-confirmation-error {
+  color: #b91c1c !important;
+}
+
+.akilio-human-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.akilio-human-confirmation button {
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.akilio-human-confirmation-confirm {
+  margin-top: 10px;
+  border: 0;
+  background: var(--akilio-primary);
+  color: var(--akilio-primary-foreground, #fff);
+}
+
+.akilio-human-confirmation-actions .akilio-human-confirmation-confirm {
+  margin-top: 0;
+}
+
+.akilio-human-confirmation-cancel {
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 20%, #d4d4d8);
+  background: rgba(255, 255, 255, 0.72);
+  color: #3f5f5a;
+}
+
+.akilio-human-confirmation button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-human-confirmation {
+  border-color: color-mix(in srgb, var(--akilio-primary) 35%, #3f3f46);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--akilio-primary) 18%, #18181b),
+    #18181b 70%
+  );
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-human-confirmation-icon {
+  background: #27272a;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-human-confirmation strong {
+  color: #fafafa;
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-human-confirmation p {
+  color: #d4d4d8;
+}
+
+.akilio-root[data-akilio-color-mode='dark']
+  .akilio-human-confirmation-consequences {
+  color: #99f6e4 !important;
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-human-confirmation-error {
+  color: #fca5a5 !important;
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-human-confirmation-cancel {
+  border-color: #52525b;
+  background: #27272a;
+  color: #e4e4e7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .akilio-root[data-akilio-color-mode='system'] .akilio-human-confirmation {
+    border-color: color-mix(in srgb, var(--akilio-primary) 35%, #3f3f46);
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--akilio-primary) 18%, #18181b),
+      #18181b 70%
+    );
+  }
+
+  .akilio-root[data-akilio-color-mode='system'] .akilio-human-confirmation-icon {
+    background: #27272a;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  }
+
+  .akilio-root[data-akilio-color-mode='system'] .akilio-human-confirmation strong {
+    color: #fafafa;
+  }
+
+  .akilio-root[data-akilio-color-mode='system'] .akilio-human-confirmation p {
+    color: #d4d4d8;
+  }
+
+  .akilio-root[data-akilio-color-mode='system']
+    .akilio-human-confirmation-consequences {
+    color: #99f6e4 !important;
+  }
+
+  .akilio-root[data-akilio-color-mode='system'] .akilio-human-confirmation-error {
+    color: #fca5a5 !important;
+  }
+
+  .akilio-root[data-akilio-color-mode='system'] .akilio-human-confirmation-cancel {
+    border-color: #52525b;
+    background: #27272a;
+    color: #e4e4e7;
+  }
+}
+
 .akilio-answer ul,
 .akilio-answer ol {
   margin: 0.625rem 0 0.625rem 1.25rem;
