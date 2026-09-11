@@ -14,6 +14,7 @@ const MessageList = memo(function MessageList({
   contactRequestCapability,
   onContactRequest,
   onConfirmHumanRequest,
+  onClarificationSubmit,
 }: Pick<
   ChatPanelProps,
   | 'messages'
@@ -27,6 +28,7 @@ const MessageList = memo(function MessageList({
   | 'contactRequestCapability'
   | 'onContactRequest'
   | 'onConfirmHumanRequest'
+  | 'onClarificationSubmit'
 >) {
   return (
     <>
@@ -44,6 +46,7 @@ const MessageList = memo(function MessageList({
           contactRequestCapability={contactRequestCapability}
           onContactRequest={onContactRequest}
           onConfirmHumanRequest={onConfirmHumanRequest}
+          onClarificationSubmit={onClarificationSubmit}
         />
       ))}
     </>

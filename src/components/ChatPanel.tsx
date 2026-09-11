@@ -39,6 +39,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       contactRequestCapability,
       onContactRequest,
       onConfirmHumanRequest,
+      onClarificationSubmit,
       streamingMessage,
       loading,
       loadingLabel,
@@ -198,6 +199,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               contactRequestCapability={contactRequestCapability}
               onContactRequest={onContactRequest}
               onConfirmHumanRequest={onConfirmHumanRequest}
+              onClarificationSubmit={onClarificationSubmit}
             />
           )}
           {streamingMessage && (
@@ -213,6 +215,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               contactRequestCapability={contactRequestCapability}
               onContactRequest={onContactRequest}
               onConfirmHumanRequest={onConfirmHumanRequest}
+              onClarificationSubmit={onClarificationSubmit}
             />
           )}
           {loading && !streamingMessage && (

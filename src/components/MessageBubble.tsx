@@ -1,9 +1,10 @@
 import clsx from 'clsx';
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import AkilioMark from '../logos/AkilioMark';
 import type {
   AkilioChatMessage,
+  AkilioClarification,
   AkilioAgentTool,
   AkilioContactRequest,
   AkilioContactRequestCapability,
@@ -48,6 +49,10 @@ interface MessageBubbleProps {
     message: AkilioChatMessage,
     tool: AkilioAgentTool
   ) => Promise<void>;
+  onClarificationSubmit?: (
+    message: AkilioChatMessage,
+    values: Record<string, string>
+  ) => void;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -62,17 +67,61 @@ export const MessageBubble = memo(function MessageBubble({
   contactRequestCapability,
   onContactRequest,
   onConfirmHumanRequest,
+  onClarificationSubmit,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
   const [confirmingHumanRequest, setConfirmingHumanRequest] = useState(false);
   const [humanRequestError, setHumanRequestError] = useState<string | null>(null);
-  const [humanRequestDismissed, setHumanRequestDismissed] = useState(false);
-  const [humanRequestConfirmed, setHumanRequestConfirmed] = useState(false);
+  const humanRequestStorageKey = message.backendMessageId
+    ? `akilio:human-request:${message.backendMessageId}:v1`
+    : null;
+  const [humanRequestState, setHumanRequestState] = useState<
+    'pending' | 'dismissed' | 'confirmed'
+  >(() => {
+    if (!humanRequestStorageKey || typeof window === 'undefined') return 'pending';
+    try {
+      const stored = window.localStorage.getItem(humanRequestStorageKey);
+      return stored === 'dismissed' || stored === 'confirmed'
+        ? stored
+        : 'pending';
+    } catch {
+      return 'pending';
+    }
+  });
+  const humanRequestDismissed = humanRequestState === 'dismissed';
+  const humanRequestConfirmed = humanRequestState === 'confirmed';
+
+  useEffect(() => {
+    if (!humanRequestStorageKey || humanRequestState === 'pending') return;
+    try {
+      window.localStorage.setItem(humanRequestStorageKey, humanRequestState);
+    } catch {
+      // The in-memory status still prevents duplicate actions for this visit.
+    }
+  }, [humanRequestState, humanRequestStorageKey]);
   const humanRequest =
     message.agentTool?.action === 'confirm_human_request'
       ? message.agentTool
       : null;
+  const [clarificationValues, setClarificationValues] = useState<
+    Record<string, string>
+  >({});
+  const clarification = message.clarification;
+  const submitClarification = (values?: Record<string, string>) => {
+    if (!clarification) return;
+    if (values) {
+      onClarificationSubmit?.(message, values);
+      return;
+    }
+    const submittedValues = Object.fromEntries(
+      (clarification.fields || [])
+        .filter((field) => clarificationValues[field.key])
+        .map((field) => [field.key, clarificationValues[field.key]])
+    );
+    if (Object.keys(submittedValues).length)
+      onClarificationSubmit?.(message, submittedValues);
+  };
 
   return (
     <div
@@ -138,7 +187,7 @@ export const MessageBubble = memo(function MessageBubble({
                     setConfirmingHumanRequest(true);
                     setHumanRequestError(null);
                     onConfirmHumanRequest(message, humanRequest)
-                      .then(() => setHumanRequestConfirmed(true))
+                      .then(() => setHumanRequestState('confirmed'))
                       .catch(() => setHumanRequestError(copy.humanRequestFailed))
                       .finally(() => setConfirmingHumanRequest(false));
                   }}
@@ -151,7 +200,7 @@ export const MessageBubble = memo(function MessageBubble({
                   type='button'
                   className='akilio-human-confirmation-cancel'
                   disabled={confirmingHumanRequest}
-                  onClick={() => setHumanRequestDismissed(true)}
+                  onClick={() => setHumanRequestState('dismissed')}
                 >
                   {copy.humanRequestCancel}
                 </button>
@@ -168,6 +217,78 @@ export const MessageBubble = memo(function MessageBubble({
             <MarkdownAnswer content={message.content} />
           )}
         </div>
+
+        {!isUser && !message.error && clarification && (
+          <section className='akilio-clarification-card'>
+            <span className='akilio-clarification-badge'>
+              {copy.clarificationNeeded}
+            </span>
+            {clarification.question && <strong>{clarification.question}</strong>}
+            {clarification.fields?.map((field) => (
+              <label key={field.key}>
+                <span>{field.label}</span>
+                {field.options?.length ? (
+                  <select
+                    required={field.required}
+                    value={clarificationValues[field.key] || ''}
+                    onChange={(event) =>
+                      setClarificationValues((current) => ({
+                        ...current,
+                        [field.key]: event.target.value,
+                      }))
+                    }
+                  >
+                    <option value='' />
+                    {field.options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type={field.type === 'tel' || field.type === 'email' || field.type === 'number' ? field.type : 'text'}
+                    required={field.required}
+                    value={clarificationValues[field.key] || ''}
+                    onChange={(event) =>
+                      setClarificationValues((current) => ({
+                        ...current,
+                        [field.key]: event.target.value,
+                      }))
+                    }
+                  />
+                )}
+              </label>
+            ))}
+            {clarification.options?.length ? (
+              <div className='akilio-clarification-options'>
+                {clarification.options.map((option) => (
+                  <button
+                    key={option.value}
+                    type='button'
+                    onClick={() => {
+                      const key = clarification.missing_entities?.[0];
+                      if (key) submitClarification({ [key]: option.value });
+                    }}
+                    disabled={!clarification.missing_entities?.[0]}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            ) : clarification.fields?.length ? (
+              <button
+                type='button'
+                onClick={() => submitClarification()}
+                disabled={(clarification.fields || []).some(
+                  (field) => field.required && !clarificationValues[field.key]
+                )}
+              >
+                {copy.clarificationSubmit}
+              </button>
+            ) : null}
+          </section>
+        )}
 
         {!isUser && !message.error && (
           <ContactActions

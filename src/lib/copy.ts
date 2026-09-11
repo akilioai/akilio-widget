@@ -63,6 +63,8 @@ export function resolveCopy(params: {
           'Impossible d’envoyer votre demande. Réessayez.',
         humanRequestSuccess:
           'Votre demande a été envoyée à l’équipe. Vous recevrez un suivi prochainement.',
+        clarificationNeeded: 'Une précision est nécessaire',
+        clarificationSubmit: 'Continuer',
         voteUp: 'Utile',
         voteDown: 'Pas utile',
         requestFailed: 'Impossible d’obtenir une réponse pour le moment.',
@@ -152,6 +154,8 @@ export function resolveCopy(params: {
         humanRequestFailed: 'Unable to send your request. Please try again.',
         humanRequestSuccess:
           'Your request has been sent to the team. You will receive a follow-up soon.',
+        clarificationNeeded: 'A clarification is needed',
+        clarificationSubmit: 'Continue',
         voteUp: 'Useful',
         voteDown: 'Not useful',
         requestFailed: 'Unable to get an answer right now.',

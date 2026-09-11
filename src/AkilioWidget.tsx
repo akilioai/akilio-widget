@@ -148,6 +148,7 @@ function mapBackendMessage(
   response: AkilioChatResponse,
   commerceEnabled = true
 ): AkilioChatMessage {
+  const clarification = response.intent_decision?.clarification || null;
   return {
     id: createMessageId(),
     role: 'assistant',
@@ -160,7 +161,9 @@ function mapBackendMessage(
     model: response.model,
     // costUsd: response.cost_usd,
     commerce: commerceEnabled ? response.commerce || null : null,
-    agentTool: response.agent_tool || null,
+    // A sensitive action cannot proceed while the server needs more context.
+    agentTool: clarification ? null : response.agent_tool || null,
+    clarification,
     suggestions: normalizeSuggestions(response.suggestions),
     contactOptions: Array.isArray(response.contact_options)
       ? response.contact_options
@@ -694,7 +697,8 @@ function AkilioWidgetContent({
       trimmed: string,
       intent?: AkilioChatRequest['intent'],
       capabilityConfirmationId?: string,
-      replay = false
+      replay = false,
+      clarificationResponse?: AkilioChatRequest['clarification_response']
     ): Promise<AkilioChatResponse> => {
       if (!trimmed)
         throw publicApiError('INVALID_QUESTION', 'Question is empty');
@@ -737,6 +741,7 @@ function AkilioWidgetContent({
           conversation_id: conversationId || undefined,
           context_id: contextId || undefined,
           capability_confirmation_id: capabilityConfirmationId,
+          clarification_response: clarificationResponse,
           message: trimmed,
           intent,
           locale,
@@ -1384,6 +1389,14 @@ function AkilioWidgetContent({
         }
         onContactRequest={sendContactRequest}
         onConfirmHumanRequest={confirmHumanRequest}
+        onClarificationSubmit={(message, values) => {
+          if (!message.backendMessageId) return;
+          const answer = Object.values(values).join(', ');
+          void submit(answer, undefined, undefined, false, {
+            source_message_id: message.backendMessageId,
+            values,
+          }).catch(() => undefined);
+        }}
         onProductClick={handleProductClick}
         onSuggestion={(suggestion) =>
           void submit(suggestion).catch(() => undefined)

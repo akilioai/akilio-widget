@@ -248,6 +248,7 @@ export interface AkilioChatRequest {
   context_id?: string;
   reset_context?: boolean;
   capability_confirmation_id?: string;
+  clarification_response?: AkilioClarificationResponse;
   message: string;
   /** Explicit action selected from the public config capability catalog. */
   intent?: AkilioChatIntent;
@@ -295,6 +296,42 @@ export interface AkilioAgentTool {
   result?: { escalation_id?: string; [key: string]: unknown };
 }
 
+export interface AkilioIntentDecision {
+  schema_version?: string;
+  intent_id?: string;
+  confidence?: number;
+  source?: string;
+  reason?: string;
+  entities?: Record<string, unknown>;
+  clarification?: AkilioClarification | null;
+}
+
+export interface AkilioClarificationOption {
+  value: string;
+  label: string;
+}
+
+export interface AkilioClarificationField {
+  key: string;
+  label: string;
+  type: 'text' | 'email' | 'tel' | 'number' | 'select' | string;
+  required: boolean;
+  options?: AkilioClarificationOption[];
+}
+
+export interface AkilioClarification {
+  question: string;
+  reason?: string;
+  missing_entities?: string[];
+  fields?: AkilioClarificationField[];
+  options?: AkilioClarificationOption[];
+}
+
+export interface AkilioClarificationResponse {
+  source_message_id: string;
+  values: Record<string, string>;
+}
+
 export interface AkilioChatResponse {
   schema_version?: string;
   conversation_id: string;
@@ -318,7 +355,7 @@ export interface AkilioChatResponse {
   warnings?: string[];
   assistant_mode?: string;
   active_route?: string;
-  intent_decision?: Record<string, unknown>;
+  intent_decision?: AkilioIntentDecision | null;
   agent_tool?: AkilioAgentTool | null;
 }
 
@@ -429,6 +466,7 @@ export interface AkilioChatMessage {
   costUsd?: string;
   commerce?: AkilioCommerceCapability | null;
   agentTool?: AkilioAgentTool | null;
+  clarification?: AkilioClarification | null;
   suggestions?: string[];
   /** True while answer deltas are still arriving. */
   streaming?: boolean;
@@ -484,6 +522,8 @@ export interface AkilioCopyOverrides {
   humanRequestSending?: string;
   humanRequestFailed?: string;
   humanRequestSuccess?: string;
+  clarificationNeeded?: string;
+  clarificationSubmit?: string;
   voteUp?: string;
   voteDown?: string;
   requestFailed?: string;
@@ -664,6 +704,10 @@ export interface ChatPanelProps {
     message: AkilioChatMessage,
     tool: AkilioAgentTool
   ) => Promise<void>;
+  onClarificationSubmit: (
+    message: AkilioChatMessage,
+    values: Record<string, string>
+  ) => void;
   onSuggestion: (suggestion: string) => void;
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
   onIntentAction: (intent: AkilioChatIntent, label: string) => void;
