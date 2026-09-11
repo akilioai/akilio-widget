@@ -1,6 +1,8 @@
 import pkg from '../../package.json';
 import type {
   AkilioAuthConfig,
+  AkilioCapability,
+  AkilioCapabilityConfirmation,
   AkilioChatRequest,
   AkilioChatResponse,
   AkilioChatStreamHandlers,
@@ -28,7 +30,6 @@ interface CachedWidgetToken {
   tokenType: string;
   expiresAt: number;
   projectKey: string;
-  subject?: string;
 }
 
 class AkilioHttpError extends Error {
@@ -66,37 +67,32 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
   return payload as T;
 }
 
-function stableStorageKey(
-  apiBaseUrl: string,
-  projectKey: string,
-  subject?: string
-): string {
-  const scope = `${apiBaseUrl.replace(/\/$/, '')}|${projectKey}|${subject || 'anonymous'}`;
+function continuationStorageKey(apiBaseUrl: string, projectKey: string): string {
+  const scope = `${apiBaseUrl.replace(/\/$/, '')}|${projectKey}`;
   let hash = 2166136261;
   for (let index = 0; index < scope.length; index += 1) {
     hash ^= scope.charCodeAt(index);
     hash = Math.imul(hash, 16777619);
   }
-  return `akilio:widget-token:v1:${(hash >>> 0).toString(16)}`;
+  return `akilio:continuation:v1:${(hash >>> 0).toString(16)}`;
 }
 
-function readSessionToken(key: string): CachedWidgetToken | null {
+function readContinuation(key: string): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.sessionStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as CachedWidgetToken) : null;
+    return window.localStorage.getItem(key);
   } catch {
     return null;
   }
 }
 
-function writeSessionToken(key: string, token: CachedWidgetToken | null): void {
+function writeContinuation(key: string, continuation: string | null): void {
   if (typeof window === 'undefined') return;
   try {
-    if (token) window.sessionStorage.setItem(key, JSON.stringify(token));
-    else window.sessionStorage.removeItem(key);
+    if (continuation) window.localStorage.setItem(key, continuation);
+    else window.localStorage.removeItem(key);
   } catch {
-    // Storage may be blocked by browser privacy settings; the in-memory cache still works.
+    // Storage may be blocked by browser privacy settings; the session remains usable.
   }
 }
 
@@ -132,54 +128,63 @@ export class AkilioClient {
     return token || null;
   }
 
-  private tokenIsUsable(
-    token: CachedWidgetToken,
-    projectKey: string,
-    subject?: string
-  ): boolean {
+  private tokenIsUsable(token: CachedWidgetToken, projectKey: string): boolean {
     const leewaySeconds = Math.max(
       0,
       this.auth?.tokenRefreshLeewaySeconds ?? 30
     );
     return (
       token.projectKey === projectKey &&
-      token.subject === subject &&
       token.expiresAt > Date.now() + leewaySeconds * 1000
     );
   }
 
-  private clearWidgetToken(projectKey: string, subject?: string): void {
+  private clearWidgetToken(): void {
     this.widgetToken = null;
-    writeSessionToken(
-      stableStorageKey(this.apiBaseUrl, projectKey, subject),
-      null
-    );
+  }
+
+  private clearAnonymousIdentity(projectKey: string): void {
+    this.clearWidgetToken();
+    writeContinuation(continuationStorageKey(this.apiBaseUrl, projectKey), null);
   }
 
   private async issueWidgetToken(
-    projectKey: string,
-    subject?: string
+    projectKey: string
   ): Promise<CachedWidgetToken> {
-    const response = await this.publicRequest<AkilioWidgetTokenResponse>(
-      `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
-      {
-        method: 'POST',
-        body: JSON.stringify(subject ? { subject } : {}),
-      }
-    );
+    const continuationKey = continuationStorageKey(this.apiBaseUrl, projectKey);
+    const continuation = readContinuation(continuationKey);
+    let response: AkilioWidgetTokenResponse;
+    try {
+      response = await this.publicRequest<AkilioWidgetTokenResponse>(
+        `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
+        {
+          method: 'POST',
+          body: JSON.stringify(
+            continuation
+              ? { continuation_token: continuation }
+              : { anonymous: true }
+          ),
+        }
+      );
+    } catch (error) {
+      if (!(error instanceof AkilioHttpError) || error.status !== 401 || !continuation)
+        throw error;
+      writeContinuation(continuationKey, null);
+      response = await this.publicRequest<AkilioWidgetTokenResponse>(
+        `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
+        { method: 'POST', body: JSON.stringify({ anonymous: true }) }
+      );
+    }
+    if (response.continuation_token)
+      writeContinuation(continuationKey, response.continuation_token);
     const expiresIn = Math.max(1, Number(response.expires_in) || 1);
     const token: CachedWidgetToken = {
       token: response.token,
       tokenType: response.token_type || 'Bearer',
       expiresAt: Date.now() + expiresIn * 1000,
       projectKey,
-      subject,
     };
     this.widgetToken = token;
-    writeSessionToken(
-      stableStorageKey(this.apiBaseUrl, projectKey, subject),
-      token
-    );
     this.auth?.onWidgetToken?.({
       token: token.token,
       tokenType: token.tokenType,
@@ -190,34 +195,21 @@ export class AkilioClient {
 
   private async ensureWidgetToken(
     projectKey: string,
-    subject?: string,
     forceRefresh = false
   ): Promise<CachedWidgetToken> {
     if (
       !forceRefresh &&
       this.widgetToken &&
-      this.tokenIsUsable(this.widgetToken, projectKey, subject)
+      this.tokenIsUsable(this.widgetToken, projectKey)
     ) {
       return this.widgetToken;
     }
 
-    const storageKey = stableStorageKey(this.apiBaseUrl, projectKey, subject);
-    if (!forceRefresh) {
-      const stored = readSessionToken(storageKey);
-      if (stored && this.tokenIsUsable(stored, projectKey, subject)) {
-        this.widgetToken = stored;
-        return stored;
-      }
-    }
-
-    if (forceRefresh) this.clearWidgetToken(projectKey, subject);
-    const requestKey = `${projectKey}|${subject || ''}`;
+    if (forceRefresh) this.clearWidgetToken();
+    const requestKey = projectKey;
     if (!this.widgetTokenPromise || this.widgetTokenPromiseKey !== requestKey) {
       this.widgetTokenPromiseKey = requestKey;
-      this.widgetTokenPromise = this.issueWidgetToken(
-        projectKey,
-        subject
-      ).finally(() => {
+      this.widgetTokenPromise = this.issueWidgetToken(projectKey).finally(() => {
         if (this.widgetTokenPromiseKey === requestKey) {
           this.widgetTokenPromise = null;
           this.widgetTokenPromiseKey = null;
@@ -282,7 +274,7 @@ export class AkilioClient {
       throw new Error('No widget authentication token is available');
     }
 
-    let widgetToken = await this.ensureWidgetToken(projectKey, subject);
+    let widgetToken = await this.ensureWidgetToken(projectKey);
     headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
 
     try {
@@ -290,7 +282,7 @@ export class AkilioClient {
     } catch (error) {
       if (!(error instanceof AkilioHttpError) || error.status !== 401)
         throw error;
-      widgetToken = await this.ensureWidgetToken(projectKey, subject, true);
+      widgetToken = await this.ensureWidgetToken(projectKey, true);
       headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
       return this.execute<T>(path, init, headers);
     }
@@ -311,7 +303,7 @@ export class AkilioClient {
       if (this.auth?.autoIssueWidgetToken === false) {
         throw new Error('No widget authentication token is available');
       }
-      const widgetToken = await this.ensureWidgetToken(projectKey, subject);
+      const widgetToken = await this.ensureWidgetToken(projectKey);
       headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
     }
 
@@ -324,7 +316,7 @@ export class AkilioClient {
     let response = await request();
     if (response.status === 401 && !hostToken) {
       await response.body?.cancel().catch(() => undefined);
-      const refreshed = await this.ensureWidgetToken(projectKey, subject, true);
+      const refreshed = await this.ensureWidgetToken(projectKey, true);
       headers.Authorization = `${refreshed.tokenType} ${refreshed.token}`;
       response = await request();
     }
@@ -356,13 +348,56 @@ export class AkilioClient {
     );
   }
 
-  async prepareWidgetToken(
-    projectKey: string,
-    subject?: string
-  ): Promise<void> {
+  async prepareWidgetToken(projectKey: string): Promise<void> {
     if (this.hasHostManagedToken() || this.auth?.autoIssueWidgetToken === false)
       return;
-    await this.ensureWidgetToken(projectKey, subject);
+    await this.ensureWidgetToken(projectKey);
+  }
+
+  forgetAnonymousIdentity(projectKey: string): void {
+    this.clearAnonymousIdentity(projectKey);
+  }
+
+  async getCapabilities(
+    projectKey: string,
+    subject?: string
+  ): Promise<AkilioCapability[]> {
+    const payload = await this.authenticatedRequest<
+      AkilioCapability[] | { results?: AkilioCapability[] }
+    >(projectKey, subject, '/capabilities/', {
+      method: 'GET',
+    });
+    return Array.isArray(payload) ? payload : payload.results || [];
+  }
+
+  createCapabilityConfirmation(
+    projectKey: string,
+    subject: string | undefined,
+    capabilityId: string,
+    payload: Record<string, unknown>
+  ): Promise<AkilioCapabilityConfirmation> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      '/capabilities/confirmations/',
+      {
+        method: 'POST',
+        body: JSON.stringify({ capability_id: capabilityId, payload }),
+      }
+    );
+  }
+
+  confirmCapability(
+    projectKey: string,
+    subject: string | undefined,
+    confirmationId: string
+  ): Promise<AkilioCapabilityConfirmation> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      `/capabilities/confirmations/${encodeURIComponent(confirmationId)}/confirm/`,
+      { method: 'POST', body: JSON.stringify({}) }
+    );
   }
 
   sendMessage(

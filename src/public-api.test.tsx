@@ -29,7 +29,7 @@ function streamResponse(
   const body = [
     'event: status\ndata: {"stage":"retrieval_started"}\n\n',
     `event: answer.delta\ndata: ${JSON.stringify({ delta: answer })}\n\n`,
-    `event: final\ndata: ${JSON.stringify({ conversation_id: 'conversation-1', message_id: 'message-1', answer, sources: [], ...finalOverrides })}\n\n`,
+    `event: final\ndata: ${JSON.stringify({ conversation_id: 'conversation-1', message_id: 'message-1', content: { markdown: answer }, sources: [], ...finalOverrides })}\n\n`,
     'event: done\ndata: {"ok":true}\n\n',
   ].join('');
   return new Response(body, {
@@ -86,7 +86,7 @@ function installFetch(
         return json({
           conversation_id: 'sync-1',
           message_id: 'sync-message',
-          answer: 'Fallback answer',
+          content: { markdown: 'Fallback answer' },
           sources: [],
         });
       }
@@ -217,7 +217,7 @@ describe('Akilio public API', () => {
     network.release();
     await expect(responsePromise).resolves.toMatchObject({
       conversation_id: 'conversation-1',
-      answer: 'Streamed answer',
+      content: { markdown: 'Streamed answer' },
     });
     expect(api.getState().conversationId).toBe('conversation-1');
     await act(() => api.reset());
@@ -316,7 +316,7 @@ describe('Akilio public API', () => {
     await expect(api.submit()).rejects.toMatchObject({ code: 'EMPTY_DRAFT' });
     await expect(api.ask('Use fallback')).resolves.toMatchObject({
       conversation_id: 'sync-1',
-      answer: 'Fallback answer',
+      content: { markdown: 'Fallback answer' },
     });
     expect(
       fetchMock.mock.calls.some(([url]) =>

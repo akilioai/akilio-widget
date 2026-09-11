@@ -30,6 +30,7 @@ import {
   AkilioChatMessage,
   AkilioChatRequest,
   AkilioChatResponse,
+  AkilioCapability,
   AkilioCommerceCapability,
   AkilioContactRequest,
   AkilioContactOption,
@@ -119,12 +120,9 @@ function normalizeSuggestions(value: unknown): string[] {
 }
 
 function responseAnswer(response: AkilioChatResponse): string {
-  if (typeof response.answer === 'string' && response.answer.trim()) {
-    return response.answer;
-  }
   const content = response.content;
-  if (content && typeof content === 'object') {
-    for (const key of ['answer', 'text', 'message']) {
+  if (typeof content === 'object') {
+    for (const key of ['markdown', 'plain_text', 'answer', 'text', 'message']) {
       const value = content[key];
       if (typeof value === 'string' && value.trim()) return value;
     }
@@ -197,7 +195,6 @@ function AkilioWidgetContent({
   anonymousId,
   externalUserId,
   channel,
-  audience,
   productArea,
   assistantMode,
   pageContext,
@@ -266,12 +263,13 @@ function AkilioWidgetContent({
     enabled: enableLocalHistory,
     key: `akilio:${projectKey}:${locale}:conversation-id:v2`,
   });
-  const defaultWidgetSubject = useMemo(() => createMessageId(), [projectKey]);
-  const [generatedSubject] = useLocalString({
-    enabled: true,
-    key: `akilio:${projectKey}:widget-subject:v1`,
-    initialValue: defaultWidgetSubject,
+  const [contextId, setContextId] = useLocalString({
+    enabled: enableLocalHistory,
+    key: `akilio:${projectKey}:${locale}:context-id:v1`,
   });
+  const [discoveredCapabilities, setDiscoveredCapabilities] = useState<
+    AkilioCapability[]
+  >([]);
   const [storedOpen, setStoredOpen] = useLocalString({
     enabled: persistOpenState,
     key: `akilio:${projectKey}:panel-open:v2`,
@@ -391,8 +389,9 @@ function AkilioWidgetContent({
         ? 'rejected'
         : 'pending';
   const consentGranted = consentDecision === 'accepted';
-  const widgetSubject =
-    externalUserId || anonymousId || generatedSubject || undefined;
+  // Anonymous identity belongs to the backend and is resumed with its rotating
+  // continuation credential. `subject` remains only for client compatibility.
+  const widgetSubject = undefined;
 
   const setOpen = useCallback(
     (value: boolean) => {
@@ -566,15 +565,30 @@ function AkilioWidgetContent({
   }, [client, onError, projectKey]);
 
   useEffect(() => {
-    if (!widgetSubject) return;
     client
-      .prepareWidgetToken(projectKey, widgetSubject)
+      .prepareWidgetToken(projectKey)
       .catch((error: Error) => onError?.(error));
+  }, [client, onError, projectKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    client
+      .getCapabilities(projectKey, widgetSubject)
+      .then((capabilities) => {
+        if (!cancelled) setDiscoveredCapabilities(capabilities);
+      })
+      .catch(() => {
+        // Older backends do not expose this optional endpoint. Existing chat
+        // actions remain available through the public project configuration.
+        if (!cancelled) setDiscoveredCapabilities([]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [client, onError, projectKey, widgetSubject]);
   useEffect(() => {
     if (
       !enableServerHistorySync ||
-      !widgetSubject ||
       !conversationId ||
       messages.length > 0
     )
@@ -670,9 +684,10 @@ function AkilioWidgetContent({
   const clearHistory = useCallback(() => {
     setMessages([]);
     setConversationId('');
+    setContextId('');
     feedbackRequestsRef.current.clear();
     setFeedbackPending({});
-  }, [setConversationId, setMessages]);
+  }, [setContextId, setConversationId, setMessages]);
   const submit = useCallback(
     async (
       trimmed: string,
@@ -715,11 +730,11 @@ function AkilioWidgetContent({
         const request = {
           project_key: projectKey,
           conversation_id: conversationId || undefined,
+          context_id: contextId || undefined,
           message: trimmed,
           intent,
           locale,
           channel: channel || context.channel || 'docs',
-          audience: audience || context.audience,
           product_area: productArea || context.productArea,
           assistant_mode: effectiveAssistantMode || undefined,
           page: {
@@ -727,8 +742,6 @@ function AkilioWidgetContent({
             title: context.title,
             ...(context.metadata || {}),
           },
-          anonymous_id: anonymousId,
-          external_user_id: externalUserId,
           consent: {
             granted: consentGranted,
             granted_at: consentGranted ? nowIso() : undefined,
@@ -766,6 +779,7 @@ function AkilioWidgetContent({
           : await client.sendMessage(projectKey, widgetSubject, request);
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
+        setContextId(response.context_id || '');
         const assistantMessage = {
           ...mapBackendMessage(response, commerceEnabled),
           id: streamedContent ? streamingMessageId : createMessageId(),
@@ -811,13 +825,13 @@ function AkilioWidgetContent({
     },
     [
       anonymousId,
-      audience,
       channel,
       client,
       commerceEnabled,
       consentGranted,
       consentNoticeVersion,
       conversationId,
+      contextId,
       copy.requestFailed,
       effectiveRequireConsent,
       effectiveAssistantMode,
@@ -832,6 +846,7 @@ function AkilioWidgetContent({
       productArea,
       projectKey,
       setConversationId,
+      setContextId,
       setMessages,
       streaming,
       widgetSubject,
@@ -1126,7 +1141,15 @@ function AkilioWidgetContent({
     const context = `${page.url || ''} ${page.title || ''}`.toLowerCase();
     const hasIntent = (intent: AkilioChatRequest['intent']) =>
       intentActions.some((action) => action.intent === intent);
-    if (hasIntent('contact') && /contact|sales|support/.test(context))
+    const hasDiscoveredTool = (...codes: string[]) =>
+      discoveredCapabilities.some((capability) =>
+        codes.includes(capability.code || capability.id)
+      );
+    if (
+      hasIntent('contact') &&
+      hasDiscoveredTool('create_lead', 'request_human') &&
+      /contact|sales|support/.test(context)
+    )
       return 'Find the right contact';
     if (
       hasIntent('summarize_page') &&
@@ -1142,6 +1165,7 @@ function AkilioWidgetContent({
     commerceEnabled,
     copy.launcher,
     copy.title,
+    discoveredCapabilities,
     displayAkilioBranding,
     intentActions,
     pageContext,

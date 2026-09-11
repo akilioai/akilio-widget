@@ -92,7 +92,6 @@ export interface AkilioThemeConfig {
 export interface AkilioPageContext {
   url?: string;
   title?: string;
-  audience?: string;
   productArea?: string;
   channel?: string;
   metadata?: Record<string, unknown>;
@@ -246,12 +245,14 @@ export interface AkilioWidgetPolicy {
 export interface AkilioChatRequest {
   project_key: string;
   conversation_id?: string;
+  context_id?: string;
+  reset_context?: boolean;
+  capability_confirmation_id?: string;
   message: string;
   /** Explicit action selected from the public config capability catalog. */
   intent?: AkilioChatIntent;
   locale?: string;
   channel?: string;
-  audience?: string;
   product_area?: string;
   assistant_mode?: AkilioAssistantMode | null;
   page?: { url?: string; title?: string; [key: string]: unknown };
@@ -264,14 +265,45 @@ export interface AkilioWidgetTokenResponse {
   token: string;
   token_type?: string;
   expires_in: number;
+  continuation_token?: string;
+  continuation_expires_in?: number;
+}
+
+export interface AkilioCapability {
+  id: string;
+  code?: string;
+  name?: string;
+  input_schema?: Record<string, unknown>;
+  output_schema?: Record<string, unknown>;
+  requires_confirmation?: boolean;
+  risk_level?: string;
+  provider?: string;
+}
+
+export interface AkilioCapabilityConfirmation {
+  id: string;
+  capability_id: string;
+  expires_at?: string;
+  action?: string;
+}
+
+export interface AkilioAgentTool {
+  tool_id: string;
+  requires_confirmation?: boolean;
+  action?: 'confirm_human_request' | 'start_contact_request' | string;
+  payload?: Record<string, unknown>;
+  result?: { escalation_id?: string; [key: string]: unknown };
 }
 
 export interface AkilioChatResponse {
   schema_version?: string;
   conversation_id: string;
+  context_id?: string;
   message_id: string;
   response_type?: string;
-  content?: Record<string, unknown>;
+  /** Canonical response body. Use markdown for the rich widget surface. */
+  content: Record<string, unknown>;
+  /** @deprecated Compatibility field. The widget renders `content` instead. */
   answer?: string;
   confidence?: string | number | null;
   sources: AkilioSource[];
@@ -286,6 +318,8 @@ export interface AkilioChatResponse {
   warnings?: string[];
   assistant_mode?: string;
   active_route?: string;
+  intent_decision?: Record<string, unknown>;
+  agent_tool?: AkilioAgentTool | null;
 }
 
 export type AkilioStreamEventName =
@@ -555,7 +589,6 @@ export interface AkilioWidgetProps {
   anonymousId?: string;
   externalUserId?: string;
   channel?: string;
-  audience?: string;
   productArea?: string;
   /** Optional routing hint sent to the chat endpoint as assistant_mode. */
   assistantMode?: AkilioAssistantMode;

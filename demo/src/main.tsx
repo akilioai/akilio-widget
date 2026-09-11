@@ -44,7 +44,6 @@ function App() {
           url: window.location.href,
           title: document.title,
           channel: 'demo',
-          audience: 'visitor',
         })}
         assistantMode={'knowledge'}
         streaming={false}
