@@ -51,7 +51,8 @@ interface MessageBubbleProps {
   ) => Promise<void>;
   onClarificationSubmit?: (
     message: AkilioChatMessage,
-    values: Record<string, string>
+    values: Record<string, string>,
+    submission: string
   ) => void;
 }
 
@@ -108,10 +109,26 @@ export const MessageBubble = memo(function MessageBubble({
     Record<string, string>
   >({});
   const clarification = message.clarification;
+  const formatClarificationSubmission = (values: Record<string, string>) => {
+    if (!clarification) return '';
+    return Object.entries(values).reduce(
+      (template, [key, value]) =>
+        template
+          .split(`{{${key}}}`)
+          .join(value)
+          .split(`{${key}}`)
+          .join(value),
+      clarification.submission_template
+    );
+  };
   const submitClarification = (values?: Record<string, string>) => {
     if (!clarification) return;
     if (values) {
-      onClarificationSubmit?.(message, values);
+      onClarificationSubmit?.(
+        message,
+        values,
+        formatClarificationSubmission(values)
+      );
       return;
     }
     const submittedValues = Object.fromEntries(
@@ -120,7 +137,11 @@ export const MessageBubble = memo(function MessageBubble({
         .map((field) => [field.key, clarificationValues[field.key]])
     );
     if (Object.keys(submittedValues).length)
-      onClarificationSubmit?.(message, submittedValues);
+      onClarificationSubmit?.(
+        message,
+        submittedValues,
+        formatClarificationSubmission(submittedValues)
+      );
   };
 
   return (

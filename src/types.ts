@@ -321,6 +321,7 @@ export interface AkilioClarificationField {
 
 export interface AkilioClarification {
   question: string;
+  submission_template: string;
   reason?: string;
   missing_entities?: string[];
   fields?: AkilioClarificationField[];
@@ -706,7 +707,8 @@ export interface ChatPanelProps {
   ) => Promise<void>;
   onClarificationSubmit: (
     message: AkilioChatMessage,
-    values: Record<string, string>
+    values: Record<string, string>,
+    submission: string
   ) => void;
   onSuggestion: (suggestion: string) => void;
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;

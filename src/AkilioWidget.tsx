@@ -1389,10 +1389,9 @@ function AkilioWidgetContent({
         }
         onContactRequest={sendContactRequest}
         onConfirmHumanRequest={confirmHumanRequest}
-        onClarificationSubmit={(message, values) => {
+        onClarificationSubmit={(message, values, submission) => {
           if (!message.backendMessageId) return;
-          const answer = Object.values(values).join(', ');
-          void submit(answer, undefined, undefined, false, {
+          void submit(submission, undefined, undefined, false, {
             source_message_id: message.backendMessageId,
             values,
           }).catch(() => undefined);
