@@ -365,16 +365,51 @@ for the current package version. Deploy the complete `dist` directory without
 deleting earlier `dist/releases/*` versions. Each build also keeps
 `akilio-widget.min.js` as a non-immutable compatibility file.
 
-For Cloudflare Pages, the generated `dist/_headers` requires browser and edge
+For optional Cloudflare Pages deployments, the generated `dist/_headers` requires browser and edge
 revalidation for `loader.js` and `widget-manifest.json`. Files under
 `releases/*` receive a one-year immutable browser and edge cache. Configure
 Cloudflare Browser Cache TTL to **Respect Existing Headers** for this path so a
 cache rule does not keep the loader stale.
 
+Cloudflare R2 does not use `_headers`; the R2 deployment command writes the
+equivalent `Cache-Control` metadata on each uploaded object.
+
 Publishing a new package version updates only the loader and manifest pointers;
 existing embed snippets do not change and a manual cache purge is not normally
 required. The manifest includes the active version, release path, byte size,
 and SHA-256 digest for deployment verification.
+
+### Deploy to Cloudflare R2
+
+Set the R2 bucket name in your local `.env` or shell environment:
+
+```bash
+CLOUDFLARE_R2_BUCKET=your-r2-bucket
+# Optional folder within the bucket:
+CLOUDFLARE_R2_PREFIX=widget
+```
+
+Then validate, build, and publish the CDN assets with:
+
+```bash
+npm run deploy:r2
+```
+
+You can also provide the target without storing it in `.env`:
+
+```bash
+npm run deploy:r2 -- --bucket your-r2-bucket --prefix widget
+```
+
+Wrangler uses an existing local Cloudflare login. In CI, provide
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as protected environment
+variables. Never commit a Cloudflare API token.
+
+The deploy command uploads the immutable versioned bundle first, followed by
+the compatibility bundle, manifest, and finally `loader.js`. The versioned file
+receives a one-year immutable cache policy. Stable files receive
+`max-age=0, must-revalidate`, so the CDN entry point can discover each release.
+Add `--dry-run` to build and inspect the target object paths without uploading.
 
 The standalone API can hide the launcher and control the chat imperatively:
 

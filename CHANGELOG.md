@@ -6,6 +6,9 @@ All notable changes to the Akilio widget are documented here.
 
 ### Added
 
+- Added `npm run deploy:r2` to validate, build, and publish the vanilla CDN
+  assets directly to Cloudflare R2 with release-appropriate cache metadata.
+
 - Added a stable vanilla `loader.js`, immutable versioned release bundles, a
   deployment manifest with SHA-256 metadata, generated Cloudflare Pages cache
   headers, and `akilio:loader-ready`/`akilio:loader-error` events.
