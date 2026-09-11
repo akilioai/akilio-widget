@@ -76,6 +76,22 @@ the compact bottom-right launcher and the normal mobile presentation.
 
 The standalone equivalent is `data-launcher-position="right-middle"`.
 
+## Adaptive launcher
+
+The built-in launcher defaults to Akilio’s compact adaptive experience: it
+appears as an icon, expands once with a page-aware invitation, then stays quiet.
+It can show a single answer-ready signal when a response completes while chat is
+closed. Discovery and dismissal are remembered per project, and motion is
+automatically reduced for visitors who request it.
+
+Use the original persistent label while validating the new experience:
+
+```tsx
+<AkilioWidget launcherExperience="static" />
+```
+
+Standalone scripts use `data-launcher-experience="static"`.
+
 ## Page-end contextual prompt
 
 Documentation pages can show a compact “Ask about this page” input when the

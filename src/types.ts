@@ -481,6 +481,9 @@ export interface AkilioLauncherRenderProps {
 export type AkilioLauncher =
   'default' | 'hidden' | ((controls: AkilioLauncherRenderProps) => ReactNode);
 
+/** Visual behaviour for the built-in launcher. */
+export type AkilioLauncherExperience = 'adaptive' | 'static';
+
 export type AkilioStyleIsolation = 'shadow' | 'scoped' | 'none';
 
 export interface AkilioContextualPromptOptions {
@@ -536,6 +539,8 @@ export interface AkilioWidgetProps {
   launcher?: AkilioLauncher;
   /** Position of the built-in launcher. right-middle opens a desktop drawer. */
   launcherPosition?: AkilioLauncherPosition;
+  /** Use the adaptive Akilio launcher or retain the original static capsule. */
+  launcherExperience?: AkilioLauncherExperience;
   /** Show a question prompt as the reader approaches the end of the page. */
   contextualPrompt?: boolean | AkilioContextualPromptOptions;
   persistOpenState?: boolean;

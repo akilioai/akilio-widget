@@ -118,6 +118,8 @@ function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
     launcherPosition:
       (dataset.launcherPosition as AkilioWidgetProps['launcherPosition']) ||
       'bottom-right',
+    launcherExperience:
+      dataset.launcherExperience === 'static' ? 'static' : 'adaptive',
     contextualPrompt:
       dataset.contextualPrompt !== undefined
         ? {

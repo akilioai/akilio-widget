@@ -49,9 +49,7 @@ function App() {
         assistantMode={'knowledge'}
         streaming={false}
         launcherPosition={'bottom-right'}
-        contextualPrompt={{
-          enabled: true,
-        }}
+        launcherExperience={'adaptive'}
       />
     </main>
   );

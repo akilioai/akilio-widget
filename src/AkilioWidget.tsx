@@ -186,6 +186,7 @@ function AkilioWidgetContent({
   open: controlledOpen,
   launcher = 'default',
   launcherPosition = 'bottom-right',
+  launcherExperience = 'adaptive',
   contextualPrompt = false,
   persistOpenState = true,
   enableTour = true,
@@ -280,7 +281,13 @@ function AkilioWidgetContent({
     enabled: true,
     key: `akilio:${projectKey}:coachmark:${tourVersion || 'v1'}`,
   });
+  const [launcherDiscovery, setLauncherDiscovery] = useLocalString({
+    enabled: true,
+    key: `akilio:${projectKey}:launcher-discovery:v1`,
+  });
   const [coachmarkVisible, setCoachmarkVisible] = useState(false);
+  const [launcherExpanded, setLauncherExpanded] = useState(false);
+  const [answerReady, setAnswerReady] = useState(false);
   const [storedConsent, setStoredConsent] = useLocalString({
     enabled: true,
     key: `akilio:${projectKey}:consent:${consentNoticeVersion}`,
@@ -315,6 +322,10 @@ function AkilioWidgetContent({
     useState(false);
   const edgeDrawer =
     !inline && launcherPosition === 'right-middle' && isDesktop;
+  // The vertical edge tab has its own established layout; retain it while the
+  // adaptive capsule is validated in its horizontal positions.
+  const effectiveLauncherExperience =
+    launcherPosition === 'right-middle' ? 'static' : launcherExperience;
   const floatingPopup = mode === 'floating' && !edgeDrawer;
   const legacySidePanel = mode === 'hybrid' || mode === 'side-panel';
   const desktopPanel =
@@ -440,6 +451,7 @@ function AkilioWidgetContent({
   useEffect(() => {
     const eligible =
       enableTour &&
+      effectiveLauncherExperience === 'static' &&
       !inline &&
       launcher === 'default' &&
       widgetAvailable &&
@@ -468,12 +480,57 @@ function AkilioWidgetContent({
     enableTour,
     inline,
     launcher,
+    effectiveLauncherExperience,
     panelOpen,
     setTourSeen,
     tourDelayMs,
     tourSeen,
     widgetAvailable,
   ]);
+
+  useEffect(() => {
+    const canUseAdaptiveLauncher =
+      effectiveLauncherExperience === 'adaptive' &&
+      !inline &&
+      launcher === 'default' &&
+      widgetAvailable &&
+      !panelOpen &&
+      !answerReady;
+    if (!canUseAdaptiveLauncher) {
+      setLauncherExpanded(false);
+      return;
+    }
+    if (launcherDiscovery) return;
+    const revealTimer = window.setTimeout(() => {
+      setLauncherExpanded(true);
+      setLauncherDiscovery('seen');
+    }, 1800);
+    return () => window.clearTimeout(revealTimer);
+  }, [
+    answerReady,
+    inline,
+    launcher,
+    launcherDiscovery,
+    effectiveLauncherExperience,
+    panelOpen,
+    setLauncherDiscovery,
+    widgetAvailable,
+  ]);
+
+  useEffect(() => {
+    if (!launcherExpanded) return;
+    const collapseTimer = window.setTimeout(
+      () => setLauncherExpanded(false),
+      10000
+    );
+    return () => window.clearTimeout(collapseTimer);
+  }, [launcherExpanded]);
+
+  useEffect(() => {
+    if (!answerReady) return;
+    const clearTimer = window.setTimeout(() => setAnswerReady(false), 8000);
+    return () => window.clearTimeout(clearTimer);
+  }, [answerReady]);
 
   useEffect(() => {
     if (!coachmarkVisible) return;
@@ -719,6 +776,7 @@ function AkilioWidgetContent({
         onMessage?.(assistantMessage);
         dispatchAkilioEvent('answer-complete', { response });
         playResponseSound();
+        if (!publicStateRef.current.open) setAnswerReady(true);
         return response;
       } catch (error) {
         const err =
@@ -1060,6 +1118,33 @@ function AkilioWidgetContent({
     });
   }, [copy.contact, copy.summarizePage, pageContext, projectConfig?.capabilities]);
 
+  const launcherLabel = useMemo(() => {
+    if (answerReady) return 'Your answer is ready';
+    const page = getCurrentPageContext(pageContext);
+    const context = `${page.url || ''} ${page.title || ''}`.toLowerCase();
+    const hasIntent = (intent: AkilioChatRequest['intent']) =>
+      intentActions.some((action) => action.intent === intent);
+    if (hasIntent('contact') && /contact|sales|support/.test(context))
+      return 'Find the right contact';
+    if (
+      hasIntent('summarize_page') &&
+      /docs?|documentation|guide|article|blog/.test(context)
+    )
+      return 'Ask about this page';
+    if (commerceEnabled && /product|shop|store/.test(context))
+      return 'Questions about this product?';
+    if (/pricing|plans?/.test(context)) return 'Help me choose a plan';
+    return displayAkilioBranding ? copy.launcher : copy.title;
+  }, [
+    answerReady,
+    commerceEnabled,
+    copy.launcher,
+    copy.title,
+    displayAkilioBranding,
+    intentActions,
+    pageContext,
+  ]);
+
   const submitContextualQuestion = useCallback(
     async (question: string) => {
       setContextualPromptDismissed(true);
@@ -1095,6 +1180,7 @@ function AkilioWidgetContent({
       }
       data-akilio-color-mode={effectiveColorMode}
       data-akilio-launcher-position={launcherPosition}
+      data-akilio-launcher-experience={effectiveLauncherExperience}
       data-akilio-open={panelOpen ? 'true' : 'false'}
     >
       {showContextualPrompt && (
@@ -1123,15 +1209,21 @@ function AkilioWidgetContent({
             />
           )}
           <Launcher
-            label={displayAkilioBranding ? copy.launcher : copy.title}
+            label={launcherLabel}
             onClick={() => {
               dismissCoachmark();
+              setLauncherExpanded(false);
+              setAnswerReady(false);
+              setLauncherDiscovery('seen');
               launcherControls.toggleChat();
             }}
             showBranding={displayAkilioBranding}
             primaryColor={styleVars['--akilio-primary'] || undefined}
             open={panelOpen}
             controlsId={panelId}
+            experience={effectiveLauncherExperience}
+            expanded={launcherExpanded}
+            answerReady={answerReady}
           />
         </>
       )}
