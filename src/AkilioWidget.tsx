@@ -1389,12 +1389,12 @@ function AkilioWidgetContent({
         }
         onContactRequest={sendContactRequest}
         onConfirmHumanRequest={confirmHumanRequest}
-        onClarificationSubmit={(message, values, submission) => {
-          if (!message.backendMessageId) return;
-          void submit(submission, undefined, undefined, false, {
+        onClarificationSubmit={async (message, values, submission) => {
+          if (!message.backendMessageId) throw new Error('Missing source message');
+          await submit(submission, undefined, undefined, false, {
             source_message_id: message.backendMessageId,
             values,
-          }).catch(() => undefined);
+          });
         }}
         onProductClick={handleProductClick}
         onSuggestion={(suggestion) =>

@@ -709,7 +709,7 @@ export interface ChatPanelProps {
     message: AkilioChatMessage,
     values: Record<string, string>,
     submission: string
-  ) => void;
+  ) => Promise<void>;
   onSuggestion: (suggestion: string) => void;
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
   onIntentAction: (intent: AkilioChatIntent, label: string) => void;

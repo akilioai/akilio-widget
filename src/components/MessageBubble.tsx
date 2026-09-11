@@ -53,7 +53,7 @@ interface MessageBubbleProps {
     message: AkilioChatMessage,
     values: Record<string, string>,
     submission: string
-  ) => void;
+  ) => Promise<void>;
 }
 
 export const MessageBubble = memo(function MessageBubble({
@@ -108,7 +108,28 @@ export const MessageBubble = memo(function MessageBubble({
   const [clarificationValues, setClarificationValues] = useState<
     Record<string, string>
   >({});
+  const clarificationStorageKey = message.backendMessageId
+    ? `akilio:clarification:${message.backendMessageId}:v1`
+    : null;
+  const [clarificationSubmitted, setClarificationSubmitted] = useState(() => {
+    if (!clarificationStorageKey || typeof window === 'undefined') return false;
+    try {
+      return window.localStorage.getItem(clarificationStorageKey) === 'submitted';
+    } catch {
+      return false;
+    }
+  });
+  const [submittingClarification, setSubmittingClarification] = useState(false);
   const clarification = message.clarification;
+
+  useEffect(() => {
+    if (!clarificationStorageKey || !clarificationSubmitted) return;
+    try {
+      window.localStorage.setItem(clarificationStorageKey, 'submitted');
+    } catch {
+      // The completed state still applies for the current visit.
+    }
+  }, [clarificationStorageKey, clarificationSubmitted]);
   const formatClarificationSubmission = (values: Record<string, string>) => {
     if (!clarification) return '';
     return Object.entries(values).reduce(
@@ -124,11 +145,14 @@ export const MessageBubble = memo(function MessageBubble({
   const submitClarification = (values?: Record<string, string>) => {
     if (!clarification) return;
     if (values) {
-      onClarificationSubmit?.(
+      void onClarificationSubmit?.(
         message,
         values,
         formatClarificationSubmission(values)
-      );
+      )
+        .then(() => setClarificationSubmitted(true))
+        .catch(() => undefined)
+        .finally(() => setSubmittingClarification(false));
       return;
     }
     const submittedValues = Object.fromEntries(
@@ -137,11 +161,14 @@ export const MessageBubble = memo(function MessageBubble({
         .map((field) => [field.key, clarificationValues[field.key]])
     );
     if (Object.keys(submittedValues).length)
-      onClarificationSubmit?.(
+      void onClarificationSubmit?.(
         message,
         submittedValues,
         formatClarificationSubmission(submittedValues)
-      );
+      )
+        .then(() => setClarificationSubmitted(true))
+        .catch(() => undefined)
+        .finally(() => setSubmittingClarification(false));
   };
 
   return (
@@ -239,7 +266,7 @@ export const MessageBubble = memo(function MessageBubble({
           )}
         </div>
 
-        {!isUser && !message.error && clarification && (
+        {!isUser && !message.error && clarification && !clarificationSubmitted && (
           <section className='akilio-clarification-card'>
             <span className='akilio-clarification-badge'>
               {copy.clarificationNeeded}
@@ -289,9 +316,13 @@ export const MessageBubble = memo(function MessageBubble({
                     type='button'
                     onClick={() => {
                       const key = clarification.missing_entities?.[0];
-                      if (key) submitClarification({ [key]: option.value });
+                      if (!key) return;
+                      setSubmittingClarification(true);
+                      submitClarification({ [key]: option.value });
                     }}
-                    disabled={!clarification.missing_entities?.[0]}
+                    disabled={
+                      submittingClarification || !clarification.missing_entities?.[0]
+                    }
                   >
                     {option.label}
                   </button>
@@ -300,10 +331,13 @@ export const MessageBubble = memo(function MessageBubble({
             ) : clarification.fields?.length ? (
               <button
                 type='button'
-                onClick={() => submitClarification()}
+                onClick={() => {
+                  setSubmittingClarification(true);
+                  submitClarification();
+                }}
                 disabled={(clarification.fields || []).some(
                   (field) => field.required && !clarificationValues[field.key]
-                )}
+                ) || submittingClarification}
               >
                 {copy.clarificationSubmit}
               </button>
