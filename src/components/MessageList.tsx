@@ -9,6 +9,7 @@ const MessageList = memo(function MessageList({
   onFeedback,
   onProductClick,
   onSuggestion,
+  showBranding,
   primaryColor,
   feedbackPending,
   contactRequestCapability,
@@ -23,6 +24,7 @@ const MessageList = memo(function MessageList({
   | 'onFeedback'
   | 'onProductClick'
   | 'onSuggestion'
+  | 'showBranding'
   | 'primaryColor'
   | 'feedbackPending'
   | 'contactRequestCapability'
@@ -41,6 +43,7 @@ const MessageList = memo(function MessageList({
           onFeedback={onFeedback}
           onProductClick={onProductClick}
           onSuggestion={onSuggestion}
+          showBranding={showBranding}
           primaryColor={primaryColor}
           feedbackPending={feedbackPending[message.id]}
           contactRequestCapability={contactRequestCapability}

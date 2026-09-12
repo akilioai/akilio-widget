@@ -592,3 +592,25 @@ For the standalone build:
 ## Follow-up suggestions
 
 When `/api/v1/chat/` returns a `suggestions` array, the widget displays accessible suggestion chips under that assistant response. Selecting a chip sends it as the next user message. Suggestions are retained in local history and restored from server conversation message metadata or structured content when supplied by the API.
+
+## Widget Core (AKI-WIDGET-001)
+
+Built-in interface translations cover English and French (including regional
+locales such as `fr-CA`). Supply `locale` and `copy` for other languages; missing
+translations fall back to English. The widget sets its language and direction
+for common right-to-left locales. The standalone script reads the page language.
+The backend receives the requested locale for generated responses.
+
+White-label policy hides Akilio marks in the launcher, discovery tip, header,
+messages, and confirmation cards. Default text becomes neutral; explicitly
+configured project titles and copy remain under the integrator's control.
+
+History, preferences, configuration, and anonymous continuation credentials use
+browser storage with an in-memory fallback when storage is blocked or full.
+Persistent storage is required to resume after a full page reload; memory-only
+sessions remain usable during the current visit. History is scoped by project
+and locale and retains the latest 60 messages.
+
+Mobile forms use 16px inputs and main controls have 44px touch targets, alongside
+viewport sizing and safe-area padding. Physical-device keyboard testing and live
+backend acceptance testing are still required before production sign-off.

@@ -21,6 +21,8 @@ import { useIsDesktop } from './hooks/responsive';
 import {
   MAX_AKILIO_HISTORY_MESSAGES,
   safeJsonParse,
+  readLocalValue,
+  writeLocalValue,
   useLocalMessages,
   useLocalString,
 } from './hooks/storage';
@@ -384,7 +386,7 @@ function AkilioWidgetContent({
   const [projectConfig, setProjectConfig] =
     useState<AkilioProjectConfig | null>(
       safeJsonParse<AkilioProjectConfig | null>(
-        localStorage.getItem(projectConfigStorageKey),
+        readLocalValue(projectConfigStorageKey),
         null
       )
     );
@@ -506,8 +508,8 @@ function AkilioWidgetContent({
   const effectiveColorMode: 'light' | 'dark' =
     selectedColorMode === 'system' ? systemColorMode : selectedColorMode;
   const copy = useMemo(
-    () => resolveCopy({ locale, projectConfig, overrides: copyOverrides }),
-    [copyOverrides, locale, projectConfig]
+    () => resolveCopy({ locale, projectConfig, overrides: copyOverrides, hideBranding: projectConfig?.widget_policy?.branding === 'white_label' || (projectConfig?.widget_policy?.branding !== 'akilio_required' && !showAkilioBranding) }),
+    [copyOverrides, locale, projectConfig, showAkilioBranding]
   );
   const widgetPolicy = projectConfig?.widget_policy;
   const widgetAvailable = widgetPolicy?.available !== false;
@@ -717,7 +719,7 @@ function AkilioWidgetContent({
       .getProjectConfig(projectKey)
       .then((config) => {
         if (!cancelled) {
-          window.localStorage.setItem(
+          writeLocalValue(
             projectConfigStorageKey,
             JSON.stringify(config)
           );
@@ -1619,6 +1621,8 @@ function AkilioWidgetContent({
     <div
       ref={setWidgetRoot}
       className={clsx('akilio-root', className)}
+      lang={locale}
+      dir={/^(ar|fa|he|ur|ps|sd|ug|yi)(-|$)/i.test(locale) ? 'rtl' : 'ltr'}
       style={styleVars as CSSProperties}
       data-akilio-mode={
         inline
@@ -1656,7 +1660,7 @@ function AkilioWidgetContent({
               onDismiss={dismissCoachmark}
               onOpen={openFromCoachmark}
               primaryColor={styleVars['--akilio-primary'] || undefined}
-              showBranding={showAkilioBranding}
+              showBranding={displayAkilioBranding}
             />
           )}
           <Launcher

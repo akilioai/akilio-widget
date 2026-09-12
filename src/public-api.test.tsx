@@ -74,8 +74,9 @@ function installFetch(
           capabilities: options.capabilities,
         });
       }
+      if (url.endsWith('/capabilities/')) return json([{ id: 'contact', code: 'start_contact_request', executable: true, requires_confirmation: false, input_schema: {} }]);
       if (url.includes('/widget-token/'))
-        return json({ token: 'secret-token', expires_in: 300 });
+        return json({ token: 'secret-token', expires_in: 300, continuation_token: 'test-continuation' });
       if (url.includes('/chat/stream/')) {
         if (options.streamStatus)
           return json({ detail: 'Unavailable' }, options.streamStatus);
@@ -450,7 +451,7 @@ describe('Akilio public API', () => {
         String((streamCall?.[1] as RequestInit | undefined)?.body)
       );
       expect(body.intent).toBe('summarize_page');
-      expect(body.page.url).toBeTruthy();
+      expect(body.entry_context.page.url).toBeTruthy();
     });
   });
 
@@ -728,12 +729,12 @@ describe('Akilio public API', () => {
         String((streamCall?.[1] as RequestInit | undefined)?.body)
       );
       expect(body.message).toBe('Explain this section');
-      expect(body.page.url).toBeTruthy();
+      expect(body.entry_context.page.url).toBeTruthy();
     });
   });
 
-  it('shows, persists, and manually replays the dependency-free coachmark', async () => {
-    installFetch();
+  it('shows, persists, and manually replays a white-label coachmark without Akilio marks', async () => {
+    installFetch({ widgetPolicy: { available: true, assistant_mode: 'knowledge', commerce_enabled: false, branding: 'white_label' } });
     const renderCoachmark = () =>
       render(
         <AkilioWidget
@@ -741,6 +742,7 @@ describe('Akilio public API', () => {
           projectKey='public-key'
           styleIsolation='scoped'
           enableTour
+          launcherExperience='static'
           tourDelayMs={0}
           tourVersion='test-v1'
           enableLocalHistory={false}
@@ -754,6 +756,7 @@ describe('Akilio public API', () => {
         firstView.container.querySelector('.akilio-coachmark')
       ).not.toBeNull()
     );
+    expect(firstView.container.querySelector('.akilio-coachmark [role="img"]')).toBeNull();
     fireEvent.click(
       firstView.container.querySelector('.akilio-coachmark-close')!
     );

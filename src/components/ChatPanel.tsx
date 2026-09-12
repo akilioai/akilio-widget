@@ -188,6 +188,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             />
           ) : (
             <MessageList
+              showBranding={showBranding}
               messages={messages}
               copy={copy}
               locale={locale}
@@ -204,6 +205,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           )}
           {streamingMessage && (
             <MessageBubble
+              showBranding={showBranding}
               message={streamingMessage}
               copy={copy}
               locale={locale}

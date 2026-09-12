@@ -3039,3 +3039,15 @@
   user-select: none;
   white-space: nowrap;
 }
+
+/* Avoid mobile focus zoom and keep translated input aligned naturally. */
+.akilio-composer textarea { text-align: start; }
+@media (max-width: 640px) {
+  .akilio-root input, .akilio-root textarea, .akilio-root select {
+    font-size: 16px;
+  }
+  .akilio-header-actions button, .akilio-composer-submit {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

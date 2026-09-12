@@ -14,7 +14,7 @@ import type {
   AkilioSource,
 } from '../types';
 import { ContactActions } from './ContactActions';
-import { ThumbsDownIcon, ThumbsUpIcon } from './Icons';
+import { SparklesIcon, ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
 import { ProductCards } from './ProductCards';
 
@@ -38,6 +38,7 @@ interface MessageBubbleProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  showBranding?: boolean;
   primaryColor?: string;
   feedbackPending?: AkilioFeedbackRating;
   contactRequestCapability?: AkilioContactRequestCapability;
@@ -62,6 +63,7 @@ export const MessageBubble = memo(function MessageBubble({
   onFeedback,
   onProductClick,
   onSuggestion,
+  showBranding = true,
   primaryColor,
   feedbackPending,
   contactRequestCapability,
@@ -187,10 +189,7 @@ export const MessageBubble = memo(function MessageBubble({
       >
         {!isUser && !message.error && (
           <div className='akilio-bubble-meta'>
-            <AkilioMark
-              style={{ width: '20px', height: '20px' }}
-              primaryColor={primaryColor}
-            />
+            {showBranding ? <AkilioMark style={{ width: '20px', height: '20px' }} primaryColor={primaryColor} /> : <SparklesIcon className='akilio-mini-icon' />}
             {/*<SparklesIcon className='akilio-mini-icon' />*/}
             <span>{copy.title}</span>
             {/*{confidence && (*/}
@@ -202,7 +201,7 @@ export const MessageBubble = memo(function MessageBubble({
         {humanRequest && onConfirmHumanRequest && !humanRequestDismissed && (
           <section className='akilio-human-confirmation' aria-live='polite'>
             <div className='akilio-human-confirmation-icon' aria-hidden='true'>
-              <AkilioMark primaryColor={primaryColor} />
+              {showBranding ? <AkilioMark primaryColor={primaryColor} /> : <SparklesIcon className='akilio-mini-icon' />}
             </div>
             <div className='akilio-human-confirmation-content'>
               <strong>

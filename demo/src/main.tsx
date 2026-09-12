@@ -99,6 +99,7 @@ function App() {
         streaming={false}
         launcherPosition={'bottom-right'}
         launcherExperience={'adaptive'}
+        showAkilioBranding={true}
       />
     </main>
   );

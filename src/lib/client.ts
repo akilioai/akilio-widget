@@ -1,4 +1,5 @@
 import pkg from '../../package.json';
+import { readLocalValue, writeLocalValue } from '../hooks/storage';
 import type {
   AkilioAuthConfig,
   AkilioCapability,
@@ -108,7 +109,7 @@ function continuationStorageKey(
 function readContinuation(key: string): string | null {
   if (typeof window === 'undefined') return null;
   try {
-    return window.localStorage.getItem(key);
+    return readLocalValue(key);
   } catch {
     return null;
   }
@@ -117,8 +118,8 @@ function readContinuation(key: string): string | null {
 function writeContinuation(key: string, continuation: string | null): void {
   if (typeof window === 'undefined') return;
   try {
-    if (continuation) window.localStorage.setItem(key, continuation);
-    else window.localStorage.removeItem(key);
+    if (continuation) writeLocalValue(key, continuation);
+    else writeLocalValue(key, null);
   } catch {
     // Storage may be blocked by browser privacy settings; the session remains usable.
   }

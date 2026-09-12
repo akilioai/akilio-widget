@@ -8,6 +8,7 @@ export interface AkilioResolvedCopy extends Required<
 
 export function resolveCopy(params: {
   locale?: string;
+  hideBranding?: boolean;
   projectConfig?: AkilioProjectConfig | null;
   overrides?: AkilioCopyOverrides;
 }): AkilioResolvedCopy {
@@ -211,6 +212,13 @@ export function resolveCopy(params: {
           'Can you summarize this page?',
         ],
       };
+  if (params.hideBranding) {
+    base.launcher = isFrench ? 'Poser une question' : 'Ask a question';
+    base.title = isFrench ? 'Assistant' : 'Assistant';
+    base.configFailed = isFrench
+      ? 'Impossible de charger la configuration.'
+      : 'Unable to load assistant configuration.';
+  }
   const config = params.projectConfig;
   const overrides = params.overrides || {};
   return {
