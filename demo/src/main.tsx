@@ -1,10 +1,16 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AkilioEntryContext, AkilioWidget, InlineDecisionCard, SectionPrompt} from '../../src';
+import {
+  AkilioWidget,
+  InlineDecisionCard,
+  SectionPrompt,
+  TextSelectionPrompt,
+} from '../../src';
 import '../../src/styles.css';
 import './styles.css';
 
 function App() {
+  const documentationRef = useRef<HTMLElement | null>(null);
   return (
     <main className='demo-page'>
       <section className='demo-hero'>
@@ -32,26 +38,48 @@ function App() {
 }`}</pre>
       </section>
 
+      <section className='demo-card' ref={documentationRef}>
+        <h2>How billing works</h2>
+        <p>
+          Your subscription is billed monthly. Plan changes take effect at the
+          beginning of the next billing period.
+        </p>
+        <p>
+          Select part of this text to test the contextual explanation prompt.
+        </p>
+        <TextSelectionPrompt
+          container={documentationRef.current}
+          sectionId='billing'
+          sectionTitle='How billing works'
+          question='Explain this selection'
+        />
+      </section>
+
       <section className='demo-card'>
         <h2>Choose the right plan</h2>
         <p>Place this decision card beside a pricing or service choice.</p>
         <InlineDecisionCard
           title='Need help choosing a plan?'
           description='Ask about features, team size, and the best option for your needs.'
-          subject={{type: 'plan', id: 'team'}}
+          subject={{ type: 'plan', id: 'team' }}
           primaryQuestion='Is the Team plan right for a five-person team?'
           followUpQuestions={[
             'What is included in the Team plan?',
             'How does it compare with the Business plan?',
           ]}
           onStartConversation={(question, entryContext) => {
-            console.info('Akilio inline decision context', {question, entryContext});
+            console.info('Akilio inline decision context', {
+              question,
+              entryContext,
+            });
             void window.AkilioWidget?.startConversation(question, entryContext);
           }}
         />
         <SectionPrompt
           sectionTitle='Need more information?'
-          question={'What is the difference between the Team and Business plans?'}
+          question={
+            'What is the difference between the Team and Business plans?'
+          }
         />
       </section>
 

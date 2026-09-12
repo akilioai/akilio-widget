@@ -1,7 +1,14 @@
 import clsx from 'clsx';
 import type { AkilioEntryContext, AkilioSectionPromptProps } from '../types';
 
-export function SectionPrompt({ sectionTitle, sectionId, question, page, onStartConversation, className }: AkilioSectionPromptProps) {
+export function SectionPrompt({
+  sectionTitle,
+  sectionId,
+  question,
+  page,
+  onStartConversation,
+  className,
+}: AkilioSectionPromptProps) {
   const start = () => {
     const currentPage = page?.url
       ? page
@@ -27,7 +34,9 @@ export function SectionPrompt({ sectionTitle, sectionId, question, page, onStart
         <span>{sectionTitle}</span>
         <strong>{question}</strong>
       </div>
-      <button type='button' onClick={start} aria-label={question}>→</button>
+      <button type='button' onClick={start} aria-label={question}>
+        →
+      </button>
     </aside>
   );
 }

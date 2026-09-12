@@ -168,7 +168,10 @@ export interface AkilioInlineDecisionCardProps {
   page?: AkilioEntryContext['page'];
   primaryQuestion: string;
   followUpQuestions?: string[];
-  onStartConversation?: (question: string, entryContext: AkilioEntryContext) => void;
+  onStartConversation?: (
+    question: string,
+    entryContext: AkilioEntryContext
+  ) => void;
   className?: string;
 }
 
@@ -177,8 +180,23 @@ export interface AkilioSectionPromptProps {
   sectionId?: string;
   question: string;
   page?: AkilioEntryContext['page'];
-  onStartConversation?: (question: string, entryContext: AkilioEntryContext) => void;
+  onStartConversation?: (
+    question: string,
+    entryContext: AkilioEntryContext
+  ) => void;
   className?: string;
+}
+
+export interface AkilioTextSelectionPromptProps {
+  container: HTMLElement | null;
+  sectionTitle?: string;
+  sectionId?: string;
+  minCharacters?: number;
+  question: string;
+  onStartConversation?: (
+    question: string,
+    entryContext: AkilioEntryContext
+  ) => void;
 }
 
 export interface AkilioSource {
@@ -511,7 +529,10 @@ export interface AkilioPublicApi {
   cancelTyping(): void;
   submit(): Promise<AkilioChatResponse>;
   ask(text: string, options?: AkilioDraftOptions): Promise<AkilioChatResponse>;
-  startConversation(text: string, entryContext: AkilioEntryContext): Promise<AkilioChatResponse>;
+  startConversation(
+    text: string,
+    entryContext: AkilioEntryContext
+  ): Promise<AkilioChatResponse>;
   reset(): Promise<void>;
   getState(): AkilioPublicState;
 }

@@ -1145,9 +1145,19 @@ function AkilioWidgetContent({
         await setDraft(text, options);
         return api.submit();
       },
-      startConversation: async (text: string, contextualEntry: AkilioEntryContext) => {
+      startConversation: async (
+        text: string,
+        contextualEntry: AkilioEntryContext
+      ) => {
         setOpen(true);
-        return submit(text, undefined, undefined, false, undefined, contextualEntry);
+        return submit(
+          text,
+          undefined,
+          undefined,
+          false,
+          undefined,
+          contextualEntry
+        );
       },
       reset: async () => {
         try {
