@@ -78,7 +78,8 @@ export function ContactActions({
     }
   };
 
-  if (!message.contactOptions?.length && !action) return null;
+  if (!capability?.enabled || (!message.contactOptions?.length && !action))
+    return null;
 
   return (
     <section className='akilio-contact' aria-label={copy.contact}>

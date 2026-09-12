@@ -193,6 +193,43 @@ function productFromToolResult(result: unknown): AkilioProduct | null {
   return candidate as unknown as AkilioProduct;
 }
 
+function capabilityMatches(capability: AkilioCapability, codes: string[]) {
+  return codes.includes(capability.code || capability.id);
+}
+
+function payloadMatchesSchema(
+  schema: Record<string, unknown> | undefined,
+  payload: Record<string, unknown>
+): boolean {
+  if (!schema) return true;
+  const required = Array.isArray(schema.required)
+    ? schema.required.filter((key): key is string => typeof key === 'string')
+    : [];
+  if (required.some((key) => payload[key] === undefined || payload[key] === '')) {
+    return false;
+  }
+  const properties = schema.properties;
+  if (!properties || typeof properties !== 'object') return true;
+  return Object.entries(properties as Record<string, unknown>).every(
+    ([key, definition]) => {
+      if (payload[key] === undefined) return true;
+      const type =
+        definition && typeof definition === 'object'
+          ? (definition as Record<string, unknown>).type
+          : undefined;
+      return (
+        !type ||
+        (type === 'string' && typeof payload[key] === 'string') ||
+        (type === 'number' && typeof payload[key] === 'number') ||
+        (type === 'integer' && Number.isInteger(payload[key])) ||
+        (type === 'boolean' && typeof payload[key] === 'boolean') ||
+        (type === 'object' && typeof payload[key] === 'object') ||
+        (type === 'array' && Array.isArray(payload[key]))
+      );
+    }
+  );
+}
+
 function AkilioWidgetContent({
   apiBaseUrl = 'https://api.akilio-ai.com/v1',
   projectKey,
@@ -1070,7 +1107,7 @@ function AkilioWidgetContent({
         [];
       const getProductCapability = discoveredCapabilities.find(
         (capability) =>
-          (capability.code || capability.id) === 'get_product' &&
+          capabilityMatches(capability, ['get_product']) &&
           capability.executable !== false &&
           capability.requires_confirmation !== true
       );
@@ -1097,7 +1134,10 @@ function AkilioWidgetContent({
       if (
         message.backendMessageId &&
         trustedProductMatches.length === 1 &&
-        getProductCapability
+        getProductCapability &&
+        payloadMatchesSchema(getProductCapability.input_schema, {
+          product_id: product.id,
+        })
       ) {
         try {
           const toolResponse = await client.executeCustomerServiceTool(
@@ -1195,15 +1235,45 @@ function AkilioWidgetContent({
     ]
   );
 
+  const directContactCapability = useMemo(
+    () =>
+      discoveredCapabilities.find(
+        (capability) =>
+          capabilityMatches(capability, [
+            'start_contact_request',
+            'create_lead',
+            'request_human',
+          ]) &&
+          capability.executable !== false &&
+          capability.requires_confirmation !== true
+      ),
+    [discoveredCapabilities]
+  );
+
   const sendContactRequest = useCallback(
-    (request: AkilioContactRequest) =>
-      client.sendContactRequest(projectKey, widgetSubject, request),
-    [client, projectKey, widgetSubject]
+    async (request: AkilioContactRequest) => {
+      if (
+        !directContactCapability ||
+        !payloadMatchesSchema(
+          directContactCapability.input_schema,
+          request as unknown as Record<string, unknown>
+        )
+      ) {
+        throw new Error(copy.contactFailed);
+      }
+      return client.sendContactRequest(projectKey, widgetSubject, request);
+    },
+    [client, copy.contactFailed, directContactCapability, projectKey, widgetSubject]
   );
 
   const confirmHumanRequest = useCallback(
     async (_message: AkilioChatMessage, tool: import('./types').AkilioAgentTool) => {
       if (tool.action !== 'confirm_human_request' || !tool.payload)
+        throw new Error('The human-help request is unavailable');
+      const capability = discoveredCapabilities.find(
+        (item) => item.id === tool.tool_id && item.executable !== false
+      );
+      if (!capability || !payloadMatchesSchema(capability.input_schema, tool.payload))
         throw new Error('The human-help request is unavailable');
       const question = tool.payload.question;
       if (typeof question !== 'string' || !question.trim())
@@ -1211,13 +1281,13 @@ function AkilioWidgetContent({
       const confirmation = await client.createCapabilityConfirmation(
         projectKey,
         widgetSubject,
-        tool.tool_id,
+        capability.id,
         tool.payload
       );
       await client.confirmCapability(projectKey, widgetSubject, confirmation.id);
       await submit(question, undefined, confirmation.id, true);
     },
-    [client, projectKey, submit, widgetSubject]
+    [client, discoveredCapabilities, projectKey, submit, widgetSubject]
   );
 
   const intentActions = useMemo(() => {
@@ -1455,7 +1525,9 @@ function AkilioWidgetContent({
         onDraftChange={handleDraftChange}
         onFeedback={sendFeedback}
         contactRequestCapability={
-          projectConfig?.capabilities?.chat?.contact_request
+          directContactCapability
+            ? projectConfig?.capabilities?.chat?.contact_request
+            : undefined
         }
         onContactRequest={sendContactRequest}
         onConfirmHumanRequest={confirmHumanRequest}
