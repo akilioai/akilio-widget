@@ -150,6 +150,21 @@ afterEach(() => {
 });
 
 describe('Akilio public API', () => {
+  it('updates custom language copy and direction when locale changes', async () => {
+    installFetch();
+    const translations = {
+      zz: { direction: 'rtl' as const, messages: { submit: 'Custom send' } },
+    };
+    const props = { projectKey: 'public-key', apiBaseUrl: 'https://api.example.test', styleIsolation: 'scoped' as const, enableTour: false, translations };
+    const view = render(<AkilioWidget {...props} locale='zz' />);
+    await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
+    expect(view.container.querySelector('.akilio-root')?.getAttribute('dir')).toBe('rtl');
+    expect(view.container.querySelector('.akilio-composer-submit')?.getAttribute('title')).toBe('Custom send');
+    view.rerender(<AkilioWidget {...props} locale='fr-CA' />);
+    await waitFor(() => expect(view.container.querySelector('.akilio-composer-submit')?.getAttribute('title')).toBe('Envoyer'));
+    expect(view.container.querySelector('.akilio-root')?.getAttribute('dir')).toBe('ltr');
+  });
+
   it('types visibly without submitting and manual edits cancel typing', async () => {
     installFetch();
     const view = await mountWidget();

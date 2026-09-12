@@ -614,3 +614,61 @@ and locale and retains the latest 60 messages.
 Mobile forms use 16px inputs and main controls have 44px touch targets, alongside
 viewport sizing and safe-area padding. Physical-device keyboard testing and live
 backend acceptance testing are still required before production sign-off.
+
+## Adding languages
+
+Translations live in `src/locales/en.ts` and `src/locales/fr.ts`. To ship a new
+built-in language:
+
+1. Copy `en.ts` to a new file such as `es.ts` and rename the export to `es`.
+2. Translate every message, the starter questions, and the `whiteLabel` wording.
+   Preserve placeholders such as `{seconds}`. Set `direction` to `ltr` or `rtl`.
+3. Import the pack in `src/locales/index.ts` and add it to `builtInLanguages`.
+4. Run `npm run typecheck`, `npm test`, and `npm run build`.
+
+Each complete pack uses `satisfies AkilioLanguagePack`, so missing translation
+keys are reported by TypeScript when the interface grows.
+
+You can also add languages without rebuilding the widget using the `translations`
+option. Partial packs are supported; untranslated text falls back to English:
+
+```tsx
+import type { AkilioTranslations } from '@hachther/akilio-widget';
+
+const translations = {
+  es: {
+    direction: 'ltr',
+    messages: {
+      title: 'Asistente',
+      launcher: 'Hacer una pregunta',
+      submit: 'Enviar',
+      placeholder: 'Escribe tu pregunta...',
+      suggestions: ['¿Cómo puedo contactar con el equipo?'],
+    },
+    whiteLabel: {
+      title: 'Asistente',
+      launcher: 'Hacer una pregunta',
+      configFailed: 'No se puede cargar la configuración.',
+    },
+  },
+} satisfies AkilioTranslations;
+
+<AkilioWidget projectKey='your-project-key' locale='es-MX' translations={translations} />;
+```
+
+The same dictionary works with `window.Akilio.mount({ projectKey: 'your-project-key',
+locale: 'es-MX', translations })`. For script integrations, use programmatic mounting
+with auto-init disabled when supplying dictionaries.
+
+Locale matching ignores case and accepts underscores. The fallback order is the
+most specific locale, then its parent language/script, then English. For example,
+`zh-Hant-TW` inherits from `zh-Hant`, `zh`, and `en`. Custom dictionaries override
+built-ins at the same locale. Existing project title, placeholder, and starter
+questions still take precedence; the `copy` prop remains the final text override.
+White-label wording is stored separately from branded defaults. Dictionaries are
+scoped to each widget, so one integration cannot change another's translations.
+
+Changing `locale` or `translations` props updates React UI copy. The requested
+locale is still sent to the backend; adding UI translations does not configure
+backend response languages. This framework uses plain text messages and existing
+named placeholders, not ICU plural rules.

@@ -739,10 +739,26 @@ export type IntegrationType =
   | 'vanilla'
   | 'unknown';
 
+/** Complete dictionary: TypeScript reports missing keys when adding built-in languages. */
+export interface AkilioLanguagePack {
+  direction: 'ltr' | 'rtl';
+  messages: Required<AkilioCopyOverrides> & { suggestions: string[] };
+  whiteLabel: Pick<Required<AkilioCopyOverrides>, 'launcher' | 'title' | 'configFailed'>;
+}
+/** Partial dictionaries inherit missing strings from their parent locale, then English. */
+export interface AkilioLanguagePackOverrides {
+  direction?: 'ltr' | 'rtl';
+  messages?: AkilioCopyOverrides & { suggestions?: string[] };
+  whiteLabel?: Partial<AkilioLanguagePack['whiteLabel']>;
+}
+export type AkilioTranslations = Record<string, AkilioLanguagePackOverrides>;
+
 export interface AkilioWidgetProps {
   apiBaseUrl?: string;
   projectKey: string;
   locale?: AkilioLocale;
+  /** Per-widget language dictionaries, also accepted by Akilio.mount(). */
+  translations?: AkilioTranslations;
   mode?: AkilioMode;
   colorMode?: AkilioColorMode;
   /** Show a header control that lets visitors override the configured/system theme. */

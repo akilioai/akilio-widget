@@ -28,6 +28,7 @@ import {
 } from './hooks/storage';
 import { AkilioClient, AkilioHttpError } from './lib/client';
 import { resolveCopy } from './lib/copy';
+import { resolveLanguagePack } from './locales';
 import widgetCss from './styles.css?inline';
 import {
   AkilioCapability,
@@ -349,6 +350,7 @@ function AkilioWidgetContent({
   initialConsent = false,
   onConsentChange,
   copy: copyOverrides,
+  translations,
   theme,
   className,
   onOpenChange,
@@ -508,8 +510,8 @@ function AkilioWidgetContent({
   const effectiveColorMode: 'light' | 'dark' =
     selectedColorMode === 'system' ? systemColorMode : selectedColorMode;
   const copy = useMemo(
-    () => resolveCopy({ locale, projectConfig, overrides: copyOverrides, hideBranding: projectConfig?.widget_policy?.branding === 'white_label' || (projectConfig?.widget_policy?.branding !== 'akilio_required' && !showAkilioBranding) }),
-    [copyOverrides, locale, projectConfig, showAkilioBranding]
+    () => resolveCopy({ locale, translations, projectConfig, overrides: copyOverrides, hideBranding: projectConfig?.widget_policy?.branding === 'white_label' || (projectConfig?.widget_policy?.branding !== 'akilio_required' && !showAkilioBranding) }),
+    [copyOverrides, locale, translations, projectConfig, showAkilioBranding]
   );
   const widgetPolicy = projectConfig?.widget_policy;
   const widgetAvailable = widgetPolicy?.available !== false;
@@ -1622,7 +1624,7 @@ function AkilioWidgetContent({
       ref={setWidgetRoot}
       className={clsx('akilio-root', className)}
       lang={locale}
-      dir={/^(ar|fa|he|ur|ps|sd|ug|yi)(-|$)/i.test(locale) ? 'rtl' : 'ltr'}
+      dir={resolveLanguagePack(locale, translations).direction}
       style={styleVars as CSSProperties}
       data-akilio-mode={
         inline
