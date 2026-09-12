@@ -394,6 +394,14 @@ function AkilioWidgetContent({
     enabled: enableLocalHistory,
     key: `akilio:${projectKey}:${locale}:context-id:v1`,
   });
+  const [storedEntryContext, setStoredEntryContext] = useLocalString({
+    enabled: enableLocalHistory,
+    key: `akilio:${projectKey}:${locale}:entry-context:v1`,
+  });
+  const activeEntryContext = safeJsonParse<AkilioEntryContext | null>(
+    storedEntryContext,
+    null
+  );
   const [discoveredCapabilities, setDiscoveredCapabilities] = useState<
     AkilioCapability[]
   >([]);
@@ -809,6 +817,7 @@ function AkilioWidgetContent({
     setMessages([]);
     setConversationId('');
     setContextId('');
+    setStoredEntryContext('');
     feedbackRequestsRef.current.clear();
     setFeedbackPending({});
   }, [setContextId, setConversationId, setMessages]);
@@ -848,9 +857,11 @@ function AkilioWidgetContent({
       prepareResponseSound();
       const context = getCurrentPageContext(pageContext);
       const normalizedEntryContext = normalizeEntryContext(
-        entryContextOverride || entryContext,
+        entryContextOverride || activeEntryContext || entryContext,
         context
       );
+      if (entryContextOverride && normalizedEntryContext)
+        setStoredEntryContext(JSON.stringify(normalizedEntryContext));
       const userMessage: AkilioChatMessage = {
         id: createMessageId(),
         role: 'user',
@@ -994,7 +1005,9 @@ function AkilioWidgetContent({
       effectiveRequireConsent,
       effectiveAssistantMode,
       entryContext,
+      activeEntryContext,
       externalUserId,
+      setStoredEntryContext,
       loading,
       locale,
       onError,
@@ -1307,6 +1320,13 @@ function AkilioWidgetContent({
             conversation_id: message.conversationId || conversationId,
             locale,
             page: getCurrentPageContext(pageContext),
+            entry_context: activeEntryContext
+              ? {
+                  origin: activeEntryContext.origin,
+                  subject: activeEntryContext.subject,
+                  page: activeEntryContext.page?.url,
+                }
+              : undefined,
           },
         });
         setMessages((current) =>
@@ -1329,6 +1349,7 @@ function AkilioWidgetContent({
     },
     [
       client,
+      activeEntryContext,
       conversationId,
       locale,
       onError,
