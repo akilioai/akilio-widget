@@ -173,6 +173,26 @@ function mapBackendMessage(
   };
 }
 
+function productFromToolResult(result: unknown): AkilioProduct | null {
+  const record = result && typeof result === 'object'
+    ? (result as Record<string, unknown>)
+    : null;
+  const candidate = record?.product && typeof record.product === 'object'
+    ? (record.product as Record<string, unknown>)
+    : record;
+
+  if (
+    !candidate ||
+    typeof candidate.id !== 'string' ||
+    typeof candidate.title !== 'string' ||
+    !Array.isArray(candidate.variants)
+  ) {
+    return null;
+  }
+
+  return candidate as unknown as AkilioProduct;
+}
+
 function AkilioWidgetContent({
   apiBaseUrl = 'https://api.akilio-ai.com/v1',
   projectKey,
@@ -1038,13 +1058,22 @@ function AkilioWidgetContent({
   }, [cancelTyping, clearHistory, setOpen]);
 
   const handleProductClick = useCallback(
-    (
+    async (
       message: AkilioChatMessage,
       product: AkilioProduct,
       variant?: AkilioProductVariant
-    ) => {
-      if (!commerceEnabled) return;
+    ): Promise<void> => {
+      if (!commerceEnabled) return Promise.resolve();
       onProductClick?.(product, variant);
+      const trustedProductMatches =
+        message.commerce?.products?.filter((item) => item.id === product.id) ||
+        [];
+      const getProductCapability = discoveredCapabilities.find(
+        (capability) =>
+          (capability.code || capability.id) === 'get_product' &&
+          capability.executable !== false &&
+          capability.requires_confirmation !== true
+      );
       void client
         .sendCommerceEvent(projectKey, widgetSubject, {
           event_type:
@@ -1064,15 +1093,56 @@ function AkilioWidgetContent({
           },
         })
         .catch((error: Error) => onError?.(error));
+
+      if (
+        message.backendMessageId &&
+        trustedProductMatches.length === 1 &&
+        getProductCapability
+      ) {
+        try {
+          const toolResponse = await client.executeCustomerServiceTool(
+            projectKey,
+            widgetSubject,
+            getProductCapability.code || getProductCapability.id,
+            { product_id: product.id }
+          );
+          const detailedProduct = productFromToolResult(toolResponse.result);
+          if (detailedProduct) {
+            const detailMessage: AkilioChatMessage = {
+              id: createMessageId(),
+              role: 'assistant',
+              content: '',
+              conversationId: message.conversationId || conversationId || undefined,
+              createdAt: nowIso(),
+              commerce: {
+                capability: message.commerce?.capability || 'product_search',
+                products: [detailedProduct],
+                display: 'detail',
+              },
+            };
+            setMessages((current) =>
+              [...current, detailMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
+            );
+            return;
+          }
+        } catch (error) {
+          onError?.(error instanceof Error ? error : new Error(copy.requestFailed));
+        }
+      }
+
+      if (product.url) window.location.assign(product.url);
     },
     [
       client,
       commerceEnabled,
       conversationId,
       externalUserId,
+      discoveredCapabilities,
       onError,
       onProductClick,
       projectKey,
+      setMessages,
+      copy.requestFailed,
       widgetSubject,
     ]
   );

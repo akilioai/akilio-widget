@@ -103,7 +103,11 @@ function ProductCard({
             href={product.url}
             target='_blank'
             rel='noopener noreferrer'
-            onClick={() => onProductClick?.(product, variant)}
+            onClick={(event) => {
+              if (!onProductClick) return;
+              event.preventDefault();
+              void onProductClick(product, variant);
+            }}
           >
             {copy.viewProduct}
           </a>

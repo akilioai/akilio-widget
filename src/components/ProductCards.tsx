@@ -6,6 +6,7 @@ import type {
   AkilioProductVariant,
 } from '../types';
 import ProductCard from './ProductCard';
+import ProductDetail from './ProductDetail';
 
 interface ProductCardsProps {
   commerce: AkilioCommerceCapability;
@@ -32,21 +33,29 @@ export const ProductCards = memo(function ProductCards({
   );
 
   if (!products.length) return null;
-  const layout = products.length > 3 ? 'vertical' : 'horizontal'; // TODO: make this configurable
+  const layout = products.length > 3
+      ? 'vertical'
+      : 'horizontal';
 
   return (
     <section className='akilio-products' aria-label={copy.products}>
       <div className='akilio-products-heading'>
-        <strong>{copy.products}</strong>
-        <span>{products.length}</span>
+        <strong>{commerce.display === 'detail' ? copy.productDetails : copy.products}</strong>
+        {commerce.display !== 'detail' && <span>{products.length}</span>}
       </div>
-      <div
-        className={`akilio-products-grid akilio-products-grid--${layout}`}
-        role='list'
-      >
+      <div className={`akilio-products-grid akilio-products-grid--${commerce.display === 'detail' ? 'detail' : layout}`} role='list'>
         {products.map((product) => {
-          return (
+          return commerce.display === 'detail' ? (
+            <ProductDetail
+              key={product.id}
+              product={product}
+              copy={copy}
+              locale={locale}
+              onProductClick={onProductClick}
+            />
+          ) : (
             <ProductCard
+              key={product.id}
               product={product}
               copy={copy}
               locale={locale}

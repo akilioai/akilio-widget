@@ -98,6 +98,9 @@ export function resolveCopy(params: {
         unavailable: 'Prix indisponible',
         inStock: 'En stock',
         outOfStock: 'Rupture de stock',
+        productDetails: 'Détails du produit',
+        productVariants: 'Variantes',
+        productSpecifications: 'Caractéristiques',
         suggestions: [
           'Quels services offrez-vous ?',
           'Comment puis-je vous contacter ?',
@@ -187,6 +190,9 @@ export function resolveCopy(params: {
         unavailable: 'Price unavailable',
         inStock: 'In stock',
         outOfStock: 'Out of stock',
+        productDetails: 'Product details',
+        productVariants: 'Variants',
+        productSpecifications: 'Specifications',
         suggestions: [
           'What services do you offer?',
           'How can I contact you?',

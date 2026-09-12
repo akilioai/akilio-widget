@@ -5,6 +5,7 @@ import type {
   AkilioCapabilityConfirmation,
   AkilioChatRequest,
   AkilioChatResponse,
+  AkilioCustomerServiceToolResponse,
   AkilioChatStreamHandlers,
   AkilioCommerceEvent,
   AkilioContactRequest,
@@ -397,6 +398,20 @@ export class AkilioClient {
       subject,
       `/capabilities/confirmations/${encodeURIComponent(confirmationId)}/confirm/`,
       { method: 'POST', body: JSON.stringify({}) }
+    );
+  }
+
+  executeCustomerServiceTool(
+    projectKey: string,
+    subject: string | undefined,
+    toolId: string,
+    payload: Record<string, unknown>
+  ): Promise<AkilioCustomerServiceToolResponse> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      `/capabilities/customer-service/${encodeURIComponent(toolId)}/`,
+      { method: 'POST', body: JSON.stringify({ payload }) }
     );
   }
 

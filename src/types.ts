@@ -118,6 +118,12 @@ export interface AkilioProductVariant {
   available: boolean;
 }
 
+export interface AkilioProductAttribute {
+  key: string;
+  label: string;
+  value: string;
+}
+
 export interface AkilioProduct {
   id: string;
   external_id: string;
@@ -128,7 +134,7 @@ export interface AkilioProduct {
   url?: string;
   image_url?: string;
   tags?: unknown;
-  attributes?: unknown;
+  attributes?: AkilioProductAttribute[];
   available: string;
   variants: AkilioProductVariant[];
   business_rule_decision?: Record<string, unknown>;
@@ -137,6 +143,8 @@ export interface AkilioProduct {
 export interface AkilioCommerceCapability {
   capability: AkilioCommerceCapabilityType;
   products: AkilioProduct[];
+  /** Controls the presentation of a trusted product-detail response. */
+  display?: 'list' | 'detail';
 }
 
 export interface AkilioCommerceEvent {
@@ -279,6 +287,7 @@ export interface AkilioCapability {
   requires_confirmation?: boolean;
   risk_level?: string;
   provider?: string;
+  executable?: boolean;
 }
 
 export interface AkilioCapabilityConfirmation {
@@ -286,6 +295,11 @@ export interface AkilioCapabilityConfirmation {
   capability_id: string;
   expires_at?: string;
   action?: string;
+}
+
+export interface AkilioCustomerServiceToolResponse {
+  tool_id: string;
+  result: unknown;
 }
 
 export interface AkilioAgentTool {
@@ -553,6 +567,9 @@ export interface AkilioCopyOverrides {
   unavailable?: string;
   inStock?: string;
   outOfStock?: string;
+  productDetails?: string;
+  productVariants?: string;
+  productSpecifications?: string;
 }
 
 export interface AkilioLauncherRenderProps {
