@@ -3,9 +3,8 @@ import { memo, useEffect, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import AkilioMark from '../logos/AkilioMark';
 import type {
-  AkilioChatMessage,
-  AkilioClarification,
   AkilioAgentTool,
+  AkilioChatMessage,
   AkilioContactRequest,
   AkilioContactRequestCapability,
   AkilioContactRequestResponse,
@@ -14,9 +13,9 @@ import type {
   AkilioProductVariant,
   AkilioSource,
 } from '../types';
+import { ContactActions } from './ContactActions';
 import { ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
-import { ContactActions } from './ContactActions';
 import { ProductCards } from './ProductCards';
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
@@ -73,14 +72,17 @@ export const MessageBubble = memo(function MessageBubble({
   const isUser = message.role === 'user';
   const sources = normalizeSources(message.sources);
   const [confirmingHumanRequest, setConfirmingHumanRequest] = useState(false);
-  const [humanRequestError, setHumanRequestError] = useState<string | null>(null);
+  const [humanRequestError, setHumanRequestError] = useState<string | null>(
+    null
+  );
   const humanRequestStorageKey = message.backendMessageId
     ? `akilio:human-request:${message.backendMessageId}:v1`
     : null;
   const [humanRequestState, setHumanRequestState] = useState<
     'pending' | 'dismissed' | 'confirmed'
   >(() => {
-    if (!humanRequestStorageKey || typeof window === 'undefined') return 'pending';
+    if (!humanRequestStorageKey || typeof window === 'undefined')
+      return 'pending';
     try {
       const stored = window.localStorage.getItem(humanRequestStorageKey);
       return stored === 'dismissed' || stored === 'confirmed'
@@ -114,7 +116,9 @@ export const MessageBubble = memo(function MessageBubble({
   const [clarificationSubmitted, setClarificationSubmitted] = useState(() => {
     if (!clarificationStorageKey || typeof window === 'undefined') return false;
     try {
-      return window.localStorage.getItem(clarificationStorageKey) === 'submitted';
+      return (
+        window.localStorage.getItem(clarificationStorageKey) === 'submitted'
+      );
     } catch {
       return false;
     }
@@ -134,11 +138,7 @@ export const MessageBubble = memo(function MessageBubble({
     if (!clarification) return '';
     return Object.entries(values).reduce(
       (template, [key, value]) =>
-        template
-          .split(`{{${key}}}`)
-          .join(value)
-          .split(`{${key}}`)
-          .join(value),
+        template.split(`{{${key}}}`).join(value).split(`{${key}}`).join(value),
       clarification.submission_template
     );
   };
@@ -227,31 +227,33 @@ export const MessageBubble = memo(function MessageBubble({
               )}
               {!humanRequestConfirmed && (
                 <div className='akilio-human-confirmation-actions'>
-                <button
-                  type='button'
-                  className='akilio-human-confirmation-confirm'
-                  disabled={confirmingHumanRequest}
-                  onClick={() => {
-                    setConfirmingHumanRequest(true);
-                    setHumanRequestError(null);
-                    onConfirmHumanRequest(message, humanRequest)
-                      .then(() => setHumanRequestState('confirmed'))
-                      .catch(() => setHumanRequestError(copy.humanRequestFailed))
-                      .finally(() => setConfirmingHumanRequest(false));
-                  }}
-                >
-                  {confirmingHumanRequest
-                    ? copy.humanRequestSending
-                    : copy.humanRequestConfirm}
-                </button>
-                <button
-                  type='button'
-                  className='akilio-human-confirmation-cancel'
-                  disabled={confirmingHumanRequest}
-                  onClick={() => setHumanRequestState('dismissed')}
-                >
-                  {copy.humanRequestCancel}
-                </button>
+                  <button
+                    type='button'
+                    className='akilio-human-confirmation-confirm'
+                    disabled={confirmingHumanRequest}
+                    onClick={() => {
+                      setConfirmingHumanRequest(true);
+                      setHumanRequestError(null);
+                      onConfirmHumanRequest(message, humanRequest)
+                        .then(() => setHumanRequestState('confirmed'))
+                        .catch(() =>
+                          setHumanRequestError(copy.humanRequestFailed)
+                        )
+                        .finally(() => setConfirmingHumanRequest(false));
+                    }}
+                  >
+                    {confirmingHumanRequest
+                      ? copy.humanRequestSending
+                      : copy.humanRequestConfirm}
+                  </button>
+                  <button
+                    type='button'
+                    className='akilio-human-confirmation-cancel'
+                    disabled={confirmingHumanRequest}
+                    onClick={() => setHumanRequestState('dismissed')}
+                  >
+                    {copy.humanRequestCancel}
+                  </button>
                 </div>
               )}
             </div>
@@ -266,84 +268,99 @@ export const MessageBubble = memo(function MessageBubble({
           )}
         </div>
 
-        {!isUser && !message.error && clarification && !clarificationSubmitted && (
-          <section className='akilio-clarification-card'>
-            <span className='akilio-clarification-badge'>
-              {copy.clarificationNeeded}
-            </span>
-            {clarification.question && <strong>{clarification.question}</strong>}
-            {clarification.fields?.map((field) => (
-              <label key={field.key}>
-                <span>{field.label}</span>
-                {field.options?.length ? (
-                  <select
-                    required={field.required}
-                    value={clarificationValues[field.key] || ''}
-                    onChange={(event) =>
-                      setClarificationValues((current) => ({
-                        ...current,
-                        [field.key]: event.target.value,
-                      }))
-                    }
-                  >
-                    <option value='' />
-                    {field.options.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type={field.type === 'tel' || field.type === 'email' || field.type === 'number' ? field.type : 'text'}
-                    required={field.required}
-                    value={clarificationValues[field.key] || ''}
-                    onChange={(event) =>
-                      setClarificationValues((current) => ({
-                        ...current,
-                        [field.key]: event.target.value,
-                      }))
-                    }
-                  />
-                )}
-              </label>
-            ))}
-            {clarification.options?.length ? (
-              <div className='akilio-clarification-options'>
-                {clarification.options.map((option) => (
-                  <button
-                    key={option.value}
-                    type='button'
-                    onClick={() => {
-                      const key = clarification.missing_entities?.[0];
-                      if (!key) return;
-                      setSubmittingClarification(true);
-                      submitClarification({ [key]: option.value });
-                    }}
-                    disabled={
-                      submittingClarification || !clarification.missing_entities?.[0]
-                    }
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
-            ) : clarification.fields?.length ? (
-              <button
-                type='button'
-                onClick={() => {
-                  setSubmittingClarification(true);
-                  submitClarification();
-                }}
-                disabled={(clarification.fields || []).some(
-                  (field) => field.required && !clarificationValues[field.key]
-                ) || submittingClarification}
-              >
-                {copy.clarificationSubmit}
-              </button>
-            ) : null}
-          </section>
-        )}
+        {!isUser &&
+          !message.error &&
+          clarification &&
+          !clarificationSubmitted && (
+            <section className='akilio-clarification-card'>
+              <span className='akilio-clarification-badge'>
+                {copy.clarificationNeeded}
+              </span>
+              {clarification.question && (
+                <strong>{clarification.question}</strong>
+              )}
+              {clarification.fields?.map((field) => (
+                <label key={field.key}>
+                  <span>{field.label}</span>
+                  {field.options?.length ? (
+                    <select
+                      required={field.required}
+                      value={clarificationValues[field.key] || ''}
+                      onChange={(event) =>
+                        setClarificationValues((current) => ({
+                          ...current,
+                          [field.key]: event.target.value,
+                        }))
+                      }
+                    >
+                      <option value='' />
+                      {field.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type={
+                        field.type === 'tel' ||
+                        field.type === 'email' ||
+                        field.type === 'number'
+                          ? field.type
+                          : 'text'
+                      }
+                      required={field.required}
+                      value={clarificationValues[field.key] || ''}
+                      onChange={(event) =>
+                        setClarificationValues((current) => ({
+                          ...current,
+                          [field.key]: event.target.value,
+                        }))
+                      }
+                    />
+                  )}
+                </label>
+              ))}
+              {clarification.options?.length ? (
+                <div className='akilio-clarification-options'>
+                  {clarification.options.map((option) => (
+                    <button
+                      key={option.value}
+                      type='button'
+                      onClick={() => {
+                        const key = clarification.missing_entities?.[0];
+                        if (!key) return;
+                        setSubmittingClarification(true);
+                        submitClarification({ [key]: option.value });
+                      }}
+                      disabled={
+                        submittingClarification ||
+                        !clarification.missing_entities?.[0]
+                      }
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              ) : clarification.fields?.length ? (
+                <button
+                  type='button'
+                  onClick={() => {
+                    setSubmittingClarification(true);
+                    submitClarification();
+                  }}
+                  disabled={
+                    (clarification.fields || []).some(
+                      (field) =>
+                        field.required && !clarificationValues[field.key]
+                    ) || submittingClarification
+                  }
+                >
+                  {copy.clarificationSubmit}
+                </button>
+              ) : null}
+            </section>
+          )}
 
         {!isUser && !message.error && (
           <ContactActions

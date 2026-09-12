@@ -50,7 +50,18 @@ function sanitizedDescription(html: string): string {
   if (typeof DOMParser === 'undefined') return html.replace(/<[^>]*>/g, '');
 
   const document = new DOMParser().parseFromString(html, 'text/html');
-  const allowedTags = new Set(['a', 'b', 'br', 'em', 'i', 'li', 'ol', 'p', 'strong', 'ul']);
+  const allowedTags = new Set([
+    'a',
+    'b',
+    'br',
+    'em',
+    'i',
+    'li',
+    'ol',
+    'p',
+    'strong',
+    'ul',
+  ]);
 
   document.body.querySelectorAll('*').forEach((element) => {
     const tag = element.tagName.toLowerCase();
@@ -90,11 +101,14 @@ export default function ProductDetail({
 }: ProductDetailProps) {
   const initialVariant =
     product.variants.find((item) => item.available) || product.variants[0];
-  const [selectedVariantId, setSelectedVariantId] = useState(initialVariant?.id);
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    initialVariant?.id
+  );
   const variant =
     product.variants.find((item) => item.id === selectedVariantId) ||
     initialVariant;
-  const available = Boolean(variant?.available) && product.available !== 'false';
+  const available =
+    Boolean(variant?.available) && product.available !== 'false';
   const price = formatPrice(variant?.price, variant?.currency, locale);
   const compareAt = formatPrice(
     variant?.compare_at_price || undefined,
@@ -107,19 +121,30 @@ export default function ProductDetail({
     : '';
 
   return (
-    <article className='akilio-product-card akilio-product-card--detail' role='listitem'>
+    <article
+      className='akilio-product-card akilio-product-card--detail'
+      role='listitem'
+    >
       <div className='akilio-product-media'>
         {product.image_url ? (
           <img src={product.image_url} alt='' loading='lazy' decoding='async' />
         ) : (
-          <div className='akilio-product-placeholder' aria-hidden='true'>A</div>
+          <div className='akilio-product-placeholder' aria-hidden='true'>
+            A
+          </div>
         )}
-        <span className={available ? 'akilio-stock akilio-stock--available' : 'akilio-stock'}>
+        <span
+          className={
+            available ? 'akilio-stock akilio-stock--available' : 'akilio-stock'
+          }
+        >
           {available ? copy.inStock : copy.outOfStock}
         </span>
       </div>
       <div className='akilio-product-body'>
-        {product.vendor && <span className='akilio-product-vendor'>{product.vendor}</span>}
+        {product.vendor && (
+          <span className='akilio-product-vendor'>{product.vendor}</span>
+        )}
         <h4>{product.title}</h4>
         {description && (
           <div
@@ -135,7 +160,11 @@ export default function ProductDetail({
                 <button
                   key={item.id}
                   type='button'
-                  className={item.id === variant?.id ? 'akilio-product-variant-option akilio-product-variant-option--selected' : 'akilio-product-variant-option'}
+                  className={
+                    item.id === variant?.id
+                      ? 'akilio-product-variant-option akilio-product-variant-option--selected'
+                      : 'akilio-product-variant-option'
+                  }
                   disabled={!item.available}
                   aria-pressed={item.id === variant?.id}
                   onClick={() => setSelectedVariantId(item.id)}
@@ -178,7 +207,12 @@ export default function ProductDetail({
             {copy.viewProduct}
           </a>
         ) : (
-          <button type='button' className='akilio-product-action' disabled={!available} onClick={() => onProductClick?.(product, variant)}>
+          <button
+            type='button'
+            className='akilio-product-action'
+            disabled={!available}
+            onClick={() => onProductClick?.(product, variant)}
+          >
             {copy.viewProduct}
           </button>
         )}

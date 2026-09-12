@@ -20,12 +20,15 @@ function option(name) {
 }
 
 const bucket = option('--bucket') || process.env.CLOUDFLARE_R2_BUCKET;
-const prefix = (option('--prefix') || process.env.CLOUDFLARE_R2_PREFIX || '')
-  .replace(/^\/+|\/+$/g, '');
+const prefix = (
+  option('--prefix') ||
+  process.env.CLOUDFLARE_R2_PREFIX ||
+  ''
+).replace(/^\/+|\/+$/g, '');
 
 if (!bucket) {
   console.error(
-    'Missing R2 bucket. Set CLOUDFLARE_R2_BUCKET or pass --bucket <name>.',
+    'Missing R2 bucket. Set CLOUDFLARE_R2_BUCKET or pass --bucket <name>.'
   );
   process.exit(1);
 }
@@ -56,7 +59,7 @@ function objectKey(name) {
 function upload(file, key, contentType, cacheControl) {
   if (dryRun) {
     console.log(
-      `[dry-run] ${file} -> r2://${bucket}/${objectKey(key)} (${cacheControl})`,
+      `[dry-run] ${file} -> r2://${bucket}/${objectKey(key)} (${cacheControl})`
     );
     return;
   }
@@ -93,28 +96,33 @@ const revalidate = 'public, max-age=0, must-revalidate';
 const immutable = 'public, max-age=31536000, immutable';
 
 // Publish the immutable target before updating the stable loader pointer.
-upload(releaseFile, manifest.release, 'text/javascript; charset=utf-8', immutable);
+upload(
+  releaseFile,
+  manifest.release,
+  'text/javascript; charset=utf-8',
+  immutable
+);
 upload(
   'dist/akilio-widget.min.js',
   'akilio-widget.min.js',
   'text/javascript; charset=utf-8',
-  revalidate,
+  revalidate
 );
 upload(
   'dist/widget-manifest.json',
   'widget-manifest.json',
   'application/json; charset=utf-8',
-  revalidate,
+  revalidate
 );
 upload(
   'dist/loader.js',
   'loader.js',
   'text/javascript; charset=utf-8',
-  revalidate,
+  revalidate
 );
 
 console.log(
   dryRun
     ? `Validated R2 deployment for Akilio widget ${manifest.version}`
-    : `Published Akilio widget ${manifest.version} to R2 bucket ${bucket}/${prefix}`,
+    : `Published Akilio widget ${manifest.version} to R2 bucket ${bucket}/${prefix}`
 );

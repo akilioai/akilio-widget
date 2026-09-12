@@ -59,14 +59,14 @@ session. The discovery state explains availability; it does not demand action.
 When the page gives Akilio a useful reason to help, the launcher temporarily uses
 a contextual invitation.
 
-| Context | Invitation |
-| --- | --- |
-| Product page | Questions about this product? |
-| Pricing page | Help me choose a plan |
-| Documentation | Ask about this page |
-| Long article | Summarize this page |
-| Contact page | Find the right contact |
-| No reliable context | Ask Akilio |
+| Context             | Invitation                    |
+| ------------------- | ----------------------------- |
+| Product page        | Questions about this product? |
+| Pricing page        | Help me choose a plan         |
+| Documentation       | Ask about this page           |
+| Long article        | Summarize this page           |
+| Contact page        | Find the right contact        |
+| No reliable context | Ask Akilio                    |
 
 Contextual invitations must be based on known page information and supported
 backend capabilities. They must never imply access to information Akilio does
@@ -209,10 +209,10 @@ stock, pricing, policy, or account access unless the backend has confirmed it.
 
 Akilio can appear in three places:
 
-| Surface | Purpose | Behaviour |
-| --- | --- | --- |
-| Floating launcher | Persistent access | Calm and page-aware |
-| Contextual prompt | Help during reading | Appears near a relevant section or page end |
+| Surface              | Purpose                | Behaviour                                           |
+| -------------------- | ---------------------- | --------------------------------------------------- |
+| Floating launcher    | Persistent access      | Calm and page-aware                                 |
+| Contextual prompt    | Help during reading    | Appears near a relevant section or page end         |
 | Inline decision card | Help at a choice point | Presents a focused task and opens chat with context |
 
 Inline cards should be used sparingly: one major decision point per page is the
@@ -251,8 +251,8 @@ Initial public configuration should remain limited:
 
 ```tsx
 <AkilioWidget
-  launcherExperience="adaptive"
-  responseReveal="natural"
+  launcherExperience='adaptive'
+  responseReveal='natural'
   contextualPrompt={{ enabled: true }}
 />
 ```

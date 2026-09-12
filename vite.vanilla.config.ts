@@ -35,8 +35,7 @@ export default defineConfig({
       entry: path.resolve(__dirname, 'src/vanilla.tsx'),
       name: 'Akilio',
       formats: ['iife'],
-      fileName: () =>
-        `releases/${packageJson.version}/akilio-widget.min.js`,
+      fileName: () => `releases/${packageJson.version}/akilio-widget.min.js`,
     },
     rollupOptions: {
       output: {

@@ -59,8 +59,7 @@ export function resolveCopy(params: {
         humanRequestConfirm: 'Demander l’aide de l’équipe',
         humanRequestCancel: 'Pas maintenant',
         humanRequestSending: 'Envoi de votre demande…',
-        humanRequestFailed:
-          'Impossible d’envoyer votre demande. Réessayez.',
+        humanRequestFailed: 'Impossible d’envoyer votre demande. Réessayez.',
         humanRequestSuccess:
           'Votre demande a été envoyée à l’équipe. Vous recevrez un suivi prochainement.',
         clarificationNeeded: 'Une précision est nécessaire',

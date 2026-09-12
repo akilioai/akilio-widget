@@ -60,7 +60,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       intentActions,
       onIntentAction,
       primaryColor,
-      slug
+      slug,
     } = props;
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);

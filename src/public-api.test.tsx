@@ -319,9 +319,7 @@ describe('Akilio public API', () => {
       content: { markdown: 'Fallback answer' },
     });
     expect(
-      fetchMock.mock.calls.some(([url]) =>
-        String(url).endsWith('/chat/')
-      )
+      fetchMock.mock.calls.some(([url]) => String(url).endsWith('/chat/'))
     ).toBe(true);
   });
 
@@ -402,9 +400,8 @@ describe('Akilio public API', () => {
       '#115E59'
     );
     await waitFor(() => {
-      const branding = view.container.querySelector(
-        '.akilio-powered-by'
-      )?.textContent;
+      const branding =
+        view.container.querySelector('.akilio-powered-by')?.textContent;
       expect(branding).toContain('Powered by Akilio');
       expect(branding).toContain('AI content may be inaccurate or incomplete.');
     });
@@ -533,16 +530,14 @@ describe('Akilio public API', () => {
       return button!;
     });
     fireEvent.click(start);
-    expect(
-      view.container.querySelector('.akilio-contact-name')
-    ).not.toBeNull();
+    expect(view.container.querySelector('.akilio-contact-name')).not.toBeNull();
     expect(
       view.container.querySelector('.akilio-contact-email')?.nextElementSibling
         ?.classList
     ).toContain('akilio-contact-phone');
     expect(
-      view.container.querySelector('.akilio-contact-method')
-        ?.nextElementSibling?.classList
+      view.container.querySelector('.akilio-contact-method')?.nextElementSibling
+        ?.classList
     ).toContain('akilio-contact-time');
     expect(
       view.container.querySelector('.akilio-contact-message')
@@ -553,9 +548,12 @@ describe('Akilio public API', () => {
     fireEvent.change(view.container.querySelector('input[name="email"]')!, {
       target: { value: 'jane@example.test' },
     });
-    fireEvent.change(view.container.querySelector('textarea[name="message"]')!, {
-      target: { value: 'Please contact me.' },
-    });
+    fireEvent.change(
+      view.container.querySelector('textarea[name="message"]')!,
+      {
+        target: { value: 'Please contact me.' },
+      }
+    );
     fireEvent.click(
       view.container.querySelector<HTMLInputElement>(
         '.akilio-contact-consent input'
@@ -677,8 +675,7 @@ describe('Akilio public API', () => {
 
   it('reveals the page-end prompt and continues the question in chat', async () => {
     let intersectionCallback:
-      | ((entries: IntersectionObserverEntry[]) => void)
-      | undefined;
+      ((entries: IntersectionObserverEntry[]) => void) | undefined;
     class MockIntersectionObserver {
       constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
         intersectionCallback = callback;
@@ -701,7 +698,11 @@ describe('Akilio public API', () => {
     );
     await waitFor(() => expect(intersectionCallback).toBeDefined());
 
-    act(() => intersectionCallback?.([{ isIntersecting: true } as IntersectionObserverEntry]));
+    act(() =>
+      intersectionCallback?.([
+        { isIntersecting: true } as IntersectionObserverEntry,
+      ])
+    );
 
     const input = await waitFor(() => {
       const element = view.container.querySelector<HTMLInputElement>(
@@ -711,15 +712,15 @@ describe('Akilio public API', () => {
       return element!;
     });
     fireEvent.change(input, { target: { value: 'Explain this section' } });
-    fireEvent.click(
-      view.container.querySelector('.akilio-contextual-submit')!
-    );
+    fireEvent.click(view.container.querySelector('.akilio-contextual-submit')!);
 
     await waitFor(() => {
       expect(
         view.container.querySelector('.akilio-panel--open')
       ).not.toBeNull();
-      expect(view.container.querySelector('.akilio-contextual-prompt')).toBeNull();
+      expect(
+        view.container.querySelector('.akilio-contextual-prompt')
+      ).toBeNull();
       const streamCall = fetchMock.mock.calls.find(([request]) =>
         String(request).includes('/chat/stream/')
       );
@@ -749,16 +750,16 @@ describe('Akilio public API', () => {
 
     const firstView = renderCoachmark();
     await waitFor(() =>
-      expect(firstView.container.querySelector('.akilio-coachmark')).not.toBeNull()
+      expect(
+        firstView.container.querySelector('.akilio-coachmark')
+      ).not.toBeNull()
     );
     fireEvent.click(
       firstView.container.querySelector('.akilio-coachmark-close')!
     );
     await waitFor(() =>
       expect(
-        window.localStorage.getItem(
-          'akilio:public-key:coachmark:test-v1'
-        )
+        window.localStorage.getItem('akilio:public-key:coachmark:test-v1')
       ).toBe('seen')
     );
     cleanup();
@@ -771,7 +772,9 @@ describe('Akilio public API', () => {
       window.dispatchEvent(new Event('akilio:start-tour'));
     });
     await waitFor(() =>
-      expect(secondView.container.querySelector('.akilio-coachmark')).not.toBeNull()
+      expect(
+        secondView.container.querySelector('.akilio-coachmark')
+      ).not.toBeNull()
     );
     fireEvent.click(
       secondView.container.querySelector('.akilio-coachmark-action')!

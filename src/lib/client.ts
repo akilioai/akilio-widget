@@ -5,12 +5,12 @@ import type {
   AkilioCapabilityConfirmation,
   AkilioChatRequest,
   AkilioChatResponse,
-  AkilioCustomerServiceToolResponse,
   AkilioChatStreamHandlers,
   AkilioCommerceEvent,
   AkilioContactRequest,
   AkilioContactRequestResponse,
   AkilioConversationResponse,
+  AkilioCustomerServiceToolResponse,
   AkilioFeedbackRating,
   AkilioMode,
   AkilioProjectConfig,
@@ -38,7 +38,12 @@ export class AkilioHttpError extends Error {
   payload: unknown;
   retryAfterSeconds?: number;
 
-  constructor(message: string, status: number, payload: unknown, retryAfterSeconds?: number) {
+  constructor(
+    message: string,
+    status: number,
+    payload: unknown,
+    retryAfterSeconds?: number
+  ) {
     super(message);
     this.name = 'AkilioHttpError';
     this.status = status;
@@ -53,7 +58,9 @@ function getRetryAfterSeconds(response: Response): number | undefined {
   const seconds = Number(value);
   if (Number.isFinite(seconds) && seconds >= 0) return Math.ceil(seconds);
   const date = Date.parse(value);
-  return Number.isNaN(date) ? undefined : Math.max(0, Math.ceil((date - Date.now()) / 1000));
+  return Number.isNaN(date)
+    ? undefined
+    : Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
 function joinUrl(baseUrl: string, path: string): string {
@@ -74,12 +81,20 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
       payload?.error ||
       payload?.message ||
       `Request failed with status ${response.status}`;
-    throw new AkilioHttpError(message, response.status, payload, response.status === 429 ? getRetryAfterSeconds(response) : undefined);
+    throw new AkilioHttpError(
+      message,
+      response.status,
+      payload,
+      response.status === 429 ? getRetryAfterSeconds(response) : undefined
+    );
   }
   return payload as T;
 }
 
-function continuationStorageKey(apiBaseUrl: string, projectKey: string): string {
+function continuationStorageKey(
+  apiBaseUrl: string,
+  projectKey: string
+): string {
   const scope = `${apiBaseUrl.replace(/\/$/, '')}|${projectKey}`;
   let hash = 2166136261;
   for (let index = 0; index < scope.length; index += 1) {
@@ -159,7 +174,10 @@ export class AkilioClient {
     this.clearWidgetToken();
     this.widgetTokenPromise = null;
     this.widgetTokenPromiseKey = null;
-    writeContinuation(continuationStorageKey(this.apiBaseUrl, projectKey), null);
+    writeContinuation(
+      continuationStorageKey(this.apiBaseUrl, projectKey),
+      null
+    );
   }
 
   private async issueWidgetToken(
@@ -214,12 +232,14 @@ export class AkilioClient {
     const requestKey = projectKey;
     if (!this.widgetTokenPromise || this.widgetTokenPromiseKey !== requestKey) {
       this.widgetTokenPromiseKey = requestKey;
-      this.widgetTokenPromise = this.issueWidgetToken(projectKey).finally(() => {
-        if (this.widgetTokenPromiseKey === requestKey) {
-          this.widgetTokenPromise = null;
-          this.widgetTokenPromiseKey = null;
+      this.widgetTokenPromise = this.issueWidgetToken(projectKey).finally(
+        () => {
+          if (this.widgetTokenPromiseKey === requestKey) {
+            this.widgetTokenPromise = null;
+            this.widgetTokenPromiseKey = null;
+          }
         }
-      });
+      );
     }
     return this.widgetTokenPromise;
   }
@@ -549,12 +569,10 @@ export class AkilioClient {
     subject: string | undefined,
     event: AkilioCommerceEvent
   ): Promise<void> {
-    return this.authenticatedRequest(
-      projectKey,
-      subject,
-      '/commerce/events/',
-      { method: 'POST', body: JSON.stringify(event) }
-    );
+    return this.authenticatedRequest(projectKey, subject, '/commerce/events/', {
+      method: 'POST',
+      body: JSON.stringify(event),
+    });
   }
 
   sendFeedback(params: {

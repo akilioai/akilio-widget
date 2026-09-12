@@ -5,9 +5,7 @@ export type AkilioMode =
   'floating' | 'inline' | 'side-panel' | 'drawer' | 'hybrid';
 export type AkilioColorMode = 'light' | 'dark' | 'system';
 export type AkilioLauncherPosition =
-  | 'bottom-right'
-  | 'bottom-left'
-  | 'right-middle';
+  'bottom-right' | 'bottom-left' | 'right-middle';
 export type AkilioLocale = string;
 export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
@@ -98,23 +96,62 @@ export interface AkilioPageContext {
 }
 
 export type AkilioEntrySurface =
-  | 'widget_launcher' | 'inline_widget' | 'product_card' | 'product_detail'
-  | 'pricing' | 'cart' | 'checkout' | 'help_center' | 'portal' | 'demo'
-  | 'integration' | 'api';
+  | 'widget_launcher'
+  | 'inline_widget'
+  | 'product_card'
+  | 'product_detail'
+  | 'pricing'
+  | 'cart'
+  | 'checkout'
+  | 'help_center'
+  | 'portal'
+  | 'demo'
+  | 'integration'
+  | 'api';
 export type AkilioEntryTrigger =
-  | 'manual_open' | 'inline_cta' | 'section_prompt' | 'text_selection'
-  | 'product_question' | 'plan_question' | 'comparison' | 'cart_question'
-  | 'checkout_help' | 'error_help' | 'proactive_suggestion' | 'external_handoff';
+  | 'manual_open'
+  | 'inline_cta'
+  | 'section_prompt'
+  | 'text_selection'
+  | 'product_question'
+  | 'plan_question'
+  | 'comparison'
+  | 'cart_question'
+  | 'checkout_help'
+  | 'error_help'
+  | 'proactive_suggestion'
+  | 'external_handoff';
 export type AkilioEntrySubjectType =
-  | 'product' | 'product_variant' | 'plan' | 'cart' | 'order' | 'article'
-  | 'faq' | 'knowledge_document' | 'workspace_offering';
+  | 'product'
+  | 'product_variant'
+  | 'plan'
+  | 'cart'
+  | 'order'
+  | 'article'
+  | 'faq'
+  | 'knowledge_document'
+  | 'workspace_offering';
 export interface AkilioEntryContext {
   schema_version?: '1.0';
   origin: { surface: AkilioEntrySurface; trigger: AkilioEntryTrigger };
-  page?: { url: string; title?: string; section?: { id?: string; title?: string; anchor?: string } };
+  page?: {
+    url: string;
+    title?: string;
+    section?: { id?: string; title?: string; anchor?: string };
+  };
   subject?: { type: AkilioEntrySubjectType; id: string; parent_id?: string };
-  selection?: { text: string; start_offset?: number; end_offset?: number; selector?: string };
-  state?: { cart_id?: string; order_id?: string; error_code?: string; error_message?: string };
+  selection?: {
+    text: string;
+    start_offset?: number;
+    end_offset?: number;
+    selector?: string;
+  };
+  state?: {
+    cart_id?: string;
+    order_id?: string;
+    error_code?: string;
+    error_message?: string;
+  };
   metadata?: { referrer?: string; campaign?: string; experiment?: string };
 }
 

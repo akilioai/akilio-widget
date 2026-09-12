@@ -15,11 +15,12 @@ import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { ContextualPrompt } from './components/ContextualPrompt';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
-import { useIsDesktop } from './hooks/responsive';
 import { useNearPageEnd } from './hooks/page-end';
 import { useResponseSound } from './hooks/response-sound';
+import { useIsDesktop } from './hooks/responsive';
 import {
-  MAX_AKILIO_HISTORY_MESSAGES, safeJsonParse,
+  MAX_AKILIO_HISTORY_MESSAGES,
+  safeJsonParse,
   useLocalMessages,
   useLocalString,
 } from './hooks/storage';
@@ -27,13 +28,13 @@ import { AkilioClient, AkilioHttpError } from './lib/client';
 import { resolveCopy } from './lib/copy';
 import widgetCss from './styles.css?inline';
 import {
+  AkilioCapability,
   AkilioChatMessage,
   AkilioChatRequest,
   AkilioChatResponse,
-  AkilioCapability,
   AkilioCommerceCapability,
-  AkilioContactRequest,
   AkilioContactOption,
+  AkilioContactRequest,
   AkilioCustomerAction,
   AkilioDraftOptions,
   AkilioEntryContext,
@@ -228,12 +229,14 @@ function mapBackendMessage(
 }
 
 function productFromToolResult(result: unknown): AkilioProduct | null {
-  const record = result && typeof result === 'object'
-    ? (result as Record<string, unknown>)
-    : null;
-  const candidate = record?.product && typeof record.product === 'object'
-    ? (record.product as Record<string, unknown>)
-    : record;
+  const record =
+    result && typeof result === 'object'
+      ? (result as Record<string, unknown>)
+      : null;
+  const candidate =
+    record?.product && typeof record.product === 'object'
+      ? (record.product as Record<string, unknown>)
+      : record;
 
   if (
     !candidate ||
@@ -259,7 +262,9 @@ function payloadMatchesSchema(
   const required = Array.isArray(schema.required)
     ? schema.required.filter((key): key is string => typeof key === 'string')
     : [];
-  if (required.some((key) => payload[key] === undefined || payload[key] === '')) {
+  if (
+    required.some((key) => payload[key] === undefined || payload[key] === '')
+  ) {
     return false;
   }
   const properties = schema.properties;
@@ -346,7 +351,7 @@ function AkilioWidgetContent({
     busy: false,
     conversationId: null as string | null,
   });
-  const projectConfigStorageKey =  `akilio:${projectKey}:config`;
+  const projectConfigStorageKey = `akilio:${projectKey}:config`;
   const [widgetRoot, setWidgetRoot] = useState<HTMLDivElement | null>(null);
   const effectiveAuth = useMemo(
     () => ({ ...(auth || {}), accessToken: auth?.accessToken || accessToken }),
@@ -358,7 +363,12 @@ function AkilioWidgetContent({
   );
   const isDesktop = useIsDesktop();
   const [projectConfig, setProjectConfig] =
-    useState<AkilioProjectConfig | null>(safeJsonParse<AkilioProjectConfig | null>(localStorage.getItem(projectConfigStorageKey), null));
+    useState<AkilioProjectConfig | null>(
+      safeJsonParse<AkilioProjectConfig | null>(
+        localStorage.getItem(projectConfigStorageKey),
+        null
+      )
+    );
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
@@ -665,7 +675,10 @@ function AkilioWidgetContent({
       .getProjectConfig(projectKey)
       .then((config) => {
         if (!cancelled) {
-          window.localStorage.setItem(projectConfigStorageKey, JSON.stringify(config));
+          window.localStorage.setItem(
+            projectConfigStorageKey,
+            JSON.stringify(config)
+          );
           setProjectConfig(config);
           setConfigError(null);
         }
@@ -704,11 +717,7 @@ function AkilioWidgetContent({
     };
   }, [client, onError, projectKey, widgetSubject]);
   useEffect(() => {
-    if (
-      !enableServerHistorySync ||
-      !conversationId ||
-      messages.length > 0
-    )
+    if (!enableServerHistorySync || !conversationId || messages.length > 0)
       return;
     let cancelled = false;
     client
@@ -754,8 +763,7 @@ function AkilioWidgetContent({
               })(),
               contactOptions: (() => {
                 const metadata = message.metadata as
-                  | Record<string, unknown>
-                  | undefined;
+                  Record<string, unknown> | undefined;
                 const structured = parseStructuredContent(
                   message.structured_content
                 );
@@ -767,8 +775,7 @@ function AkilioWidgetContent({
               })(),
               actions: (() => {
                 const metadata = message.metadata as
-                  | Record<string, unknown>
-                  | undefined;
+                  Record<string, unknown> | undefined;
                 const structured = parseStructuredContent(
                   message.structured_content
                 );
@@ -828,7 +835,9 @@ function AkilioWidgetContent({
           'BUSY',
           copy.rateLimited.replace(
             '{seconds}',
-            String(Math.max(1, Math.ceil((rateLimitedUntil - Date.now()) / 1000)) )
+            String(
+              Math.max(1, Math.ceil((rateLimitedUntil - Date.now()) / 1000))
+            )
           )
         );
       }
@@ -837,7 +846,10 @@ function AkilioWidgetContent({
       }
       prepareResponseSound();
       const context = getCurrentPageContext(pageContext);
-      const normalizedEntryContext = normalizeEntryContext(entryContext, context);
+      const normalizedEntryContext = normalizeEntryContext(
+        entryContext,
+        context
+      );
       const userMessage: AkilioChatMessage = {
         id: createMessageId(),
         role: 'user',
@@ -1226,7 +1238,8 @@ function AkilioWidgetContent({
               id: createMessageId(),
               role: 'assistant',
               content: '',
-              conversationId: message.conversationId || conversationId || undefined,
+              conversationId:
+                message.conversationId || conversationId || undefined,
               createdAt: nowIso(),
               commerce: {
                 capability: message.commerce?.capability || 'product_search',
@@ -1240,7 +1253,9 @@ function AkilioWidgetContent({
             return;
           }
         } catch (error) {
-          onError?.(error instanceof Error ? error : new Error(copy.requestFailed));
+          onError?.(
+            error instanceof Error ? error : new Error(copy.requestFailed)
+          );
         }
       }
 
@@ -1337,17 +1352,29 @@ function AkilioWidgetContent({
       }
       return client.sendContactRequest(projectKey, widgetSubject, request);
     },
-    [client, copy.contactFailed, directContactCapability, projectKey, widgetSubject]
+    [
+      client,
+      copy.contactFailed,
+      directContactCapability,
+      projectKey,
+      widgetSubject,
+    ]
   );
 
   const confirmHumanRequest = useCallback(
-    async (_message: AkilioChatMessage, tool: import('./types').AkilioAgentTool) => {
+    async (
+      _message: AkilioChatMessage,
+      tool: import('./types').AkilioAgentTool
+    ) => {
       if (tool.action !== 'confirm_human_request' || !tool.payload)
         throw new Error('The human-help request is unavailable');
       const capability = discoveredCapabilities.find(
         (item) => item.id === tool.tool_id && item.executable !== false
       );
-      if (!capability || !payloadMatchesSchema(capability.input_schema, tool.payload))
+      if (
+        !capability ||
+        !payloadMatchesSchema(capability.input_schema, tool.payload)
+      )
         throw new Error('The human-help request is unavailable');
       const question = tool.payload.question;
       if (typeof question !== 'string' || !question.trim())
@@ -1358,7 +1385,11 @@ function AkilioWidgetContent({
         capability.id,
         tool.payload
       );
-      await client.confirmCapability(projectKey, widgetSubject, confirmation.id);
+      await client.confirmCapability(
+        projectKey,
+        widgetSubject,
+        confirmation.id
+      );
       await submit(question, undefined, confirmation.id, true);
     },
     [client, discoveredCapabilities, projectKey, submit, widgetSubject]
@@ -1379,11 +1410,16 @@ function AkilioWidgetContent({
       const capability = intents.find((item) => item.code === action.intent);
       return Boolean(
         capability?.enabled &&
-          capability.surfaces.includes('widget') &&
-          requirementsSatisfied(capability.requirements)
+        capability.surfaces.includes('widget') &&
+        requirementsSatisfied(capability.requirements)
       );
     });
-  }, [copy.contact, copy.summarizePage, pageContext, projectConfig?.capabilities]);
+  }, [
+    copy.contact,
+    copy.summarizePage,
+    pageContext,
+    projectConfig?.capabilities,
+  ]);
 
   const launcherLabel = useMemo(() => {
     if (answerReady) return copy.launcherAnswerReady;
@@ -1611,7 +1647,8 @@ function AkilioWidgetContent({
         onContactRequest={sendContactRequest}
         onConfirmHumanRequest={confirmHumanRequest}
         onClarificationSubmit={async (message, values, submission) => {
-          if (!message.backendMessageId) throw new Error('Missing source message');
+          if (!message.backendMessageId)
+            throw new Error('Missing source message');
           await submit(submission, undefined, undefined, false, {
             source_message_id: message.backendMessageId,
             values,
