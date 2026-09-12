@@ -97,6 +97,27 @@ export interface AkilioPageContext {
   metadata?: Record<string, unknown>;
 }
 
+export type AkilioEntrySurface =
+  | 'widget_launcher' | 'inline_widget' | 'product_card' | 'product_detail'
+  | 'pricing' | 'cart' | 'checkout' | 'help_center' | 'portal' | 'demo'
+  | 'integration' | 'api';
+export type AkilioEntryTrigger =
+  | 'manual_open' | 'inline_cta' | 'section_prompt' | 'text_selection'
+  | 'product_question' | 'plan_question' | 'comparison' | 'cart_question'
+  | 'checkout_help' | 'error_help' | 'proactive_suggestion' | 'external_handoff';
+export type AkilioEntrySubjectType =
+  | 'product' | 'product_variant' | 'plan' | 'cart' | 'order' | 'article'
+  | 'faq' | 'knowledge_document' | 'workspace_offering';
+export interface AkilioEntryContext {
+  schema_version?: '1.0';
+  origin: { surface: AkilioEntrySurface; trigger: AkilioEntryTrigger };
+  page?: { url: string; title?: string; section?: { id?: string; title?: string; anchor?: string } };
+  subject?: { type: AkilioEntrySubjectType; id: string; parent_id?: string };
+  selection?: { text: string; start_offset?: number; end_offset?: number; selector?: string };
+  state?: { cart_id?: string; order_id?: string; error_code?: string; error_message?: string };
+  metadata?: { referrer?: string; campaign?: string; experiment?: string };
+}
+
 export interface AkilioSource {
   title?: string | null;
   url?: string | null;
@@ -265,6 +286,7 @@ export interface AkilioChatRequest {
   product_area?: string;
   assistant_mode?: AkilioAssistantMode | null;
   page?: { url?: string; title?: string; [key: string]: unknown };
+  entry_context?: AkilioEntryContext;
   anonymous_id?: string;
   external_user_id?: string;
   consent?: { granted: boolean; granted_at?: string; notice_version?: string };
@@ -666,6 +688,8 @@ export interface AkilioWidgetProps {
   /** Optional routing hint sent to the chat endpoint as assistant_mode. */
   assistantMode?: AkilioAssistantMode;
   pageContext?: AkilioPageContext | (() => AkilioPageContext);
+  /** Context supplied when this widget instance is opened from a decision surface. */
+  entryContext?: AkilioEntryContext;
   auth?: AkilioAuthConfig;
   /** Convenience alias for auth.accessToken. */
   accessToken?: string;

@@ -36,6 +36,7 @@ import {
   AkilioContactOption,
   AkilioCustomerAction,
   AkilioDraftOptions,
+  AkilioEntryContext,
   AkilioFeedbackRating,
   AkilioPageContext,
   AkilioProduct,
@@ -80,6 +81,59 @@ function getCurrentPageContext(
     url: base.url || window.location.href,
     title: base.title || document.title,
     ...base,
+  };
+}
+
+function normalizeEntryContext(
+  entryContext: AkilioEntryContext | undefined,
+  page: AkilioPageContext
+): AkilioEntryContext | undefined {
+  const source = entryContext || {
+    origin: {
+      surface: 'widget_launcher' as const,
+      trigger: 'manual_open' as const,
+    },
+  };
+  const truncate = (value: string | undefined, limit: number) =>
+    value?.trim().slice(0, limit) || undefined;
+  const pageUrl = source.page?.url || page.url;
+  const pageContext = pageUrl
+    ? {
+        url: pageUrl,
+        title: truncate(source.page?.title || page.title, 500),
+        section: source.page?.section
+          ? {
+              id: truncate(source.page.section.id, 255),
+              title: truncate(source.page.section.title, 500),
+              anchor: truncate(source.page.section.anchor, 255),
+            }
+          : undefined,
+      }
+    : undefined;
+  const selection = truncate(source.selection?.text, 5000)
+    ? {
+        text: truncate(source.selection?.text, 5000)!,
+        start_offset:
+          Number.isInteger(source.selection?.start_offset) &&
+          source.selection!.start_offset! >= 0
+            ? source.selection!.start_offset
+            : undefined,
+        end_offset:
+          Number.isInteger(source.selection?.end_offset) &&
+          source.selection!.end_offset! >= 0
+            ? source.selection!.end_offset
+            : undefined,
+        selector: truncate(source.selection?.selector, 1000),
+      }
+    : undefined;
+  return {
+    schema_version: '1.0',
+    origin: source.origin,
+    page: pageContext,
+    subject: source.subject,
+    selection,
+    state: source.state,
+    metadata: source.metadata,
   };
 }
 function resolveTheme(
@@ -259,6 +313,7 @@ function AkilioWidgetContent({
   productArea,
   assistantMode,
   pageContext,
+  entryContext,
   auth,
   accessToken,
   privacyNotice,
@@ -782,6 +837,7 @@ function AkilioWidgetContent({
       }
       prepareResponseSound();
       const context = getCurrentPageContext(pageContext);
+      const normalizedEntryContext = normalizeEntryContext(entryContext, context);
       const userMessage: AkilioChatMessage = {
         id: createMessageId(),
         role: 'user',
@@ -815,17 +871,14 @@ function AkilioWidgetContent({
           channel: channel || context.channel || 'docs',
           product_area: productArea || context.productArea,
           assistant_mode: effectiveAssistantMode || undefined,
-          page: {
-            url: context.url,
-            title: context.title,
-            ...(context.metadata || {}),
-          },
+          entry_context: normalizedEntryContext,
           consent: {
             granted: consentGranted,
             granted_at: consentGranted ? nowIso() : undefined,
             notice_version: consentNoticeVersion,
           },
         };
+        console.log('request', request);
         let streamedContent = '';
         const response = streaming
           ? await client.sendMessageStream(projectKey, widgetSubject, request, {
@@ -927,6 +980,7 @@ function AkilioWidgetContent({
       copy.rateLimited,
       effectiveRequireConsent,
       effectiveAssistantMode,
+      entryContext,
       externalUserId,
       loading,
       locale,
