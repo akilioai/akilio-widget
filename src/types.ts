@@ -502,6 +502,7 @@ export interface AkilioPublicApi {
   cancelTyping(): void;
   submit(): Promise<AkilioChatResponse>;
   ask(text: string, options?: AkilioDraftOptions): Promise<AkilioChatResponse>;
+  startConversation(text: string, entryContext: AkilioEntryContext): Promise<AkilioChatResponse>;
   reset(): Promise<void>;
   getState(): AkilioPublicState;
 }

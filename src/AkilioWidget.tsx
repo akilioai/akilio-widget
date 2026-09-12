@@ -818,7 +818,8 @@ function AkilioWidgetContent({
       intent?: AkilioChatRequest['intent'],
       capabilityConfirmationId?: string,
       replay = false,
-      clarificationResponse?: AkilioChatRequest['clarification_response']
+      clarificationResponse?: AkilioChatRequest['clarification_response'],
+      entryContextOverride?: AkilioEntryContext
     ): Promise<AkilioChatResponse> => {
       if (!trimmed)
         throw publicApiError('INVALID_QUESTION', 'Question is empty');
@@ -847,7 +848,7 @@ function AkilioWidgetContent({
       prepareResponseSound();
       const context = getCurrentPageContext(pageContext);
       const normalizedEntryContext = normalizeEntryContext(
-        entryContext,
+        entryContextOverride || entryContext,
         context
       );
       const userMessage: AkilioChatMessage = {
@@ -1143,6 +1144,10 @@ function AkilioWidgetContent({
       ask: async (text: string, options?: AkilioDraftOptions) => {
         await setDraft(text, options);
         return api.submit();
+      },
+      startConversation: async (text: string, contextualEntry: AkilioEntryContext) => {
+        setOpen(true);
+        return submit(text, undefined, undefined, false, undefined, contextualEntry);
       },
       reset: async () => {
         try {

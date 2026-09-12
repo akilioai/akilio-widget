@@ -46,7 +46,7 @@ function App() {
           ]}
           onStartConversation={(question, entryContext) => {
             console.info('Akilio inline decision context', { question, entryContext });
-            window.AkilioWidget?.open();
+            void window.AkilioWidget?.startConversation(question, entryContext);
           }}
         />
       </section>
