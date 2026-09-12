@@ -3051,3 +3051,6 @@
     min-height: 44px;
   }
 }
+
+.akilio-business-logo { display: block; object-fit: contain; flex-shrink: 0; max-width: 100%; }
+.akilio-launcher .akilio-business-logo { width: 30px !important; height: 30px !important; }

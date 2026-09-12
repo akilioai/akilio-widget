@@ -1,5 +1,4 @@
 import { BrandLogo } from './BrandLogo';
-import { SparklesIcon } from './Icons';
 
 export function Launcher({
   label,
@@ -41,15 +40,12 @@ export function Launcher({
       data-typing={typing ? 'true' : 'false'}
     >
       <span>
-        {showBranding ? (
-          <BrandLogo
-            variant='mark'
-            className='akilio-launcher-logo'
-            primaryColor={primaryColor}
-          />
-        ) : (
-          <SparklesIcon className='akilio-launcher-logo' />
-        )}
+        <BrandLogo
+          showAkilio={showBranding}
+          variant='mark'
+          className='akilio-launcher-logo'
+          primaryColor={primaryColor}
+        />
       </span>
       <strong className='akilio-launcher-label' aria-hidden='true'>
         {label}

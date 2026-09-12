@@ -11,6 +11,10 @@ export interface AkilioResolvedCopy extends Required<AkilioCopyOverrides> {
 
 export function resolveCopy(params: {
   locale?: string;
+  agentName?: string;
+  welcomeMessage?: string;
+  starterPrompts?: string[];
+  brandName?: string;
   hideBranding?: boolean;
   projectConfig?: AkilioProjectConfig | null;
   overrides?: AkilioCopyOverrides;
@@ -29,14 +33,24 @@ export function resolveCopy(params: {
       overrides.launcher ||
       config?.theme_config?.launcher_label ||
       base.launcher,
-    title: overrides.title || config?.title || base.title,
+    title:
+      overrides.title ||
+      params.agentName ||
+      params.brandName ||
+      config?.theme_config?.brand_name ||
+      config?.title ||
+      base.title,
+    emptyState:
+      params.welcomeMessage ?? config?.welcome_message ?? base.emptyState,
     placeholder:
       overrides.placeholder || config?.placeholder || base.placeholder,
-    suggestions: config?.starter_questions?.length
-      ? config.starter_questions
-      : config?.capabilities?.chat
-        ? base.suggestions.slice(0, 3)
-        : base.suggestions,
+    suggestions:
+      params.starterPrompts ??
+      (Array.isArray(config?.starter_questions)
+        ? config.starter_questions
+        : config?.capabilities?.chat
+          ? base.suggestions.slice(0, 3)
+          : base.suggestions),
     ...overrides,
   } as AkilioResolvedCopy;
 }

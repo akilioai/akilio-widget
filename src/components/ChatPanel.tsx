@@ -31,6 +31,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       allowColorModeToggle,
       widgetAvailable,
       showBranding,
+      businessLogo,
       showPoweredBy,
       copy,
       locale,
@@ -104,10 +105,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       >
         <div className='akilio-panel-glow' />
         <header className='akilio-panel-header'>
-          {showBranding && (
+          {(showBranding || businessLogo) && (
             <div className='akilio-logo'>
               <BrandLogo
                 variant={'mark'}
+                showAkilio={showBranding}
                 style={{ width: 40, height: 40 }}
                 primaryColor={primaryColor}
               />

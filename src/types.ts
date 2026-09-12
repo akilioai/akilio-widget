@@ -281,6 +281,7 @@ export interface AkilioProjectConfig {
   title: string;
   placeholder: string;
   starter_questions: string[];
+  welcome_message?: string;
   theme_config: AkilioThemeConfig;
   default_language: string;
   supported_languages: string[];
@@ -754,6 +755,12 @@ export interface AkilioLanguagePackOverrides {
 export type AkilioTranslations = Record<string, AkilioLanguagePackOverrides>;
 
 export interface AkilioWidgetProps {
+  /** Business display name; copy.title takes precedence. */
+  agentName?: string;
+  /** Introductory text shown before the first message. */
+  welcomeMessage?: string;
+  /** Initial prompts. An empty list hides prompts; capability actions remain available. */
+  starterPrompts?: string[];
   apiBaseUrl?: string;
   projectKey: string;
   locale?: AkilioLocale;
@@ -836,6 +843,7 @@ export interface ChatPanelProps {
   allowColorModeToggle: boolean;
   widgetAvailable: boolean;
   showBranding: boolean;
+  businessLogo?: string;
   showPoweredBy: boolean;
   copy: AkilioResolvedCopy;
   locale: string;

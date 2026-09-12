@@ -672,3 +672,59 @@ Changing `locale` or `translations` props updates React UI copy. The requested
 locale is still sent to the backend; adding UI translations does not configure
 backend response languages. This framework uses plain text messages and existing
 named placeholders, not ICU plural rules.
+
+## Business branding (AKI-WIDGET-002)
+
+```tsx
+<AkilioWidget
+  projectKey='your-project-key'
+  agentName='Alex'
+  welcomeMessage='Welcome to Acme. How can I help?'
+  starterPrompts={['Explore our services', 'Contact the team']}
+  launcherPosition='bottom-left'
+  theme={{
+    logo_url: 'https://example.com/logo.png',
+    brand_name: 'Acme',
+    primary_color: '#123456',
+    primary_dark_color: '#102030',
+    primary_foreground_color: '#ffffff',
+  }}
+/>
+```
+
+Business logos appear in the launcher, discovery tip, header, empty state,
+assistant answers, and human-help confirmation cards. HTTP(S) and relative image
+URLs are accepted. Failed or invalid images fall back to the Akilio mark when
+branding is enabled, or a neutral icon when branding is hidden. Required
+“Powered by Akilio” attribution remains visible with a business logo.
+
+Name priority: `copy.title`, `agentName`, host `theme.brand_name`, server
+`theme_config.brand_name`, server `title`, then language defaults. Welcome text
+uses `copy.emptyState`, `welcomeMessage`, server `welcome_message`, then language
+defaults. The welcome message appears before the first conversation message.
+
+Starter prompts use `starterPrompts`, server `starter_questions`, then language
+suggestions. An explicit empty array hides starter prompts. Up to four are shown;
+server-advertised capability actions remain independent of starter prompts.
+
+Standalone embeds accept the same options via `Akilio.mount()` or these attributes:
+
+```html
+<script
+  src='https://your-cdn.example/widget/loader.js'
+  data-akilio-widget
+  data-project-key='your-project-key'
+  data-agent-name='Alex'
+  data-brand-name='Acme'
+  data-logo-url='https://example.com/logo.png'
+  data-welcome-message='Welcome to Acme. How can I help?'
+  data-starter-prompts='["Explore our services", "Contact the team"]'
+  data-theme='{"primary_color":"#123456"}'
+  data-launcher-position='bottom-left'
+></script>
+```
+
+Use `data-starter-prompts='[]'` to hide prompts. Dedicated logo/name attributes
+override corresponding values in `data-theme`. Malformed prompt JSON falls back
+to configuration defaults. Custom React launchers and external HTML buttons using
+`launcher: 'hidden'` with `open()`, `close()`, or `toggle()` remain supported.

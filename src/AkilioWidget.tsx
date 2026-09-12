@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { BrandingContext } from './components/BrandLogo';
 import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { ContextualPrompt } from './components/ContextualPrompt';
 import { Launcher } from './components/Launcher';
@@ -349,6 +350,9 @@ function AkilioWidgetContent({
   consentNoticeVersion = 'v1',
   initialConsent = false,
   onConsentChange,
+  agentName,
+  welcomeMessage,
+  starterPrompts,
   copy: copyOverrides,
   translations,
   theme,
@@ -510,8 +514,8 @@ function AkilioWidgetContent({
   const effectiveColorMode: 'light' | 'dark' =
     selectedColorMode === 'system' ? systemColorMode : selectedColorMode;
   const copy = useMemo(
-    () => resolveCopy({ locale, translations, projectConfig, overrides: copyOverrides, hideBranding: projectConfig?.widget_policy?.branding === 'white_label' || (projectConfig?.widget_policy?.branding !== 'akilio_required' && !showAkilioBranding) }),
-    [copyOverrides, locale, translations, projectConfig, showAkilioBranding]
+    () => resolveCopy({ locale, translations, agentName, welcomeMessage, starterPrompts, brandName: theme?.brand_name, projectConfig, overrides: copyOverrides, hideBranding: projectConfig?.widget_policy?.branding === 'white_label' || (projectConfig?.widget_policy?.branding !== 'akilio_required' && !showAkilioBranding) }),
+    [copyOverrides, locale, translations, projectConfig, showAkilioBranding, agentName, welcomeMessage, starterPrompts, theme?.brand_name]
   );
   const widgetPolicy = projectConfig?.widget_policy;
   const widgetAvailable = widgetPolicy?.available !== false;
@@ -1620,6 +1624,7 @@ function AkilioWidgetContent({
     (!effectiveRequireConsent || consentGranted);
 
   return (
+    <BrandingContext.Provider value={{ logoUrl: theme?.logo_url ?? projectConfig?.theme_config?.logo_url, name: copy.title }}>
     <div
       ref={setWidgetRoot}
       className={clsx('akilio-root', className)}
@@ -1705,6 +1710,7 @@ function AkilioWidgetContent({
         allowColorModeToggle={allowColorModeToggle}
         widgetAvailable={widgetAvailable}
         showBranding={displayAkilioBranding}
+        businessLogo={theme?.logo_url ?? projectConfig?.theme_config?.logo_url}
         showPoweredBy={showPoweredBy}
         locale={locale}
         copy={{
@@ -1791,6 +1797,7 @@ function AkilioWidgetContent({
         slug={projectConfig?.slug}
       />
     </div>
+    </BrandingContext.Provider>
   );
 }
 

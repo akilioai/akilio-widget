@@ -150,6 +150,24 @@ afterEach(() => {
 });
 
 describe('Akilio public API', () => {
+  it('renders business branding with required attribution and a custom launcher', async () => {
+    installFetch({ widgetPolicy: { available: true, assistant_mode: 'knowledge', commerce_enabled: false, branding: 'akilio_required' } });
+    const props = { apiBaseUrl: 'https://api.example.test', projectKey: 'public-key', styleIsolation: 'scoped' as const, enableTour: false, agentName: 'Alex', welcomeMessage: 'Welcome to Acme', starterPrompts: ['Help me choose'], theme: { logo_url: 'https://example.test/acme.png', brand_name: 'Acme', primary_color: '#123456' } };
+    const view = render(<AkilioWidget {...props} launcher={({ openChat }) => <button onClick={openChat}>Open Acme</button>} />);
+    await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
+    expect(view.container.querySelector('.akilio-launcher')).toBeNull();
+    fireEvent.click(view.getByText('Open Acme'));
+    expect(window.AkilioWidget?.getState().open).toBe(true);
+    expect(view.container.querySelector('.akilio-header-title')?.textContent).toBe('Alex');
+    expect(view.container.querySelector('.akilio-empty p')?.textContent).toBe('Welcome to Acme');
+    expect(view.container.querySelector('.akilio-logo img')?.getAttribute('src')).toBe('https://example.test/acme.png');
+    expect(view.container.querySelector('.akilio-powered-by')?.textContent).toContain('Powered by Akilio');
+    expect(view.container.querySelector<HTMLElement>('.akilio-root')?.style.getPropertyValue('--akilio-primary')).toBe('#123456');
+    expect(view.getByText('Help me choose')).toBeTruthy();
+    await act(() => window.AkilioWidget!.ask('Hello'));
+    expect(view.container.querySelector('.akilio-bubble-meta img')).not.toBeNull();
+  });
+
   it('updates custom language copy and direction when locale changes', async () => {
     installFetch();
     const translations = {

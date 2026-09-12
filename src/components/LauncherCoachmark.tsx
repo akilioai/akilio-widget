@@ -1,5 +1,4 @@
 import { BrandLogo } from './BrandLogo';
-import { SparklesIcon } from './Icons';
 
 interface LauncherCoachmarkProps {
   title: string;
@@ -38,11 +37,11 @@ export function LauncherCoachmark({
         <span aria-hidden='true'>×</span>
       </button>
       <div className='akilio-coachmark-icon' aria-hidden='true'>
-        {showBranding ? (
-          <BrandLogo variant='mark' primaryColor={primaryColor} />
-        ) : (
-          <SparklesIcon />
-        )}
+        <BrandLogo
+          showAkilio={showBranding}
+          variant='mark'
+          primaryColor={primaryColor}
+        />
       </div>
       <div className='akilio-coachmark-content'>
         <strong>{title}</strong>

@@ -1,7 +1,6 @@
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type { AkilioChatIntent } from '../types';
 import { BrandLogo } from './BrandLogo';
-import { SparklesIcon } from './Icons';
 
 function EmptyState({
   copy,
@@ -23,11 +22,11 @@ function EmptyState({
   return (
     <div className='akilio-empty'>
       <div className='akilio-empty-icon'>
-        {showBranding ? (
-          <BrandLogo variant='mark' primaryColor={primaryColor} />
-        ) : (
-          <SparklesIcon />
-        )}
+        <BrandLogo
+          showAkilio={showBranding}
+          variant='mark'
+          primaryColor={primaryColor}
+        />
       </div>
       <h3>{copy.title}</h3>
       <p>{widgetAvailable ? copy.emptyState : copy.widgetUnavailable}</p>
