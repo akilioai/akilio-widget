@@ -2273,10 +2273,30 @@
 .akilio-inline-decision-card > button:hover { background: var(--akilio-primary-hover); }
 .akilio-inline-decision-followups { display: flex; flex-wrap: wrap; gap: 7px; }
 .akilio-inline-decision-followups button { border: 1px solid color-mix(in srgb, var(--akilio-primary) 22%, #d4d4d8); border-radius: 999px; background: rgba(255,255,255,.72); color: #3f5f5a; padding: 6px 9px; cursor: pointer; font: inherit; font-size: 11px; }
+.akilio-section-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 560px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 22%, #d4d4d8);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--akilio-primary) 7%, #fff);
+}
+.akilio-section-prompt-copy { min-width: 0; display: grid; gap: 3px; }
+.akilio-section-prompt-copy span { color: #3f5f5a; font-size: 11px; font-weight: 650; }
+.akilio-section-prompt-copy strong { color: #17211f; font-size: 13px; line-height: 1.35; }
+.akilio-section-prompt button { flex: 0 0 34px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--akilio-primary); color: var(--akilio-primary-foreground, #fff); cursor: pointer; font: inherit; font-size: 18px; font-weight: 700; }
+.akilio-section-prompt button:hover { background: var(--akilio-primary-hover); }
+@media (max-width: 480px) { .akilio-section-prompt { align-items: stretch; flex-direction: column; } .akilio-section-prompt button { width: 100%; } }
 @media (prefers-color-scheme: dark) {
   .akilio-inline-decision-card { background: linear-gradient(135deg, color-mix(in srgb, var(--akilio-primary) 18%, #18181b), #18181b 70%); border-color: color-mix(in srgb, var(--akilio-primary) 35%, #3f3f46); color: #fafafa; }
   .akilio-inline-decision-card p { color: #d4d4d8; }
   .akilio-inline-decision-followups button { border-color: #52525b; background: #27272a; color: #e4e4e7; }
+  .akilio-section-prompt { border-color: color-mix(in srgb, var(--akilio-primary) 35%, #3f3f46); background: color-mix(in srgb, var(--akilio-primary) 18%, #18181b); }
+  .akilio-section-prompt-copy span { color: #d4d4d8; }
+  .akilio-section-prompt-copy strong { color: #fafafa; }
 }
 .akilio-products-heading {
   display: flex;

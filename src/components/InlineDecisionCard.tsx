@@ -35,7 +35,8 @@ export function InlineDecisionCard({
       page: pageContext(page),
       subject,
     };
-    onStartConversation(question, entryContext);
+    if (onStartConversation) onStartConversation(question, entryContext);
+    else void window.AkilioWidget?.startConversation(question, entryContext);
   };
 
   return (

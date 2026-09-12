@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { AkilioWidget, InlineDecisionCard } from '../../src';
+import { AkilioEntryContext, AkilioWidget, InlineDecisionCard, SectionPrompt} from '../../src';
 import '../../src/styles.css';
 import './styles.css';
 
@@ -38,16 +38,20 @@ function App() {
         <InlineDecisionCard
           title='Need help choosing a plan?'
           description='Ask about features, team size, and the best option for your needs.'
-          subject={{ type: 'plan', id: 'team' }}
+          subject={{type: 'plan', id: 'team'}}
           primaryQuestion='Is the Team plan right for a five-person team?'
           followUpQuestions={[
             'What is included in the Team plan?',
             'How does it compare with the Business plan?',
           ]}
           onStartConversation={(question, entryContext) => {
-            console.info('Akilio inline decision context', { question, entryContext });
+            console.info('Akilio inline decision context', {question, entryContext});
             void window.AkilioWidget?.startConversation(question, entryContext);
           }}
+        />
+        <SectionPrompt
+          sectionTitle='Need more information?'
+          question={'What is the difference between the Team and Business plans?'}
         />
       </section>
 

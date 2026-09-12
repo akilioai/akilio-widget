@@ -168,7 +168,16 @@ export interface AkilioInlineDecisionCardProps {
   page?: AkilioEntryContext['page'];
   primaryQuestion: string;
   followUpQuestions?: string[];
-  onStartConversation: (question: string, entryContext: AkilioEntryContext) => void;
+  onStartConversation?: (question: string, entryContext: AkilioEntryContext) => void;
+  className?: string;
+}
+
+export interface AkilioSectionPromptProps {
+  sectionTitle: string;
+  sectionId?: string;
+  question: string;
+  page?: AkilioEntryContext['page'];
+  onStartConversation?: (question: string, entryContext: AkilioEntryContext) => void;
   className?: string;
 }
 
