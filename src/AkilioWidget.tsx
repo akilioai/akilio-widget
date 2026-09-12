@@ -1332,7 +1332,7 @@ function AkilioWidgetContent({
   }, [copy.contact, copy.summarizePage, pageContext, projectConfig?.capabilities]);
 
   const launcherLabel = useMemo(() => {
-    if (answerReady) return 'Your answer is ready';
+    if (answerReady) return copy.launcherAnswerReady;
     const page = getCurrentPageContext(pageContext);
     const context = `${page.url || ''} ${page.title || ''}`.toLowerCase();
     const hasIntent = (intent: AkilioChatRequest['intent']) =>
@@ -1346,20 +1346,25 @@ function AkilioWidgetContent({
       hasDiscoveredTool('create_lead', 'request_human') &&
       /contact|sales|support/.test(context)
     )
-      return 'Find the right contact';
+      return copy.launcherContact;
     if (
       hasIntent('summarize_page') &&
       /docs?|documentation|guide|article|blog/.test(context)
     )
-      return 'Ask about this page';
+      return copy.launcherPageHelp;
     if (commerceEnabled && /product|shop|store/.test(context))
-      return 'Questions about this product?';
-    if (/pricing|plans?/.test(context)) return 'Help me choose a plan';
+      return copy.launcherProductHelp;
+    if (/pricing|plans?/.test(context)) return copy.launcherPlanHelp;
     return displayAkilioBranding ? copy.launcher : copy.title;
   }, [
     answerReady,
     commerceEnabled,
     copy.launcher,
+    copy.launcherAnswerReady,
+    copy.launcherContact,
+    copy.launcherPageHelp,
+    copy.launcherPlanHelp,
+    copy.launcherProductHelp,
     copy.title,
     discoveredCapabilities,
     displayAkilioBranding,

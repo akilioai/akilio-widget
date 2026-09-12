@@ -568,6 +568,11 @@ export interface AkilioCopyOverrides {
   inStock?: string;
   outOfStock?: string;
   rateLimited?: string;
+  launcherAnswerReady?: string;
+  launcherContact?: string;
+  launcherPageHelp?: string;
+  launcherProductHelp?: string;
+  launcherPlanHelp?: string;
   productDetails?: string;
   productVariants?: string;
   productSpecifications?: string;
