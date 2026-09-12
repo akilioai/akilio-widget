@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { EjibuWidget } from '../../src';
+import { AkilioWidget, InlineDecisionCard } from '../../src';
 import '../../src/styles.css';
 import './styles.css';
 
@@ -32,7 +32,26 @@ function App() {
 }`}</pre>
       </section>
 
-      <EjibuWidget
+      <section className='demo-card'>
+        <h2>Choose the right plan</h2>
+        <p>Place this decision card beside a pricing or service choice.</p>
+        <InlineDecisionCard
+          title='Need help choosing a plan?'
+          description='Ask about features, team size, and the best option for your needs.'
+          subject={{ type: 'plan', id: 'team' }}
+          primaryQuestion='Is the Team plan right for a five-person team?'
+          followUpQuestions={[
+            'What is included in the Team plan?',
+            'How does it compare with the Business plan?',
+          ]}
+          onStartConversation={(question, entryContext) => {
+            console.info('Akilio inline decision context', { question, entryContext });
+            window.AkilioWidget?.open();
+          }}
+        />
+      </section>
+
+      <AkilioWidget
         apiBaseUrl={'http://localhost:8000/public/api/v1'}
         // projectKey={'ask_pk_pAGFQtIR05M9I1mKIut9bOvAXgEMJq'} // Assistant demo
         projectKey={'ask_pk_gJ67EOzBNiKGVVw8LZBGOHkpUkn1twK'} // Ecommerce demo

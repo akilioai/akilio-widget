@@ -2250,6 +2250,34 @@
   margin-top: 14px;
   min-width: 0;
 }
+
+.akilio-inline-decision-card {
+  display: grid;
+  gap: 12px;
+  max-width: 420px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 24%, #d4d4d8);
+  border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--akilio-primary) 10%, #fff), #fff 70%);
+  color: #17211f;
+}
+.akilio-inline-decision-card h3,
+.akilio-inline-decision-card p { margin: 0; }
+.akilio-inline-decision-card h3 { font-size: 15px; }
+.akilio-inline-decision-card p { margin-top: 5px; color: #52525b; font-size: 13px; line-height: 1.45; }
+.akilio-inline-decision-card > button {
+  justify-self: start; border: 0; border-radius: 999px; padding: 9px 13px;
+  background: var(--akilio-primary); color: var(--akilio-primary-foreground, #fff);
+  cursor: pointer; font: inherit; font-size: 12px; font-weight: 700;
+}
+.akilio-inline-decision-card > button:hover { background: var(--akilio-primary-hover); }
+.akilio-inline-decision-followups { display: flex; flex-wrap: wrap; gap: 7px; }
+.akilio-inline-decision-followups button { border: 1px solid color-mix(in srgb, var(--akilio-primary) 22%, #d4d4d8); border-radius: 999px; background: rgba(255,255,255,.72); color: #3f5f5a; padding: 6px 9px; cursor: pointer; font: inherit; font-size: 11px; }
+@media (prefers-color-scheme: dark) {
+  .akilio-inline-decision-card { background: linear-gradient(135deg, color-mix(in srgb, var(--akilio-primary) 18%, #18181b), #18181b 70%); border-color: color-mix(in srgb, var(--akilio-primary) 35%, #3f3f46); color: #fafafa; }
+  .akilio-inline-decision-card p { color: #d4d4d8; }
+  .akilio-inline-decision-followups button { border-color: #52525b; background: #27272a; color: #e4e4e7; }
+}
 .akilio-products-heading {
   display: flex;
   align-items: center;

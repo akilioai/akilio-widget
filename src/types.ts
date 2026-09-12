@@ -155,6 +155,23 @@ export interface AkilioEntryContext {
   metadata?: { referrer?: string; campaign?: string; experiment?: string };
 }
 
+export interface AkilioInlineDecisionSubject {
+  type: 'product' | 'product_variant' | 'plan' | 'workspace_offering';
+  id: string;
+  parent_id?: string;
+}
+
+export interface AkilioInlineDecisionCardProps {
+  title: string;
+  description: string;
+  subject?: AkilioInlineDecisionSubject;
+  page?: AkilioEntryContext['page'];
+  primaryQuestion: string;
+  followUpQuestions?: string[];
+  onStartConversation: (question: string, entryContext: AkilioEntryContext) => void;
+  className?: string;
+}
+
 export interface AkilioSource {
   title?: string | null;
   url?: string | null;
