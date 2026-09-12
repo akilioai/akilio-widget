@@ -155,6 +155,9 @@ export interface AkilioEntryContext {
   metadata?: { referrer?: string; campaign?: string; experiment?: string };
 }
 export type AkilioWidgetAnalyticsEventType =
+  | 'contextual_entry_impression'
+  | 'contextual_entry_open'
+  | 'contextual_entry_dismissed'
   | 'contextual_entry_question_submitted'
   | 'widget_opened'
   | 'widget_closed'
@@ -162,6 +165,7 @@ export type AkilioWidgetAnalyticsEventType =
 export interface AkilioWidgetAnalyticsEvent {
   event_id: string;
   event_type: AkilioWidgetAnalyticsEventType;
+  entry_context?: AkilioEntryContext;
   metadata: Record<string, string | undefined>;
 }
 

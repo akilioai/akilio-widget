@@ -137,6 +137,25 @@ function normalizeEntryContext(
     metadata: source.metadata,
   };
 }
+
+function analyticsEntryContext(context: AkilioEntryContext | undefined) {
+  if (!context) return undefined;
+  return {
+    schema_version: context.schema_version,
+    origin: context.origin,
+    page: context.page
+      ? {
+          url: context.page.url,
+          section: context.page.section?.id
+            ? { id: context.page.section.id }
+            : undefined,
+        }
+      : undefined,
+    subject: context.subject
+      ? { type: context.subject.type, id: context.subject.id }
+      : undefined,
+  };
+}
 function resolveTheme(
   config?: AkilioProjectConfig | null,
   override?: AkilioWidgetProps['theme']
@@ -545,10 +564,11 @@ function AkilioWidgetContent({
           .sendWidgetEvent(projectKey, widgetSubject, {
             event_id: createMessageId(),
             event_type: value ? 'widget_opened' : 'widget_closed',
+            entry_context: analyticsEntryContext(activeEntryContext || normalizeEntryContext(undefined, page)),
             metadata: {
-              page_url: page.url,
-              surface: activeEntryContext?.origin.surface || 'widget_launcher',
-              trigger: activeEntryContext?.origin.trigger || 'manual_open',
+              // page_url: page.url,
+              // surface: activeEntryContext?.origin.surface || 'widget_launcher',
+              // trigger: activeEntryContext?.origin.trigger || 'manual_open',
             },
           })
           .catch(() => undefined);
@@ -723,6 +743,27 @@ function AkilioWidgetContent({
   }, [client, onError, projectKey]);
 
   useEffect(() => {
+    const record = (event: Event) => {
+      const detail = (event as CustomEvent<{ eventType: import('./types').AkilioWidgetAnalyticsEventType; entryContext: AkilioEntryContext }>).detail;
+      if (!detail) return;
+      void client.sendWidgetEvent(projectKey, widgetSubject, {
+        event_id: createMessageId(), event_type: detail.eventType,
+        entry_context: analyticsEntryContext(detail.entryContext),
+        metadata: {
+          // surface: detail.entryContext.origin.surface,
+          // trigger: detail.entryContext.origin.trigger,
+          // page_url: detail.entryContext.page?.url,
+          // section_id: detail.entryContext.page?.section?.id,
+          // subject_type: detail.entryContext.subject?.type,
+          // subject_id: detail.entryContext.subject?.id
+        },
+      }).catch(() => undefined);
+    };
+    window.addEventListener('akilio:contextual-entry', record);
+    return () => window.removeEventListener('akilio:contextual-entry', record);
+  }, [client, projectKey, widgetSubject]);
+
+  useEffect(() => {
     let cancelled = false;
     client
       .getCapabilities(projectKey, widgetSubject)
@@ -881,13 +922,14 @@ function AkilioWidgetContent({
           .sendWidgetEvent(projectKey, widgetSubject, {
             event_id: createMessageId(),
             event_type: 'contextual_entry_question_submitted',
+            entry_context: analyticsEntryContext(normalizedEntryContext),
             metadata: {
-              surface: normalizedEntryContext.origin.surface,
-              trigger: normalizedEntryContext.origin.trigger,
-              page_url: normalizedEntryContext.page?.url,
-              section_id: normalizedEntryContext.page?.section?.id,
-              subject_type: normalizedEntryContext.subject?.type,
-              subject_id: normalizedEntryContext.subject?.id,
+              // surface: normalizedEntryContext.origin.surface,
+              // trigger: normalizedEntryContext.origin.trigger,
+              // page_url: normalizedEntryContext.page?.url,
+              // section_id: normalizedEntryContext.page?.section?.id,
+              // subject_type: normalizedEntryContext.subject?.type,
+              // subject_id: normalizedEntryContext.subject?.id,
             },
           })
           .catch(() => undefined);
@@ -1267,9 +1309,9 @@ function AkilioWidgetContent({
           value: variant?.price || null,
           currency: variant?.currency || '',
           metadata: {
-            source: 'widget_product_card',
-            capability: message.commerce?.capability,
-            product_url: product.url || '',
+            // source: 'widget_product_card',
+            // capability: message.commerce?.capability,
+            // product_url: product.url || '',
           },
         })
         .catch((error: Error) => onError?.(error));
@@ -1346,16 +1388,16 @@ function AkilioWidgetContent({
           messageId: message.backendMessageId,
           rating,
           metadata: {
-            conversation_id: message.conversationId || conversationId,
-            locale,
-            page: getCurrentPageContext(pageContext),
-            entry_context: activeEntryContext
-              ? {
-                  origin: activeEntryContext.origin,
-                  subject: activeEntryContext.subject,
-                  page: activeEntryContext.page?.url,
-                }
-              : undefined,
+            // conversation_id: message.conversationId || conversationId,
+            // locale,
+            // page: getCurrentPageContext(pageContext),
+            // entry_context: activeEntryContext
+            //   ? {
+            //       origin: activeEntryContext.origin,
+            //       subject: activeEntryContext.subject,
+            //       page: activeEntryContext.page?.url,
+            //     }
+            //   : undefined,
           },
         });
         setMessages((current) =>
@@ -1725,11 +1767,12 @@ function AkilioWidgetContent({
           void client.sendWidgetEvent(projectKey, widgetSubject, {
             event_id: createMessageId(),
             event_type: 'suggestion_clicked',
+            entry_context: analyticsEntryContext(activeEntryContext || normalizeEntryContext(undefined, page)),
             metadata: {
-              suggestion_source: 'assistant_follow_up',
-              page_url: page.url,
-              surface: activeEntryContext?.origin.surface || 'widget_launcher',
-              trigger: activeEntryContext?.origin.trigger || 'manual_open',
+              // suggestion_source: 'assistant_follow_up',
+              // page_url: page.url,
+              // surface: activeEntryContext?.origin.surface || 'widget_launcher',
+              // trigger: activeEntryContext?.origin.trigger || 'manual_open',
             },
           }).catch(() => undefined);
           void submit(suggestion).catch(() => undefined);

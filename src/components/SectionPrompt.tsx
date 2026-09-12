@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { useEffect } from 'react';
 import type { AkilioEntryContext, AkilioSectionPromptProps } from '../types';
 
 export function SectionPrompt({
@@ -9,6 +10,7 @@ export function SectionPrompt({
   onStartConversation,
   className,
 }: AkilioSectionPromptProps) {
+  useEffect(() => { const entryContext: AkilioEntryContext = { schema_version: '1.0', origin: { surface: 'help_center', trigger: 'section_prompt' }, page: { url: page?.url || window.location.href, section: { id: sectionId } } }; window.dispatchEvent(new CustomEvent('akilio:contextual-entry', { detail: { eventType: 'contextual_entry_impression', entryContext } })); }, []);
   const start = () => {
     const currentPage = page?.url
       ? page
@@ -24,6 +26,7 @@ export function SectionPrompt({
         section: { id: sectionId, title: sectionTitle },
       },
     };
+    window.dispatchEvent(new CustomEvent('akilio:contextual-entry', { detail: { eventType: 'contextual_entry_open', entryContext } }));
     if (onStartConversation) onStartConversation(question, entryContext);
     else void window.AkilioWidget?.startConversation(question, entryContext);
   };
