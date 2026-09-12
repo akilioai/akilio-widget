@@ -33,16 +33,27 @@ interface CachedWidgetToken {
   projectKey: string;
 }
 
-class AkilioHttpError extends Error {
+export class AkilioHttpError extends Error {
   status: number;
   payload: unknown;
+  retryAfterSeconds?: number;
 
-  constructor(message: string, status: number, payload: unknown) {
+  constructor(message: string, status: number, payload: unknown, retryAfterSeconds?: number) {
     super(message);
     this.name = 'AkilioHttpError';
     this.status = status;
     this.payload = payload;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
+}
+
+function getRetryAfterSeconds(response: Response): number | undefined {
+  const value = response.headers.get('Retry-After');
+  if (!value) return undefined;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) return Math.ceil(seconds);
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? undefined : Math.max(0, Math.ceil((date - Date.now()) / 1000));
 }
 
 function joinUrl(baseUrl: string, path: string): string {
@@ -63,7 +74,7 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
       payload?.error ||
       payload?.message ||
       `Request failed with status ${response.status}`;
-    throw new AkilioHttpError(message, response.status, payload);
+    throw new AkilioHttpError(message, response.status, payload, response.status === 429 ? getRetryAfterSeconds(response) : undefined);
   }
   return payload as T;
 }

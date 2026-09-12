@@ -23,7 +23,7 @@ import {
   useLocalMessages,
   useLocalString,
 } from './hooks/storage';
-import { AkilioClient } from './lib/client';
+import { AkilioClient, AkilioHttpError } from './lib/client';
 import { resolveCopy } from './lib/copy';
 import widgetCss from './styles.css?inline';
 import {
@@ -306,6 +306,7 @@ function AkilioWidgetContent({
     useState<AkilioProjectConfig | null>(safeJsonParse<AkilioProjectConfig | null>(localStorage.getItem(projectConfigStorageKey), null));
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
   const [streamActivity, setStreamActivity] = useState({
     stage: '',
     message: '',
@@ -767,6 +768,15 @@ function AkilioWidgetContent({
       }
       if (loading)
         throw publicApiError('BUSY', 'An answer is already in progress');
+      if (Date.now() < rateLimitedUntil) {
+        throw publicApiError(
+          'BUSY',
+          copy.rateLimited.replace(
+            '{seconds}',
+            String(Math.max(1, Math.ceil((rateLimitedUntil - Date.now()) / 1000)) )
+          )
+        );
+      }
       if (effectiveRequireConsent && !consentGranted) {
         throw publicApiError('INVALID_QUESTION', 'Privacy consent is required');
       }
@@ -869,12 +879,19 @@ function AkilioWidgetContent({
         if (!publicStateRef.current.open) setAnswerReady(true);
         return response;
       } catch (error) {
+        const retryAfter =
+          error instanceof AkilioHttpError && error.status === 429
+            ? Math.max(1, error.retryAfterSeconds || 1)
+            : null;
+        if (retryAfter) setRateLimitedUntil(Date.now() + retryAfter * 1000);
         const err =
           error instanceof Error ? error : new Error(copy.requestFailed);
         const errorMessage: AkilioChatMessage = {
           id: createMessageId(),
           role: 'assistant',
-          content: err.message || copy.requestFailed,
+          content: retryAfter
+            ? copy.rateLimited.replace('{seconds}', String(retryAfter))
+            : err.message || copy.requestFailed,
           createdAt: nowIso(),
           error: true,
         };
@@ -907,6 +924,7 @@ function AkilioWidgetContent({
       conversationId,
       contextId,
       copy.requestFailed,
+      copy.rateLimited,
       effectiveRequireConsent,
       effectiveAssistantMode,
       externalUserId,
@@ -915,6 +933,7 @@ function AkilioWidgetContent({
       onError,
       onMessage,
       pageContext,
+      rateLimitedUntil,
       playResponseSound,
       prepareResponseSound,
       productArea,

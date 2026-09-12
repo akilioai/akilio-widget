@@ -567,6 +567,7 @@ export interface AkilioCopyOverrides {
   unavailable?: string;
   inStock?: string;
   outOfStock?: string;
+  rateLimited?: string;
   productDetails?: string;
   productVariants?: string;
   productSpecifications?: string;
