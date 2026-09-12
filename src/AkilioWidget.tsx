@@ -538,9 +538,23 @@ function AkilioWidgetContent({
         if (persistOpenState) setStoredOpen(value ? 'true' : '');
       }
       onOpenChange?.(value);
-      if (changed) dispatchAkilioEvent(value ? 'open' : 'close');
+      if (changed) {
+        dispatchAkilioEvent(value ? 'open' : 'close');
+        const page = getCurrentPageContext(pageContext);
+        void client
+          .sendWidgetEvent(projectKey, widgetSubject, {
+            event_id: createMessageId(),
+            event_type: value ? 'widget_opened' : 'widget_closed',
+            metadata: {
+              page_url: page.url,
+              surface: activeEntryContext?.origin.surface || 'widget_launcher',
+              trigger: activeEntryContext?.origin.trigger || 'manual_open',
+            },
+          })
+          .catch(() => undefined);
+      }
     },
-    [controlledOpen, inline, onOpenChange, persistOpenState, setStoredOpen]
+    [activeEntryContext?.origin.surface, activeEntryContext?.origin.trigger, client, controlledOpen, inline, onOpenChange, pageContext, persistOpenState, projectKey, setStoredOpen, widgetSubject]
   );
   const launcherControls = useMemo(
     () => ({
@@ -862,6 +876,21 @@ function AkilioWidgetContent({
       );
       if (entryContextOverride && normalizedEntryContext)
         setStoredEntryContext(JSON.stringify(normalizedEntryContext));
+      if (entryContextOverride && normalizedEntryContext)
+        void client
+          .sendWidgetEvent(projectKey, widgetSubject, {
+            event_id: createMessageId(),
+            event_type: 'contextual_entry_question_submitted',
+            metadata: {
+              surface: normalizedEntryContext.origin.surface,
+              trigger: normalizedEntryContext.origin.trigger,
+              page_url: normalizedEntryContext.page?.url,
+              section_id: normalizedEntryContext.page?.section?.id,
+              subject_type: normalizedEntryContext.subject?.type,
+              subject_id: normalizedEntryContext.subject?.id,
+            },
+          })
+          .catch(() => undefined);
       const userMessage: AkilioChatMessage = {
         id: createMessageId(),
         role: 'user',
@@ -1691,9 +1720,20 @@ function AkilioWidgetContent({
           });
         }}
         onProductClick={handleProductClick}
-        onSuggestion={(suggestion) =>
-          void submit(suggestion).catch(() => undefined)
-        }
+        onSuggestion={(suggestion) => {
+          const page = getCurrentPageContext(pageContext);
+          void client.sendWidgetEvent(projectKey, widgetSubject, {
+            event_id: createMessageId(),
+            event_type: 'suggestion_clicked',
+            metadata: {
+              suggestion_source: 'assistant_follow_up',
+              page_url: page.url,
+              surface: activeEntryContext?.origin.surface || 'widget_launcher',
+              trigger: activeEntryContext?.origin.trigger || 'manual_open',
+            },
+          }).catch(() => undefined);
+          void submit(suggestion).catch(() => undefined);
+        }}
         intentActions={intentActions}
         onIntentAction={(intent, label) =>
           void submit(label, intent).catch(() => undefined)

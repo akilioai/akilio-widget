@@ -154,6 +154,16 @@ export interface AkilioEntryContext {
   };
   metadata?: { referrer?: string; campaign?: string; experiment?: string };
 }
+export type AkilioWidgetAnalyticsEventType =
+  | 'contextual_entry_question_submitted'
+  | 'widget_opened'
+  | 'widget_closed'
+  | 'suggestion_clicked';
+export interface AkilioWidgetAnalyticsEvent {
+  event_id: string;
+  event_type: AkilioWidgetAnalyticsEventType;
+  metadata: Record<string, string | undefined>;
+}
 
 export interface AkilioInlineDecisionSubject {
   type: 'product' | 'product_variant' | 'plan' | 'workspace_offering';

@@ -14,6 +14,7 @@ import type {
   AkilioFeedbackRating,
   AkilioMode,
   AkilioProjectConfig,
+  AkilioWidgetAnalyticsEvent,
   AkilioWidgetTokenResponse,
 } from '../types';
 import { detectIntegration } from './detector';
@@ -436,6 +437,19 @@ export class AkilioClient {
       subject,
       `/capabilities/customer-service/${encodeURIComponent(toolId)}/`,
       { method: 'POST', body: JSON.stringify({ payload }) }
+    );
+  }
+
+  sendWidgetEvent(
+    projectKey: string,
+    subject: string | undefined,
+    event: AkilioWidgetAnalyticsEvent
+  ): Promise<void> {
+    return this.authenticatedRequest<void>(
+      projectKey,
+      subject,
+      '/widget/events/',
+      { method: 'POST', body: JSON.stringify(event) }
     );
   }
 
