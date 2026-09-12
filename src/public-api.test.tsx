@@ -45,6 +45,7 @@ function installFetch(
     streamStatus?: number;
     widgetPolicy?: AkilioWidgetPolicy;
     capabilities?: AkilioProjectConfig['capabilities'];
+    starterQuestions?: string[];
     finalOverrides?: Record<string, unknown>;
   } = {}
 ) {
@@ -66,7 +67,7 @@ function installFetch(
           slug: 'akilio',
           title: 'Ask Akilio',
           placeholder: 'Ask a question',
-          starter_questions: [],
+          starter_questions: options.starterQuestions || [],
           theme_config: {},
           default_language: 'en',
           supported_languages: ['en'],
@@ -74,9 +75,22 @@ function installFetch(
           capabilities: options.capabilities,
         });
       }
-      if (url.endsWith('/capabilities/')) return json([{ id: 'contact', code: 'start_contact_request', executable: true, requires_confirmation: false, input_schema: {} }]);
+      if (url.endsWith('/capabilities/'))
+        return json([
+          {
+            id: 'contact',
+            code: 'start_contact_request',
+            executable: true,
+            requires_confirmation: false,
+            input_schema: {},
+          },
+        ]);
       if (url.includes('/widget-token/'))
-        return json({ token: 'secret-token', expires_in: 300, continuation_token: 'test-continuation' });
+        return json({
+          token: 'secret-token',
+          expires_in: 300,
+          continuation_token: 'test-continuation',
+        });
       if (url.includes('/chat/stream/')) {
         if (options.streamStatus)
           return json({ detail: 'Unavailable' }, options.streamStatus);
@@ -151,21 +165,65 @@ afterEach(() => {
 
 describe('Akilio public API', () => {
   it('renders business branding with required attribution and a custom launcher', async () => {
-    installFetch({ widgetPolicy: { available: true, assistant_mode: 'knowledge', commerce_enabled: false, branding: 'akilio_required' } });
-    const props = { apiBaseUrl: 'https://api.example.test', projectKey: 'public-key', styleIsolation: 'scoped' as const, enableTour: false, agentName: 'Alex', welcomeMessage: 'Welcome to Acme', starterPrompts: ['Help me choose'], theme: { logo_url: 'https://example.test/acme.png', brand_name: 'Acme', primary_color: '#123456' } };
-    const view = render(<AkilioWidget {...props} launcher={({ openChat }) => <button onClick={openChat}>Open Acme</button>} />);
-    await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
+    installFetch({
+      starterQuestions: ['Question from configuration'],
+      widgetPolicy: {
+        available: true,
+        assistant_mode: 'knowledge',
+        commerce_enabled: false,
+        branding: 'akilio_required',
+      },
+    });
+    const props = {
+      apiBaseUrl: 'https://api.example.test',
+      projectKey: 'public-key',
+      styleIsolation: 'scoped' as const,
+      enableTour: false,
+      agentName: 'Alex',
+      welcomeMessage: 'Welcome to Acme',
+      starterPrompts: ['Help me choose'],
+      theme: {
+        logo_url: 'https://example.test/acme.png',
+        brand_name: 'Acme',
+        primary_color: '#123456',
+      },
+    };
+    const view = render(
+      <AkilioWidget
+        {...props}
+        launcher={({ openChat }) => (
+          <button onClick={openChat}>Open Acme</button>
+        )}
+      />
+    );
+    await waitFor(() =>
+      expect(window.AkilioWidget?.getState().ready).toBe(true)
+    );
     expect(view.container.querySelector('.akilio-launcher')).toBeNull();
     fireEvent.click(view.getByText('Open Acme'));
     expect(window.AkilioWidget?.getState().open).toBe(true);
-    expect(view.container.querySelector('.akilio-header-title')?.textContent).toBe('Alex');
-    expect(view.container.querySelector('.akilio-empty p')?.textContent).toBe('Welcome to Acme');
-    expect(view.container.querySelector('.akilio-logo img')?.getAttribute('src')).toBe('https://example.test/acme.png');
-    expect(view.container.querySelector('.akilio-powered-by')?.textContent).toContain('Powered by Akilio');
-    expect(view.container.querySelector<HTMLElement>('.akilio-root')?.style.getPropertyValue('--akilio-primary')).toBe('#123456');
-    expect(view.getByText('Help me choose')).toBeTruthy();
+    expect(
+      view.container.querySelector('.akilio-header-title')?.textContent
+    ).toBe('Alex');
+    expect(view.container.querySelector('.akilio-empty p')?.textContent).toBe(
+      'Welcome to Acme'
+    );
+    expect(
+      view.container.querySelector('.akilio-logo img')?.getAttribute('src')
+    ).toBe('https://example.test/acme.png');
+    expect(
+      view.container.querySelector('.akilio-powered-by')?.textContent
+    ).toContain('Powered by Akilio');
+    expect(
+      view.container
+        .querySelector<HTMLElement>('.akilio-root')
+        ?.style.getPropertyValue('--akilio-primary')
+    ).toBe('#123456');
+    expect(view.getByText('Question from configuration')).toBeTruthy();
     await act(() => window.AkilioWidget!.ask('Hello'));
-    expect(view.container.querySelector('.akilio-bubble-meta img')).not.toBeNull();
+    expect(
+      view.container.querySelector('.akilio-bubble-meta img')
+    ).not.toBeNull();
   });
 
   it('updates custom language copy and direction when locale changes', async () => {
@@ -173,14 +231,36 @@ describe('Akilio public API', () => {
     const translations = {
       zz: { direction: 'rtl' as const, messages: { submit: 'Custom send' } },
     };
-    const props = { projectKey: 'public-key', apiBaseUrl: 'https://api.example.test', styleIsolation: 'scoped' as const, enableTour: false, translations };
+    const props = {
+      projectKey: 'public-key',
+      apiBaseUrl: 'https://api.example.test',
+      styleIsolation: 'scoped' as const,
+      enableTour: false,
+      translations,
+    };
     const view = render(<AkilioWidget {...props} locale='zz' />);
-    await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
-    expect(view.container.querySelector('.akilio-root')?.getAttribute('dir')).toBe('rtl');
-    expect(view.container.querySelector('.akilio-composer-submit')?.getAttribute('title')).toBe('Custom send');
+    await waitFor(() =>
+      expect(window.AkilioWidget?.getState().ready).toBe(true)
+    );
+    expect(
+      view.container.querySelector('.akilio-root')?.getAttribute('dir')
+    ).toBe('rtl');
+    expect(
+      view.container
+        .querySelector('.akilio-composer-submit')
+        ?.getAttribute('title')
+    ).toBe('Custom send');
     view.rerender(<AkilioWidget {...props} locale='fr-CA' />);
-    await waitFor(() => expect(view.container.querySelector('.akilio-composer-submit')?.getAttribute('title')).toBe('Envoyer'));
-    expect(view.container.querySelector('.akilio-root')?.getAttribute('dir')).toBe('ltr');
+    await waitFor(() =>
+      expect(
+        view.container
+          .querySelector('.akilio-composer-submit')
+          ?.getAttribute('title')
+      ).toBe('Envoyer')
+    );
+    expect(
+      view.container.querySelector('.akilio-root')?.getAttribute('dir')
+    ).toBe('ltr');
   });
 
   it('types visibly without submitting and manual edits cancel typing', async () => {
@@ -473,6 +553,11 @@ describe('Akilio public API', () => {
       return element!;
     });
 
+    expect(action.closest('.akilio-composer')).not.toBeNull();
+    expect(
+      view.container.querySelector('.akilio-empty [data-akilio-intent]')
+    ).toBeNull();
+
     fireEvent.click(action);
 
     await waitFor(() => {
@@ -485,6 +570,78 @@ describe('Akilio public API', () => {
       );
       expect(body.intent).toBe('summarize_page');
       expect(body.entry_context.page.url).toBeTruthy();
+    });
+    expect(
+      view.container.querySelector('[data-akilio-intent="summarize_page"]')
+    ).toBeNull();
+  });
+
+  it('only displays quick actions while the chat is empty', async () => {
+    installFetch({
+      capabilities: {
+        chat: {
+          intents_schema_version: '1',
+          default_intent: 'answer',
+          intents: [
+            {
+              code: 'summarize_page',
+              enabled: true,
+              requirements: ['page.url'],
+              surfaces: ['widget'],
+            },
+          ],
+        },
+      },
+    });
+    const view = await mountWidget();
+    await waitFor(() =>
+      expect(
+        view.container.querySelector('[data-akilio-intent="summarize_page"]')
+      ).not.toBeNull()
+    );
+    await act(() => window.AkilioWidget!.ask('A regular question'));
+    expect(
+      view.container.querySelector('[data-akilio-intent="summarize_page"]')
+    ).toBeNull();
+  });
+
+  it('uses starter questions returned by the public configuration in the empty state', async () => {
+    installFetch({
+      starterQuestions: ['Compare plans', 'Talk to sales'],
+    });
+    const view = await mountWidget();
+    await waitFor(() => {
+      const suggestions = [
+        ...view.container.querySelectorAll(
+          '.akilio-empty .akilio-suggestions button'
+        ),
+      ].map((button) => button.textContent);
+      expect(suggestions).toEqual(['Compare plans', 'Talk to sales']);
+    });
+  });
+
+  it('gives public configuration starter questions priority over host prompts', async () => {
+    installFetch({
+      starterQuestions: ['Question from configuration'],
+    });
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+        starterPrompts={['Prompt from host']}
+      />
+    );
+    await waitFor(() => {
+      const suggestions = [
+        ...view.container.querySelectorAll(
+          '.akilio-empty .akilio-suggestions button'
+        ),
+      ].map((button) => button.textContent);
+      expect(suggestions).toEqual(['Question from configuration']);
     });
   });
 
@@ -767,7 +924,14 @@ describe('Akilio public API', () => {
   });
 
   it('shows, persists, and manually replays a white-label coachmark without Akilio marks', async () => {
-    installFetch({ widgetPolicy: { available: true, assistant_mode: 'knowledge', commerce_enabled: false, branding: 'white_label' } });
+    installFetch({
+      widgetPolicy: {
+        available: true,
+        assistant_mode: 'knowledge',
+        commerce_enabled: false,
+        branding: 'white_label',
+      },
+    });
     const renderCoachmark = () =>
       render(
         <AkilioWidget
@@ -789,7 +953,9 @@ describe('Akilio public API', () => {
         firstView.container.querySelector('.akilio-coachmark')
       ).not.toBeNull()
     );
-    expect(firstView.container.querySelector('.akilio-coachmark [role="img"]')).toBeNull();
+    expect(
+      firstView.container.querySelector('.akilio-coachmark [role="img"]')
+    ).toBeNull();
     fireEvent.click(
       firstView.container.querySelector('.akilio-coachmark-close')!
     );

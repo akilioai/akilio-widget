@@ -1,5 +1,4 @@
 import type { AkilioResolvedCopy } from '../lib/copy';
-import type { AkilioChatIntent } from '../types';
 import { BrandLogo } from './BrandLogo';
 
 function EmptyState({
@@ -8,17 +7,20 @@ function EmptyState({
   widgetAvailable,
   showBranding,
   primaryColor,
-  intentActions = [],
-  onIntentAction,
+  starterQuestions,
 }: {
   copy: AkilioResolvedCopy;
   onSuggestion: (suggestion: string) => void;
   widgetAvailable: boolean;
   showBranding: boolean;
   primaryColor?: string;
-  intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
-  onIntentAction: (intent: AkilioChatIntent, label: string) => void;
+  /** Server-provided questions are authoritative once configuration is loaded. */
+  starterQuestions?: string[];
 }) {
+  const suggestions = Array.isArray(starterQuestions)
+    ? starterQuestions
+    : copy.suggestions;
+
   return (
     <div className='akilio-empty'>
       <div className='akilio-empty-icon'>
@@ -32,24 +34,13 @@ function EmptyState({
       <p>{widgetAvailable ? copy.emptyState : copy.widgetUnavailable}</p>
       <div className='akilio-suggestions'>
         {widgetAvailable &&
-          copy.suggestions.slice(0, 4).map((suggestion) => (
+          suggestions.slice(0, 4).map((suggestion) => (
             <button
               key={suggestion}
               type='button'
               onClick={() => onSuggestion(suggestion)}
             >
               {suggestion}
-            </button>
-          ))}
-        {widgetAvailable &&
-          intentActions.map((action) => (
-            <button
-              key={action.intent}
-              type='button'
-              data-akilio-intent={action.intent}
-              onClick={() => onIntentAction(action.intent, action.label)}
-            >
-              {action.label}
             </button>
           ))}
       </div>

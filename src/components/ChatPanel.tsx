@@ -60,6 +60,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onSuggestion,
       intentActions,
       onIntentAction,
+      starterQuestions,
       primaryColor,
       slug,
     } = props;
@@ -185,8 +186,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               widgetAvailable={widgetAvailable}
               showBranding={showBranding}
               primaryColor={primaryColor}
-              intentActions={intentActions}
-              onIntentAction={onIntentAction}
+              starterQuestions={starterQuestions}
             />
           ) : (
             <MessageList
@@ -284,6 +284,15 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               : undefined
           }
           slug={slug}
+          intentActions={
+            widgetAvailable &&
+            !loading &&
+            messages.length === 0 &&
+            !streamingMessage
+              ? intentActions
+              : []
+          }
+          onIntentAction={onIntentAction}
         />
       </aside>
     );

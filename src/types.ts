@@ -744,7 +744,10 @@ export type IntegrationType =
 export interface AkilioLanguagePack {
   direction: 'ltr' | 'rtl';
   messages: Required<AkilioCopyOverrides> & { suggestions: string[] };
-  whiteLabel: Pick<Required<AkilioCopyOverrides>, 'launcher' | 'title' | 'configFailed'>;
+  whiteLabel: Pick<
+    Required<AkilioCopyOverrides>,
+    'launcher' | 'title' | 'configFailed'
+  >;
 }
 /** Partial dictionaries inherit missing strings from their parent locale, then English. */
 export interface AkilioLanguagePackOverrides {
@@ -881,6 +884,8 @@ export interface ChatPanelProps {
     submission: string
   ) => Promise<void>;
   onSuggestion: (suggestion: string) => void;
+  /** Questions returned by the public configuration endpoint. */
+  starterQuestions?: string[];
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
   onIntentAction: (intent: AkilioChatIntent, label: string) => void;
   onProductClick: (

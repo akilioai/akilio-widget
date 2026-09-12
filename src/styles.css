@@ -1339,6 +1339,87 @@
   backdrop-filter: blur(16px);
 }
 
+.akilio-intent-actions {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 8px;
+  scrollbar-width: none;
+}
+
+.akilio-intent-actions::-webkit-scrollbar {
+  display: none;
+}
+
+.akilio-intent-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 28%, #d4d4d8);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--akilio-primary) 7%, #fff);
+  color: color-mix(in srgb, var(--akilio-primary) 82%, #18181b);
+  cursor: pointer;
+  padding: 7px 11px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.akilio-intent-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.akilio-intent-action:hover:not(:disabled) {
+  border-color: var(--akilio-primary);
+  background: color-mix(in srgb, var(--akilio-primary) 14%, #fff);
+  transform: translateY(-1px);
+}
+
+.akilio-intent-action:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--akilio-primary) 25%, transparent);
+  outline-offset: 2px;
+}
+
+.akilio-intent-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.akilio-root[data-akilio-color-mode='dark'] .akilio-intent-action {
+  border-color: color-mix(in srgb, var(--akilio-primary) 42%, #3f3f46);
+  background: color-mix(in srgb, var(--akilio-primary) 18%, #18181b);
+  color: color-mix(in srgb, var(--akilio-primary) 48%, #fafafa);
+}
+
+.akilio-root[data-akilio-color-mode='dark']
+  .akilio-intent-action:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--akilio-primary) 72%, #a1a1aa);
+  background: color-mix(in srgb, var(--akilio-primary) 28%, #18181b);
+}
+
+@media (prefers-color-scheme: dark) {
+  .akilio-root[data-akilio-color-mode='system'] .akilio-intent-action {
+    border-color: color-mix(in srgb, var(--akilio-primary) 42%, #3f3f46);
+    background: color-mix(in srgb, var(--akilio-primary) 18%, #18181b);
+    color: color-mix(in srgb, var(--akilio-primary) 48%, #fafafa);
+  }
+
+  .akilio-root[data-akilio-color-mode='system']
+    .akilio-intent-action:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--akilio-primary) 72%, #a1a1aa);
+    background: color-mix(in srgb, var(--akilio-primary) 28%, #18181b);
+  }
+}
+
 .akilio-composer-box {
   display: flex;
   align-items: flex-end;
@@ -3041,16 +3122,29 @@
 }
 
 /* Avoid mobile focus zoom and keep translated input aligned naturally. */
-.akilio-composer textarea { text-align: start; }
+.akilio-composer textarea {
+  text-align: start;
+}
 @media (max-width: 640px) {
-  .akilio-root input, .akilio-root textarea, .akilio-root select {
+  .akilio-root input,
+  .akilio-root textarea,
+  .akilio-root select {
     font-size: 16px;
   }
-  .akilio-header-actions button, .akilio-composer-submit {
+  .akilio-header-actions button,
+  .akilio-composer-submit {
     min-width: 44px;
     min-height: 44px;
   }
 }
 
-.akilio-business-logo { display: block; object-fit: contain; flex-shrink: 0; max-width: 100%; }
-.akilio-launcher .akilio-business-logo { width: 30px !important; height: 30px !important; }
+.akilio-business-logo {
+  display: block;
+  object-fit: contain;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+.akilio-launcher .akilio-business-logo {
+  width: 30px !important;
+  height: 30px !important;
+}

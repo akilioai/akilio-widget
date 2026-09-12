@@ -8,8 +8,8 @@ import {
   useState,
 } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
-import type { AkilioChatResponse } from '../types';
-import { SendIcon } from './Icons';
+import type { AkilioChatIntent, AkilioChatResponse } from '../types';
+import { SendIcon, SparklesIcon } from './Icons';
 
 export interface ComposerHandle {
   getDraft(): string;
@@ -32,6 +32,8 @@ interface ComposerProps {
   disabledMessage?: string;
   showPoweredBy?: boolean;
   slug?: string;
+  intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
+  onIntentAction?: (intent: AkilioChatIntent, label: string) => void;
 }
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
@@ -45,6 +47,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     disabledMessage,
     showPoweredBy,
     slug,
+    intentActions = [],
+    onIntentAction,
   },
   ref
 ) {
@@ -116,6 +120,23 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
 
   return (
     <form onSubmit={submit} className='akilio-composer'>
+      {intentActions.length > 0 && (
+        <div className='akilio-intent-actions' aria-label='Suggested actions'>
+          {intentActions.map((action) => (
+            <button
+              key={action.intent}
+              type='button'
+              className='akilio-intent-action'
+              data-akilio-intent={action.intent}
+              disabled={loading || disabled}
+              onClick={() => onIntentAction?.(action.intent, action.label)}
+            >
+              <SparklesIcon />
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div className='akilio-composer-box'>
         <textarea
           ref={inputRef}

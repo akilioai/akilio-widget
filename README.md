@@ -212,12 +212,14 @@ preferences.
 ## Capability-driven chat actions
 
 The widget reads `capabilities.chat` from the public project configuration. An
-enabled `summarize_page` intent that supports the `widget` surface is shown as
-an explicit “Summarize this page” action when its `page.url` requirement is
-available. Selecting it sends `intent: "summarize_page"` and the current page
-context to the chat endpoint. Unsupported, disabled, wrong-surface, or
-unmet-requirement actions are not displayed. Older API responses without the
-capability catalog retain the previous suggestion behavior.
+enabled `summarize_page` intent that supports the `widget` surface is shown in
+an action tray immediately above the composer when its `page.url` requirement
+is available. Selecting it sends `intent: "summarize_page"` and the current
+page context to the chat endpoint. Unsupported, disabled, wrong-surface, or
+unmet-requirement actions are not displayed. The action tray remains available
+throughout the conversation and is temporarily hidden while a response streams.
+Older API responses without the capability catalog retain the previous
+suggestion behavior.
 
 An enabled `contact` intent adds a “Contact the team” action. Contact responses
 can display validated `email`, `phone`, and `form` links from `contact_options`.
@@ -653,7 +655,11 @@ const translations = {
   },
 } satisfies AkilioTranslations;
 
-<AkilioWidget projectKey='your-project-key' locale='es-MX' translations={translations} />;
+<AkilioWidget
+  projectKey='your-project-key'
+  locale='es-MX'
+  translations={translations}
+/>;
 ```
 
 The same dictionary works with `window.Akilio.mount({ projectKey: 'your-project-key',
@@ -703,24 +709,26 @@ Name priority: `copy.title`, `agentName`, host `theme.brand_name`, server
 uses `copy.emptyState`, `welcomeMessage`, server `welcome_message`, then language
 defaults. The welcome message appears before the first conversation message.
 
-Starter prompts use `starterPrompts`, server `starter_questions`, then language
-suggestions. An explicit empty array hides starter prompts. Up to four are shown;
-server-advertised capability actions remain independent of starter prompts.
+Before configuration arrives, starter prompts use `starterPrompts` and then
+language suggestions. Once available, `starter_questions` from the public
+configuration endpoint is authoritative, including an explicit empty array that
+hides prompts. Up to four are shown; server-advertised capability actions remain
+independent of starter prompts.
 
 Standalone embeds accept the same options via `Akilio.mount()` or these attributes:
 
 ```html
 <script
-  src='https://your-cdn.example/widget/loader.js'
+  src="https://your-cdn.example/widget/loader.js"
   data-akilio-widget
-  data-project-key='your-project-key'
-  data-agent-name='Alex'
-  data-brand-name='Acme'
-  data-logo-url='https://example.com/logo.png'
-  data-welcome-message='Welcome to Acme. How can I help?'
+  data-project-key="your-project-key"
+  data-agent-name="Alex"
+  data-brand-name="Acme"
+  data-logo-url="https://example.com/logo.png"
+  data-welcome-message="Welcome to Acme. How can I help?"
   data-starter-prompts='["Explore our services", "Contact the team"]'
   data-theme='{"primary_color":"#123456"}'
-  data-launcher-position='bottom-left'
+  data-launcher-position="bottom-left"
 ></script>
 ```
 

@@ -21,11 +21,11 @@ import { useResponseSound } from './hooks/response-sound';
 import { useIsDesktop } from './hooks/responsive';
 import {
   MAX_AKILIO_HISTORY_MESSAGES,
-  safeJsonParse,
   readLocalValue,
-  writeLocalValue,
+  safeJsonParse,
   useLocalMessages,
   useLocalString,
+  writeLocalValue,
 } from './hooks/storage';
 import { AkilioClient, AkilioHttpError } from './lib/client';
 import { resolveCopy } from './lib/copy';
@@ -514,8 +514,32 @@ function AkilioWidgetContent({
   const effectiveColorMode: 'light' | 'dark' =
     selectedColorMode === 'system' ? systemColorMode : selectedColorMode;
   const copy = useMemo(
-    () => resolveCopy({ locale, translations, agentName, welcomeMessage, starterPrompts, brandName: theme?.brand_name, projectConfig, overrides: copyOverrides, hideBranding: projectConfig?.widget_policy?.branding === 'white_label' || (projectConfig?.widget_policy?.branding !== 'akilio_required' && !showAkilioBranding) }),
-    [copyOverrides, locale, translations, projectConfig, showAkilioBranding, agentName, welcomeMessage, starterPrompts, theme?.brand_name]
+    () =>
+      resolveCopy({
+        locale,
+        translations,
+        agentName,
+        welcomeMessage,
+        starterPrompts,
+        brandName: theme?.brand_name,
+        projectConfig,
+        overrides: copyOverrides,
+        hideBranding:
+          projectConfig?.widget_policy?.branding === 'white_label' ||
+          (projectConfig?.widget_policy?.branding !== 'akilio_required' &&
+            !showAkilioBranding),
+      }),
+    [
+      copyOverrides,
+      locale,
+      translations,
+      projectConfig,
+      showAkilioBranding,
+      agentName,
+      welcomeMessage,
+      starterPrompts,
+      theme?.brand_name,
+    ]
   );
   const widgetPolicy = projectConfig?.widget_policy;
   const widgetAvailable = widgetPolicy?.available !== false;
@@ -572,7 +596,9 @@ function AkilioWidgetContent({
           .sendWidgetEvent(projectKey, widgetSubject, {
             event_id: createMessageId(),
             event_type: value ? 'widget_opened' : 'widget_closed',
-            entry_context: analyticsEntryContext(activeEntryContext || normalizeEntryContext(undefined, page)),
+            entry_context: analyticsEntryContext(
+              activeEntryContext || normalizeEntryContext(undefined, page)
+            ),
             metadata: {
               // page_url: page.url,
               // surface: activeEntryContext?.origin.surface || 'widget_launcher',
@@ -582,7 +608,19 @@ function AkilioWidgetContent({
           .catch(() => undefined);
       }
     },
-    [activeEntryContext?.origin.surface, activeEntryContext?.origin.trigger, client, controlledOpen, inline, onOpenChange, pageContext, persistOpenState, projectKey, setStoredOpen, widgetSubject]
+    [
+      activeEntryContext?.origin.surface,
+      activeEntryContext?.origin.trigger,
+      client,
+      controlledOpen,
+      inline,
+      onOpenChange,
+      pageContext,
+      persistOpenState,
+      projectKey,
+      setStoredOpen,
+      widgetSubject,
+    ]
   );
   const launcherControls = useMemo(
     () => ({
@@ -725,10 +763,7 @@ function AkilioWidgetContent({
       .getProjectConfig(projectKey)
       .then((config) => {
         if (!cancelled) {
-          writeLocalValue(
-            projectConfigStorageKey,
-            JSON.stringify(config)
-          );
+          writeLocalValue(projectConfigStorageKey, JSON.stringify(config));
           setProjectConfig(config);
           setConfigError(null);
         }
@@ -752,20 +787,28 @@ function AkilioWidgetContent({
 
   useEffect(() => {
     const record = (event: Event) => {
-      const detail = (event as CustomEvent<{ eventType: import('./types').AkilioWidgetAnalyticsEventType; entryContext: AkilioEntryContext }>).detail;
+      const detail = (
+        event as CustomEvent<{
+          eventType: import('./types').AkilioWidgetAnalyticsEventType;
+          entryContext: AkilioEntryContext;
+        }>
+      ).detail;
       if (!detail) return;
-      void client.sendWidgetEvent(projectKey, widgetSubject, {
-        event_id: createMessageId(), event_type: detail.eventType,
-        entry_context: analyticsEntryContext(detail.entryContext),
-        metadata: {
-          // surface: detail.entryContext.origin.surface,
-          // trigger: detail.entryContext.origin.trigger,
-          // page_url: detail.entryContext.page?.url,
-          // section_id: detail.entryContext.page?.section?.id,
-          // subject_type: detail.entryContext.subject?.type,
-          // subject_id: detail.entryContext.subject?.id
-        },
-      }).catch(() => undefined);
+      void client
+        .sendWidgetEvent(projectKey, widgetSubject, {
+          event_id: createMessageId(),
+          event_type: detail.eventType,
+          entry_context: analyticsEntryContext(detail.entryContext),
+          metadata: {
+            // surface: detail.entryContext.origin.surface,
+            // trigger: detail.entryContext.origin.trigger,
+            // page_url: detail.entryContext.page?.url,
+            // section_id: detail.entryContext.page?.section?.id,
+            // subject_type: detail.entryContext.subject?.type,
+            // subject_id: detail.entryContext.subject?.id
+          },
+        })
+        .catch(() => undefined);
     };
     window.addEventListener('akilio:contextual-entry', record);
     return () => window.removeEventListener('akilio:contextual-entry', record);
@@ -1624,179 +1667,193 @@ function AkilioWidgetContent({
     (!effectiveRequireConsent || consentGranted);
 
   return (
-    <BrandingContext.Provider value={{ logoUrl: theme?.logo_url ?? projectConfig?.theme_config?.logo_url, name: copy.title }}>
-    <div
-      ref={setWidgetRoot}
-      className={clsx('akilio-root', className)}
-      lang={locale}
-      dir={resolveLanguagePack(locale, translations).direction}
-      style={styleVars as CSSProperties}
-      data-akilio-mode={
-        inline
-          ? 'inline'
-          : floatingPopup
-            ? 'floating'
-            : desktopPanel
-              ? 'side-panel'
-              : 'drawer'
-      }
-      data-akilio-color-mode={effectiveColorMode}
-      data-akilio-launcher-position={launcherPosition}
-      data-akilio-launcher-experience={effectiveLauncherExperience}
-      data-akilio-open={panelOpen ? 'true' : 'false'}
+    <BrandingContext.Provider
+      value={{
+        logoUrl: theme?.logo_url ?? projectConfig?.theme_config?.logo_url,
+        name: copy.title,
+      }}
     >
-      {showContextualPrompt && (
-        <ContextualPrompt
-          placeholder={
-            contextualPromptOptions?.placeholder || copy.contextualPlaceholder
-          }
-          dismissLabel={copy.contextualDismiss}
-          dismissible={contextualPromptOptions?.dismissible !== false}
-          onDismiss={() => setContextualPromptDismissed(true)}
-          onSubmit={submitContextualQuestion}
-        />
-      )}
-      {!inline && launcher === 'default' && (
-        <>
-          {coachmarkVisible && (
-            <LauncherCoachmark
-              title={copy.tourTitle}
-              message={copy.tourMessage}
-              actionLabel={copy.tourAction}
-              dismissLabel={copy.tourDismiss}
-              onDismiss={dismissCoachmark}
-              onOpen={openFromCoachmark}
-              primaryColor={styleVars['--akilio-primary'] || undefined}
-              showBranding={displayAkilioBranding}
-            />
-          )}
-          <Launcher
-            label={launcherExpanded ? launcherTypedLabel : launcherLabel}
-            accessibleLabel={launcherLabel}
-            onClick={() => {
-              dismissCoachmark();
-              setLauncherExpanded(false);
-              setAnswerReady(false);
-              setLauncherDiscovery('seen');
-              launcherControls.toggleChat();
-            }}
-            showBranding={displayAkilioBranding}
-            primaryColor={styleVars['--akilio-primary'] || undefined}
-            open={panelOpen}
-            controlsId={panelId}
-            experience={effectiveLauncherExperience}
-            expanded={launcherExpanded}
-            answerReady={answerReady}
-            typing={launcherTyping}
+      <div
+        ref={setWidgetRoot}
+        className={clsx('akilio-root', className)}
+        lang={locale}
+        dir={resolveLanguagePack(locale, translations).direction}
+        style={styleVars as CSSProperties}
+        data-akilio-mode={
+          inline
+            ? 'inline'
+            : floatingPopup
+              ? 'floating'
+              : desktopPanel
+                ? 'side-panel'
+                : 'drawer'
+        }
+        data-akilio-color-mode={effectiveColorMode}
+        data-akilio-launcher-position={launcherPosition}
+        data-akilio-launcher-experience={effectiveLauncherExperience}
+        data-akilio-open={panelOpen ? 'true' : 'false'}
+      >
+        {showContextualPrompt && (
+          <ContextualPrompt
+            placeholder={
+              contextualPromptOptions?.placeholder || copy.contextualPlaceholder
+            }
+            dismissLabel={copy.contextualDismiss}
+            dismissible={contextualPromptOptions?.dismissible !== false}
+            onDismiss={() => setContextualPromptDismissed(true)}
+            onSubmit={submitContextualQuestion}
           />
-        </>
-      )}
-      {!inline && typeof launcher === 'function' && launcher(launcherControls)}
-      {drawerPanel && panelOpen && (
-        <button
-          type='button'
-          className='akilio-overlay'
-          aria-label={copy.close}
-          onClick={() => setOpen(false)}
+        )}
+        {!inline && launcher === 'default' && (
+          <>
+            {coachmarkVisible && (
+              <LauncherCoachmark
+                title={copy.tourTitle}
+                message={copy.tourMessage}
+                actionLabel={copy.tourAction}
+                dismissLabel={copy.tourDismiss}
+                onDismiss={dismissCoachmark}
+                onOpen={openFromCoachmark}
+                primaryColor={styleVars['--akilio-primary'] || undefined}
+                showBranding={displayAkilioBranding}
+              />
+            )}
+            <Launcher
+              label={launcherExpanded ? launcherTypedLabel : launcherLabel}
+              accessibleLabel={launcherLabel}
+              onClick={() => {
+                dismissCoachmark();
+                setLauncherExpanded(false);
+                setAnswerReady(false);
+                setLauncherDiscovery('seen');
+                launcherControls.toggleChat();
+              }}
+              showBranding={displayAkilioBranding}
+              primaryColor={styleVars['--akilio-primary'] || undefined}
+              open={panelOpen}
+              controlsId={panelId}
+              experience={effectiveLauncherExperience}
+              expanded={launcherExpanded}
+              answerReady={answerReady}
+              typing={launcherTyping}
+            />
+          </>
+        )}
+        {!inline &&
+          typeof launcher === 'function' &&
+          launcher(launcherControls)}
+        {drawerPanel && panelOpen && (
+          <button
+            type='button'
+            className='akilio-overlay'
+            aria-label={copy.close}
+            onClick={() => setOpen(false)}
+          />
+        )}
+        <ChatPanel
+          ref={chatPanelRef}
+          panelId={panelId}
+          open={panelOpen}
+          isDesktop={desktopPanel}
+          inline={inline}
+          colorMode={effectiveColorMode}
+          allowColorModeToggle={allowColorModeToggle}
+          widgetAvailable={widgetAvailable}
+          showBranding={displayAkilioBranding}
+          businessLogo={
+            theme?.logo_url ?? projectConfig?.theme_config?.logo_url
+          }
+          showPoweredBy={showPoweredBy}
+          locale={locale}
+          copy={{
+            ...copy,
+            description: configError
+              ? `${copy.description} ${copy.configFailed}: ${configError}`
+              : copy.description,
+          }}
+          messages={displayedMessages}
+          feedbackPending={feedbackPending}
+          streamingMessage={streamingMessage}
+          loading={loading}
+          loadingLabel={
+            streamActivity.message ||
+            (() => {
+              const stage = streamActivity.stage.toLowerCase();
+              if (stage.includes('retriev') || stage.includes('search'))
+                return copy.searching;
+              if (stage.includes('ground') || stage.includes('source'))
+                return copy.reviewingSources;
+              if (
+                stage.includes('valid') ||
+                stage.includes('check') ||
+                stage.includes('safety')
+              )
+                return copy.checkingAnswer;
+              if (
+                stage.includes('answer') ||
+                stage.includes('generat') ||
+                stage.includes('prepar')
+              )
+                return copy.preparingAnswer;
+              return copy.loading;
+            })()
+          }
+          consentDecision={consentDecision}
+          consentGranted={consentGranted}
+          requireConsent={effectiveRequireConsent}
+          privacyNotice={effectivePrivacyNotice}
+          privacyNoticeUrl={effectivePrivacyUrl}
+          onConsentDecision={setConsentDecision}
+          onClose={() => setOpen(false)}
+          onToggleColorMode={toggleColorMode}
+          onClear={clearHistory}
+          onSubmit={submit}
+          onDraftChange={handleDraftChange}
+          onFeedback={sendFeedback}
+          starterQuestions={projectConfig?.starter_questions}
+          contactRequestCapability={
+            directContactCapability
+              ? projectConfig?.capabilities?.chat?.contact_request
+              : undefined
+          }
+          onContactRequest={sendContactRequest}
+          onConfirmHumanRequest={confirmHumanRequest}
+          onClarificationSubmit={async (message, values, submission) => {
+            if (!message.backendMessageId)
+              throw new Error('Missing source message');
+            await submit(submission, undefined, undefined, false, {
+              source_message_id: message.backendMessageId,
+              values,
+            });
+          }}
+          onProductClick={handleProductClick}
+          onSuggestion={(suggestion) => {
+            const page = getCurrentPageContext(pageContext);
+            void client
+              .sendWidgetEvent(projectKey, widgetSubject, {
+                event_id: createMessageId(),
+                event_type: 'suggestion_clicked',
+                entry_context: analyticsEntryContext(
+                  activeEntryContext || normalizeEntryContext(undefined, page)
+                ),
+                metadata: {
+                  // suggestion_source: 'assistant_follow_up',
+                  // page_url: page.url,
+                  // surface: activeEntryContext?.origin.surface || 'widget_launcher',
+                  // trigger: activeEntryContext?.origin.trigger || 'manual_open',
+                },
+              })
+              .catch(() => undefined);
+            void submit(suggestion).catch(() => undefined);
+          }}
+          intentActions={intentActions}
+          onIntentAction={(intent, label) =>
+            void submit(label, intent).catch(() => undefined)
+          }
+          primaryColor={styleVars['--akilio-primary'] || undefined}
+          slug={projectConfig?.slug}
         />
-      )}
-      <ChatPanel
-        ref={chatPanelRef}
-        panelId={panelId}
-        open={panelOpen}
-        isDesktop={desktopPanel}
-        inline={inline}
-        colorMode={effectiveColorMode}
-        allowColorModeToggle={allowColorModeToggle}
-        widgetAvailable={widgetAvailable}
-        showBranding={displayAkilioBranding}
-        businessLogo={theme?.logo_url ?? projectConfig?.theme_config?.logo_url}
-        showPoweredBy={showPoweredBy}
-        locale={locale}
-        copy={{
-          ...copy,
-          description: configError
-            ? `${copy.description} ${copy.configFailed}: ${configError}`
-            : copy.description,
-        }}
-        messages={displayedMessages}
-        feedbackPending={feedbackPending}
-        streamingMessage={streamingMessage}
-        loading={loading}
-        loadingLabel={
-          streamActivity.message ||
-          (() => {
-            const stage = streamActivity.stage.toLowerCase();
-            if (stage.includes('retriev') || stage.includes('search'))
-              return copy.searching;
-            if (stage.includes('ground') || stage.includes('source'))
-              return copy.reviewingSources;
-            if (
-              stage.includes('valid') ||
-              stage.includes('check') ||
-              stage.includes('safety')
-            )
-              return copy.checkingAnswer;
-            if (
-              stage.includes('answer') ||
-              stage.includes('generat') ||
-              stage.includes('prepar')
-            )
-              return copy.preparingAnswer;
-            return copy.loading;
-          })()
-        }
-        consentDecision={consentDecision}
-        consentGranted={consentGranted}
-        requireConsent={effectiveRequireConsent}
-        privacyNotice={effectivePrivacyNotice}
-        privacyNoticeUrl={effectivePrivacyUrl}
-        onConsentDecision={setConsentDecision}
-        onClose={() => setOpen(false)}
-        onToggleColorMode={toggleColorMode}
-        onClear={clearHistory}
-        onSubmit={submit}
-        onDraftChange={handleDraftChange}
-        onFeedback={sendFeedback}
-        contactRequestCapability={
-          directContactCapability
-            ? projectConfig?.capabilities?.chat?.contact_request
-            : undefined
-        }
-        onContactRequest={sendContactRequest}
-        onConfirmHumanRequest={confirmHumanRequest}
-        onClarificationSubmit={async (message, values, submission) => {
-          if (!message.backendMessageId)
-            throw new Error('Missing source message');
-          await submit(submission, undefined, undefined, false, {
-            source_message_id: message.backendMessageId,
-            values,
-          });
-        }}
-        onProductClick={handleProductClick}
-        onSuggestion={(suggestion) => {
-          const page = getCurrentPageContext(pageContext);
-          void client.sendWidgetEvent(projectKey, widgetSubject, {
-            event_id: createMessageId(),
-            event_type: 'suggestion_clicked',
-            entry_context: analyticsEntryContext(activeEntryContext || normalizeEntryContext(undefined, page)),
-            metadata: {
-              // suggestion_source: 'assistant_follow_up',
-              // page_url: page.url,
-              // surface: activeEntryContext?.origin.surface || 'widget_launcher',
-              // trigger: activeEntryContext?.origin.trigger || 'manual_open',
-            },
-          }).catch(() => undefined);
-          void submit(suggestion).catch(() => undefined);
-        }}
-        intentActions={intentActions}
-        onIntentAction={(intent, label) =>
-          void submit(label, intent).catch(() => undefined)
-        }
-        primaryColor={styleVars['--akilio-primary'] || undefined}
-        slug={projectConfig?.slug}
-      />
-    </div>
+      </div>
     </BrandingContext.Provider>
   );
 }
