@@ -1084,6 +1084,7 @@ function AkilioWidgetContent({
           if (publicStateRef.current.busy)
             throw publicApiError('BUSY', 'An answer is already in progress');
           clearHistory();
+          client.forgetAnonymousIdentity(projectKey);
           publicStateRef.current.conversationId = null;
           requirePanel().clearDraft();
           setStreamingMessage(null);
@@ -1111,7 +1112,7 @@ function AkilioWidgetContent({
       cancelTyping();
       if (window.AkilioWidget === api) delete window.AkilioWidget;
     };
-  }, [cancelTyping, clearHistory, setOpen]);
+  }, [cancelTyping, clearHistory, client, projectKey, setOpen]);
 
   const handleProductClick = useCallback(
     async (

@@ -157,6 +157,8 @@ export class AkilioClient {
 
   private clearAnonymousIdentity(projectKey: string): void {
     this.clearWidgetToken();
+    this.widgetTokenPromise = null;
+    this.widgetTokenPromiseKey = null;
     writeContinuation(continuationStorageKey(this.apiBaseUrl, projectKey), null);
   }
 
@@ -165,30 +167,21 @@ export class AkilioClient {
   ): Promise<CachedWidgetToken> {
     const continuationKey = continuationStorageKey(this.apiBaseUrl, projectKey);
     const continuation = readContinuation(continuationKey);
-    let response: AkilioWidgetTokenResponse;
-    try {
-      response = await this.publicRequest<AkilioWidgetTokenResponse>(
-        `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
-        {
-          method: 'POST',
-          body: JSON.stringify(
-            continuation
-              ? { continuation_token: continuation }
-              : { anonymous: true }
-          ),
-        }
-      );
-    } catch (error) {
-      if (!(error instanceof AkilioHttpError) || error.status !== 401 || !continuation)
-        throw error;
-      writeContinuation(continuationKey, null);
-      response = await this.publicRequest<AkilioWidgetTokenResponse>(
-        `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
-        { method: 'POST', body: JSON.stringify({ anonymous: true }) }
-      );
+    const response = await this.publicRequest<AkilioWidgetTokenResponse>(
+      `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
+      {
+        method: 'POST',
+        body: JSON.stringify(
+          continuation
+            ? { continuation_token: continuation }
+            : { anonymous: true }
+        ),
+      }
+    );
+    if (!response.continuation_token) {
+      throw new Error('Anonymous session continuation credential is missing');
     }
-    if (response.continuation_token)
-      writeContinuation(continuationKey, response.continuation_token);
+    writeContinuation(continuationKey, response.continuation_token);
     const expiresIn = Math.max(1, Number(response.expires_in) || 1);
     const token: CachedWidgetToken = {
       token: response.token,
