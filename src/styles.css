@@ -2347,6 +2347,18 @@
   cursor: wait;
   opacity: 0.55;
 }
+.akilio-human-handoff-form {
+  margin-top: 12px;
+}
+.akilio-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .akilio-contact-success,
 .akilio-contact-error {

@@ -629,4 +629,15 @@ export class AkilioClient {
       }
     );
   }
+
+  sendHumanHandoff(
+    projectKey: string,
+    subject: string | undefined,
+    request: AkilioContactRequest
+  ): Promise<AkilioContactRequestResponse> {
+    return this.authenticatedRequest(projectKey, subject, '/chat/handoffs/', {
+      method: 'POST',
+      body: JSON.stringify({ workspace_key: projectKey, ...request }),
+    });
+  }
 }

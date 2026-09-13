@@ -128,6 +128,21 @@ function installFetch(
           201
         );
       }
+      if (url.includes('/chat/handoffs/')) {
+        return json(
+          {
+            id: 'contact-request-2',
+            status: 'open',
+            created_at: new Date().toISOString(),
+            handoff: {
+              id: 'handoff-2',
+              status: 'queued',
+              created_at: new Date().toISOString(),
+            },
+          },
+          201
+        );
+      }
       throw new Error(`Unexpected request: ${url}`);
     }
   );
@@ -790,8 +805,8 @@ describe('Akilio public API', () => {
     });
   });
 
-  it('opens the configured contact flow when chat resolves contact_request', async () => {
-    installFetch({
+  it('opens and submits the handoff form when chat resolves human_request', async () => {
+    const { fetchMock } = installFetch({
       capabilities: {
         chat: {
           intents_schema_version: '2',
@@ -810,11 +825,30 @@ describe('Akilio public API', () => {
       finalOverrides: {
         intent_decision: {
           schema_version: '1.0',
-          intent_id: 'contact_request',
+          intent_id: 'human_request',
           confidence: 1,
           source: 'rule',
         },
-        actions: [],
+        actions: [
+          {
+            type: 'start_human_handoff',
+            label: 'Speak with the team',
+            prompt: 'Leave your contact details.',
+            endpoint: 'handoffs/',
+            method: 'POST',
+            requires_confirmation: true,
+            confirmation_mode: 'form_consent',
+            fields: ['message'],
+            quick_actions: [
+              {
+                type: 'form',
+                label: 'Open contact form',
+                value: '',
+                url: 'https://example.test/contact',
+              },
+            ],
+          },
+        ],
       },
     });
     const view = await mountWidget();
@@ -825,11 +859,100 @@ describe('Akilio public API', () => {
       const button = view.container.querySelector<HTMLButtonElement>(
         '.akilio-contact-start'
       );
-      expect(button?.textContent).toContain('Contact the team');
+      expect(button?.textContent).toContain('Speak with the team');
       return button!;
     });
     fireEvent.click(start);
-    expect(view.container.querySelector('.akilio-contact-form')).not.toBeNull();
+    const form = view.container.querySelector<HTMLFormElement>(
+      '.akilio-contact-form'
+    );
+    expect(form).not.toBeNull();
+    fireEvent.change(form!.querySelector('textarea[name="message"]')!, {
+      target: { value: 'Please call me.' },
+    });
+    fireEvent.submit(form!);
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.some(([request]) =>
+          String(request).includes('/chat/handoffs/')
+        )
+      ).toBe(true)
+    );
+  });
+
+  it('submits a confirmed human request directly to the handoff endpoint', async () => {
+    const { fetchMock } = installFetch({
+      finalOverrides: {
+        agent_tool: {
+          tool_id: 'request-human',
+          action: 'confirm_human_request',
+          payload: { question: 'I would like to speak with someone.' },
+        },
+      },
+    });
+    const view = await mountWidget();
+
+    await act(() => window.AkilioWidget!.ask('Please connect me to a person'));
+    fireEvent.click(
+      await waitFor(() => {
+        const button = view.container.querySelector<HTMLButtonElement>(
+          '.akilio-human-confirmation-confirm'
+        );
+        expect(button).not.toBeNull();
+        return button!;
+      })
+    );
+    await waitFor(() =>
+      expect(
+        view.container.querySelector('.akilio-human-handoff-form')
+      ).not.toBeNull()
+    );
+    fireEvent.change(
+      view.container.querySelector(
+        '.akilio-human-handoff-form input[name="name"]'
+      )!,
+      { target: { value: 'Jane Doe' } }
+    );
+    fireEvent.change(
+      view.container.querySelector(
+        '.akilio-human-handoff-form input[name="email"]'
+      )!,
+      { target: { value: 'jane@example.test' } }
+    );
+    fireEvent.click(
+      view.container.querySelector<HTMLInputElement>(
+        '.akilio-human-handoff-form .akilio-contact-consent input'
+      )!
+    );
+    fireEvent.click(
+      view.container.querySelector<HTMLButtonElement>(
+        '.akilio-human-handoff-form .akilio-contact-submit'
+      )!
+    );
+
+    await waitFor(() => {
+      const handoffCall = fetchMock.mock.calls.find(([request]) =>
+        String(request).includes('/chat/handoffs/')
+      );
+      expect(handoffCall).toBeDefined();
+      expect(
+        fetchMock.mock.calls.some(([request]) =>
+          String(request).includes('/capabilities/confirmations/')
+        )
+      ).toBe(false);
+      expect(
+        JSON.parse(String((handoffCall?.[1] as RequestInit).body))
+      ).toMatchObject({
+        workspace_key: 'public-key',
+        conversation_id: 'conversation-1',
+        source_message_id: 'message-1',
+        name: 'Jane Doe',
+        email: 'jane@example.test',
+        preferred_contact_method: 'either',
+        message: 'I would like to speak with someone.',
+        consent_given: true,
+      });
+    });
   });
 
   it('places shadow overlay modes in a maximum-z viewport host', async () => {

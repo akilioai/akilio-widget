@@ -8,6 +8,7 @@ import type {
   AkilioContactRequestCapability,
   AkilioContactRequestResponse,
   AkilioFeedbackRating,
+  AkilioPreferredContactMethod,
   AkilioProduct,
   AkilioProductVariant,
   AkilioSource,
@@ -43,11 +44,13 @@ interface MessageBubbleProps {
   feedbackPending?: AkilioFeedbackRating;
   contactRequestCapability?: AkilioContactRequestCapability;
   onContactRequest?: (
-    request: AkilioContactRequest
+    request: AkilioContactRequest,
+    actionType: import('../types').AkilioCustomerActionType
   ) => Promise<AkilioContactRequestResponse>;
   onConfirmHumanRequest?: (
     message: AkilioChatMessage,
-    tool: AkilioAgentTool
+    tool: AkilioAgentTool,
+    request: AkilioContactRequest
   ) => Promise<void>;
   onClarificationSubmit?: (
     message: AkilioChatMessage,
@@ -77,6 +80,8 @@ export const MessageBubble = memo(function MessageBubble({
   const [humanRequestError, setHumanRequestError] = useState<string | null>(
     null
   );
+  const [humanHandoffFormOpen, setHumanHandoffFormOpen] = useState(false);
+  const [humanHandoffConsent, setHumanHandoffConsent] = useState(false);
   const humanRequestStorageKey = message.backendMessageId
     ? `akilio:human-request:${message.backendMessageId}:v1`
     : null;
@@ -204,12 +209,6 @@ export const MessageBubble = memo(function MessageBubble({
 
         {humanRequest && onConfirmHumanRequest && !humanRequestDismissed && (
           <section className='akilio-human-confirmation' aria-live='polite'>
-            <div className='akilio-human-confirmation-icon' aria-hidden='true'>
-              <BrandLogo
-                showAkilio={showBranding}
-                primaryColor={primaryColor}
-              />
-            </div>
             <div className='akilio-human-confirmation-content'>
               <strong>
                 {humanRequestConfirmed
@@ -231,21 +230,15 @@ export const MessageBubble = memo(function MessageBubble({
                   {humanRequestError}
                 </p>
               )}
-              {!humanRequestConfirmed && (
+              {!humanRequestConfirmed && !humanHandoffFormOpen && (
                 <div className='akilio-human-confirmation-actions'>
                   <button
                     type='button'
                     className='akilio-human-confirmation-confirm'
                     disabled={confirmingHumanRequest}
                     onClick={() => {
-                      setConfirmingHumanRequest(true);
                       setHumanRequestError(null);
-                      onConfirmHumanRequest(message, humanRequest)
-                        .then(() => setHumanRequestState('confirmed'))
-                        .catch(() =>
-                          setHumanRequestError(copy.humanRequestFailed)
-                        )
-                        .finally(() => setConfirmingHumanRequest(false));
+                      setHumanHandoffFormOpen(true);
                     }}
                   >
                     {confirmingHumanRequest
@@ -261,6 +254,107 @@ export const MessageBubble = memo(function MessageBubble({
                     {copy.humanRequestCancel}
                   </button>
                 </div>
+              )}
+              {!humanRequestConfirmed && humanHandoffFormOpen && (
+                <form
+                  className='akilio-contact-form akilio-human-handoff-form'
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const data = new FormData(event.currentTarget);
+                    setConfirmingHumanRequest(true);
+                    setHumanRequestError(null);
+                    onConfirmHumanRequest(message, humanRequest, {
+                      conversation_id: message.conversationId || '',
+                      source_message_id: message.backendMessageId || '',
+                      name: String(data.get('name') || ''),
+                      email: String(data.get('email') || ''),
+                      phone: String(data.get('phone') || ''),
+                      preferred_contact_method: String(
+                        data.get('preferred_contact_method') || 'either'
+                      ) as AkilioPreferredContactMethod,
+                      preferred_contact_time: String(
+                        data.get('preferred_contact_time') || ''
+                      ),
+                      message: String(data.get('message') || ''),
+                      consent_given: humanHandoffConsent,
+                      website: String(data.get('website') || ''),
+                    })
+                      .then(() => setHumanRequestState('confirmed'))
+                      .catch(() =>
+                        setHumanRequestError(copy.humanRequestFailed)
+                      )
+                      .finally(() => setConfirmingHumanRequest(false));
+                  }}
+                >
+                  <label className='akilio-contact-field akilio-contact-name'>
+                    <span>{copy.contactName}</span>
+                    <input name='name' autoComplete='name' />
+                  </label>
+                  <label className='akilio-contact-field akilio-contact-email'>
+                    <span>{copy.contactEmail}</span>
+                    <input name='email' type='email' autoComplete='email' />
+                  </label>
+                  <label className='akilio-contact-field akilio-contact-phone'>
+                    <span>{copy.contactPhone}</span>
+                    <input name='phone' type='tel' autoComplete='tel' />
+                  </label>
+                  <label className='akilio-contact-field akilio-contact-method'>
+                    <span>{copy.contactMethod}</span>
+                    <select
+                      name='preferred_contact_method'
+                      defaultValue='either'
+                    >
+                      <option value='email'>{copy.contactMethodEmail}</option>
+                      <option value='phone'>{copy.contactMethodPhone}</option>
+                      <option value='either'>{copy.contactMethodEither}</option>
+                    </select>
+                  </label>
+                  <label className='akilio-contact-field akilio-contact-time'>
+                    <span>{copy.contactTime}</span>
+                    <input name='preferred_contact_time' />
+                  </label>
+                  <label className='akilio-contact-field akilio-contact-message'>
+                    <span>{copy.contactMessage}</span>
+                    <textarea
+                      name='message'
+                      rows={3}
+                      required
+                      maxLength={4000}
+                      defaultValue={
+                        typeof humanRequest.payload?.question === 'string'
+                          ? humanRequest.payload.question
+                          : ''
+                      }
+                    />
+                  </label>
+                  <input
+                    className='akilio-honeypot'
+                    name='website'
+                    tabIndex={-1}
+                    autoComplete='off'
+                    aria-hidden='true'
+                  />
+                  <label className='akilio-contact-consent'>
+                    <input
+                      type='checkbox'
+                      checked={humanHandoffConsent}
+                      onChange={(event) =>
+                        setHumanHandoffConsent(event.target.checked)
+                      }
+                      required
+                    />
+                    <span>{copy.contactConsent}</span>
+                  </label>
+                  <button
+                    type='submit'
+                    className='akilio-contact-submit'
+                    disabled={confirmingHumanRequest || !humanHandoffConsent}
+                  >
+                    {confirmingHumanRequest
+                      ? copy.humanRequestSending
+                      : copy.humanRequestConfirm}
+                  </button>
+                </form>
               )}
             </div>
           </section>

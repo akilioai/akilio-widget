@@ -8,6 +8,7 @@ import type {
   AkilioContactRequest,
   AkilioContactRequestCapability,
   AkilioContactRequestResponse,
+  AkilioCustomerActionType,
   AkilioHumanHandoffStatus,
   AkilioPreferredContactMethod,
   AkilioQuickActionType,
@@ -27,14 +28,17 @@ function QuickActionIcon({ type }: { type: AkilioQuickActionType }) {
   return <FormIcon />;
 }
 
+type StoredContactRequestStatus = AkilioHumanHandoffStatus | 'accepted';
+
 function storedHandoffStatus(
   value: string | null
-): AkilioHumanHandoffStatus | null {
+): StoredContactRequestStatus | null {
   return value === 'queued' ||
     value === 'delivering' ||
     value === 'delivered' ||
     value === 'failed' ||
-    value === 'cancelled'
+    value === 'cancelled' ||
+    value === 'accepted'
     ? value
     : null;
 }
@@ -49,15 +53,19 @@ export function ContactActions({
   capability?: AkilioContactRequestCapability;
   copy: AkilioResolvedCopy;
   onSubmit?: (
-    request: AkilioContactRequest
+    request: AkilioContactRequest,
+    actionType: AkilioCustomerActionType
   ) => Promise<AkilioContactRequestResponse>;
 }) {
   const action = message.actions?.find(
-    (candidate) => candidate.type === 'start_contact_request'
+    (candidate) =>
+      candidate.type === 'start_contact_request' ||
+      candidate.type === 'start_human_handoff'
   );
 
   const contactRequested =
-    message.intentDecision?.intent_id === 'contact_request';
+    message.intentDecision?.intent_id === 'contact_request' ||
+    message.intentDecision?.intent_id === 'human_request';
 
   const fields = useMemo(
     () =>
@@ -79,7 +87,7 @@ export function ContactActions({
       ? `akilio:contact-request:${message.conversationId}:${message.backendMessageId}:v1`
       : null;
   const [handoffStatus, setHandoffStatus] =
-    useState<AkilioHumanHandoffStatus | null>(() => {
+    useState<StoredContactRequestStatus | null>(() => {
       if (!contactRequestStorageKey || typeof window === 'undefined')
         return null;
       try {
@@ -110,22 +118,32 @@ export function ContactActions({
     setSending(true);
     setFailed(false);
     try {
-      const response = await onSubmit({
-        conversation_id: message.conversationId,
-        source_message_id: message.backendMessageId,
-        name: String(data.get('name') || ''),
-        email: String(data.get('email') || ''),
-        phone: String(data.get('phone') || ''),
-        preferred_contact_method: String(
-          data.get('preferred_contact_method') || 'either'
-        ) as AkilioPreferredContactMethod,
-        preferred_contact_time: String(
-          data.get('preferred_contact_time') || ''
-        ),
-        message: String(data.get('message') || ''),
-        consent_given: capability?.consent_required ? consent : true,
-      });
-      setHandoffStatus(response.handoff.status);
+      const response = await onSubmit(
+        {
+          conversation_id: message.conversationId,
+          source_message_id: message.backendMessageId,
+          name: String(data.get('name') || ''),
+          email: String(data.get('email') || ''),
+          phone: String(data.get('phone') || ''),
+          preferred_contact_method: String(
+            data.get('preferred_contact_method') || 'either'
+          ) as AkilioPreferredContactMethod,
+          preferred_contact_time: String(
+            data.get('preferred_contact_time') || ''
+          ),
+          message: String(data.get('message') || ''),
+          consent_given: capability?.consent_required ? consent : true,
+        },
+        action?.type ||
+          (message.intentDecision?.intent_id === 'human_request'
+            ? 'start_human_handoff'
+            : 'start_contact_request')
+      );
+      // The documented response includes `handoff`, but a successful contact
+      // request is still complete while older backend deployments omit it.
+      setHandoffStatus(
+        storedHandoffStatus(response.handoff?.status || null) || 'accepted'
+      );
       setExpanded(false);
     } catch {
       setFailed(true);

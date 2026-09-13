@@ -1509,11 +1509,16 @@ function AkilioWidgetContent({
   );
 
   const sendContactRequest = useCallback(
-    async (request: AkilioContactRequest) => {
+    async (
+      request: AkilioContactRequest,
+      actionType: AkilioCustomerAction['type']
+    ) => {
       if (!projectConfig?.capabilities?.chat?.contact_request?.enabled) {
         throw new Error(copy.contactFailed);
       }
-      return client.sendContactRequest(projectKey, widgetSubject, request);
+      return actionType === 'start_human_handoff'
+        ? client.sendHumanHandoff(projectKey, widgetSubject, request)
+        : client.sendContactRequest(projectKey, widgetSubject, request);
     },
     [
       client,
@@ -1526,36 +1531,25 @@ function AkilioWidgetContent({
 
   const confirmHumanRequest = useCallback(
     async (
-      _message: AkilioChatMessage,
-      tool: import('./types').AkilioAgentTool
+      message: AkilioChatMessage,
+      tool: import('./types').AkilioAgentTool,
+      request: AkilioContactRequest
     ) => {
       if (tool.action !== 'confirm_human_request' || !tool.payload)
-        throw new Error('The human-help request is unavailable');
-      const capability = discoveredCapabilities.find(
-        (item) => item.id === tool.tool_id && item.executable !== false
-      );
-      if (
-        !capability ||
-        !payloadMatchesSchema(capability.input_schema, tool.payload)
-      )
         throw new Error('The human-help request is unavailable');
       const question = tool.payload.question;
       if (typeof question !== 'string' || !question.trim())
         throw new Error('The human-help request is invalid');
-      const confirmation = await client.createCapabilityConfirmation(
-        projectKey,
-        widgetSubject,
-        capability.id,
-        tool.payload
-      );
-      await client.confirmCapability(
-        projectKey,
-        widgetSubject,
-        confirmation.id
-      );
-      await submit(question, undefined, confirmation.id, true);
+      if (!message.conversationId || !message.backendMessageId)
+        throw new Error('The human-help request is unavailable');
+      await client.sendHumanHandoff(projectKey, widgetSubject, {
+        ...request,
+        conversation_id: message.conversationId,
+        source_message_id: message.backendMessageId,
+        message: request.message.trim() || question.trim(),
+      });
     },
-    [client, discoveredCapabilities, projectKey, submit, widgetSubject]
+    [client, projectKey, widgetSubject]
   );
 
   const intentActions = useMemo(() => {

@@ -330,13 +330,17 @@ export interface AkilioQuickActionOption {
   url: string;
 }
 
+export type AkilioCustomerActionType =
+  'start_contact_request' | 'start_human_handoff';
+
 export interface AkilioCustomerAction {
-  type: 'start_contact_request';
+  type: AkilioCustomerActionType;
   label: string;
   prompt: string;
   endpoint: string;
   method: string;
   requires_confirmation: boolean;
+  confirmation_mode?: 'form_consent' | string;
   fields: string[];
   quickActions?: AkilioQuickActionOption[];
 }
@@ -376,6 +380,7 @@ export interface AkilioContactRequest {
   preferred_contact_time?: string;
   message: string;
   consent_given: boolean;
+  website?: string;
 }
 
 export interface AkilioContactRequestResponse {
@@ -920,11 +925,13 @@ export interface ChatPanelProps {
   ) => void;
   contactRequestCapability?: AkilioContactRequestCapability;
   onContactRequest: (
-    request: AkilioContactRequest
+    request: AkilioContactRequest,
+    actionType: AkilioCustomerActionType
   ) => Promise<AkilioContactRequestResponse>;
   onConfirmHumanRequest: (
     message: AkilioChatMessage,
-    tool: AkilioAgentTool
+    tool: AkilioAgentTool,
+    request: AkilioContactRequest
   ) => Promise<void>;
   onClarificationSubmit: (
     message: AkilioChatMessage,
