@@ -32,11 +32,13 @@ import { resolveCopy } from './lib/copy';
 import { resolveLanguagePack } from './locales';
 import widgetCss from './styles.css?inline';
 import {
+  AkilioAgentTool,
   AkilioCapability,
   AkilioChatMessage,
   AkilioChatRequest,
   AkilioChatResponse,
   AkilioCommerceCapability,
+  AkilioCommercePublicResponse,
   AkilioContactOption,
   AkilioContactRequest,
   AkilioCustomerAction,
@@ -235,12 +237,9 @@ function mapBackendMessage(
     conversationId: response.conversation_id,
     confidence: response.confidence,
     sources: response.sources || [],
-    provider: response.provider,
-    model: response.model,
-    // costUsd: response.cost_usd,
-    commerce: commerceEnabled ? response.commerce || null : null,
+    commerce: commerceEnabled ? normalizeCommerce(response.commerce) : null,
     // A sensitive action cannot proceed while the server needs more context.
-    agentTool: clarification ? null : response.agent_tool || null,
+    agentTool: clarification ? null : normalizeAgentTool(response.agent_tool),
     clarification,
     suggestions: normalizeSuggestions(response.suggestions),
     contactOptions: Array.isArray(response.contact_options)
@@ -249,6 +248,35 @@ function mapBackendMessage(
     actions: Array.isArray(response.actions) ? response.actions : [],
     createdAt: nowIso(),
   };
+}
+
+function normalizeCommerce(
+  response: AkilioCommercePublicResponse | null | undefined
+): AkilioCommerceCapability | null {
+  if (
+    !response ||
+    (response.capability !== 'product_search' &&
+      response.capability !== 'product_recommendation') ||
+    !Array.isArray(response.products)
+  )
+    return null;
+  const products = response.products.filter((product) =>
+    Boolean(
+      product &&
+      typeof product.id === 'string' &&
+      typeof product.title === 'string' &&
+      Array.isArray(product.variants)
+    )
+  ) as unknown as AkilioProduct[];
+  return { capability: response.capability, products };
+}
+
+function normalizeAgentTool(
+  value: Record<string, unknown> | null | undefined
+): AkilioAgentTool | null {
+  return value && typeof value.tool_id === 'string'
+    ? (value as unknown as AkilioAgentTool)
+    : null;
 }
 
 function productFromToolResult(result: unknown): AkilioProduct | null {
@@ -1059,7 +1087,7 @@ function AkilioWidgetContent({
         setContextId(response.context_id || '');
         if (
           capabilityConfirmationId &&
-          !response.agent_tool?.result?.escalation_id
+          !normalizeAgentTool(response.agent_tool)?.result?.escalation_id
         ) {
           throw new Error('The human-help request was not completed');
         }

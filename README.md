@@ -565,6 +565,20 @@ When the chat API returns a `commerce` capability, the widget automatically disp
 
 Product links open in a new tab. The widget also sends an authenticated commerce event to `/api/v1/commerce/events/` using the response capability (`search` or `recommendation`).
 
+### `/chat/` response contract
+
+`AkilioChatResponse` follows the public OpenAPI `ChatResponse` schema. It
+supports documented conversation context, answer content, citations, commerce,
+suggestions, warnings, market resolution, grounding/refusal flags, escalation,
+contact options, customer actions, agent tools, and intent decisions. Commerce
+products are runtime-validated before they are rendered because the OpenAPI
+schema deliberately leaves those objects extensible.
+
+The documented response does not include top-level `images`, `rich_actions`,
+`forms`, or `cart` fields. The widget does not treat those fields as part of its
+public chat contract. Add them to the backend OpenAPI schema before introducing
+matching widget rendering.
+
 ## Assistant mode
 
 Use `assistantMode` to pass the optional `assistant_mode` routing hint to the chat endpoint:

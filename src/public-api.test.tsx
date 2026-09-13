@@ -29,7 +29,7 @@ function streamResponse(
   const body = [
     'event: status\ndata: {"stage":"retrieval_started"}\n\n',
     `event: answer.delta\ndata: ${JSON.stringify({ delta: answer })}\n\n`,
-    `event: final\ndata: ${JSON.stringify({ conversation_id: 'conversation-1', message_id: 'message-1', content: { markdown: answer }, sources: [], ...finalOverrides })}\n\n`,
+    `event: final\ndata: ${JSON.stringify({ conversation_id: 'conversation-1', context_id: 'context-1', context_relation: 'initial', context_changed: false, message_id: 'message-1', response_type: 'answer', content: { markdown: answer }, sources: [], ...finalOverrides })}\n\n`,
     'event: done\ndata: {"ok":true}\n\n',
   ].join('');
   return new Response(body, {
@@ -100,7 +100,11 @@ function installFetch(
       if (url.endsWith('/chat/')) {
         return json({
           conversation_id: 'sync-1',
+          context_id: 'context-1',
+          context_relation: 'initial',
+          context_changed: false,
           message_id: 'sync-message',
+          response_type: 'answer',
           content: { markdown: 'Fallback answer' },
           sources: [],
         });

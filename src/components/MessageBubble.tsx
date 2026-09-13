@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import { memo, useEffect, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
-import { BrandLogo } from './BrandLogo';
 import type {
   AkilioAgentTool,
   AkilioChatMessage,
@@ -13,6 +12,7 @@ import type {
   AkilioProductVariant,
   AkilioSource,
 } from '../types';
+import { BrandLogo } from './BrandLogo';
 import { ContactActions } from './ContactActions';
 import { ThumbsDownIcon, ThumbsUpIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
@@ -189,7 +189,11 @@ export const MessageBubble = memo(function MessageBubble({
       >
         {!isUser && !message.error && (
           <div className='akilio-bubble-meta'>
-            <BrandLogo showAkilio={showBranding} style={{ width: '20px', height: '20px' }} primaryColor={primaryColor} />
+            <BrandLogo
+              showAkilio={showBranding}
+              style={{ width: '20px', height: '20px' }}
+              primaryColor={primaryColor}
+            />
             {/*<SparklesIcon className='akilio-mini-icon' />*/}
             <span>{copy.title}</span>
             {/*{confidence && (*/}
@@ -201,7 +205,10 @@ export const MessageBubble = memo(function MessageBubble({
         {humanRequest && onConfirmHumanRequest && !humanRequestDismissed && (
           <section className='akilio-human-confirmation' aria-live='polite'>
             <div className='akilio-human-confirmation-icon' aria-hidden='true'>
-              <BrandLogo showAkilio={showBranding} primaryColor={primaryColor} />
+              <BrandLogo
+                showAkilio={showBranding}
+                primaryColor={primaryColor}
+              />
             </div>
             <div className='akilio-human-confirmation-content'>
               <strong>

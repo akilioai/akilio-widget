@@ -263,6 +263,13 @@ export interface AkilioCommerceCapability {
   display?: 'list' | 'detail';
 }
 
+/** OpenAPI `CommercePublicResponse`; its product/action payloads are extensible. */
+export interface AkilioCommercePublicResponse {
+  capability?: string;
+  products?: Record<string, unknown>[];
+  actions?: Record<string, unknown>[];
+}
+
 export interface AkilioCommerceEvent {
   event_type: AkilioCommerceEventType;
   product_id?: string | null;
@@ -331,6 +338,30 @@ export interface AkilioCustomerAction {
   method: string;
   requires_confirmation: boolean;
   fields: string[];
+}
+
+export type AkilioContextRelation =
+  'initial' | 'continuation' | 'new_topic' | 'explicit_reset';
+
+export interface AkilioMarketContext {
+  scope_type: string;
+  code?: string;
+  name?: string;
+  parent_code?: string;
+  source?: string;
+  confidence?: number;
+  approximate?: boolean;
+}
+
+export interface AkilioChatHumanEscalation {
+  id: string;
+  status?: string;
+  reason:
+    | 'customer_request'
+    | 'insufficient_evidence'
+    | 'sensitive_question'
+    | 'invalid_citation'
+    | 'policy_review';
 }
 
 export type AkilioPreferredContactMethod = 'email' | 'phone' | 'either';
@@ -468,28 +499,29 @@ export interface AkilioClarificationResponse {
 export interface AkilioChatResponse {
   schema_version?: string;
   conversation_id: string;
-  context_id?: string;
+  context_id: string;
+  context_relation: AkilioContextRelation;
+  context_changed: boolean;
   message_id: string;
-  response_type?: string;
+  response_type: string;
   /** Canonical response body. Use markdown for the rich widget surface. */
   content: Record<string, unknown>;
   /** @deprecated Compatibility field. The widget renders `content` instead. */
   answer?: string;
-  confidence?: string | number | null;
-  sources: AkilioSource[];
-  provider?: string;
-  model?: string;
-  cost_usd?: string;
-  commerce?: AkilioCommerceCapability | null;
+  confidence?: string;
+  sources?: AkilioSource[];
+  commerce?: AkilioCommercePublicResponse | null;
   suggestions?: string[];
   intent?: AkilioChatIntent;
+  warnings?: string[];
+  effective_market?: AkilioMarketContext | null;
+  grounded?: boolean;
+  refused?: boolean;
+  escalation?: AkilioChatHumanEscalation | null;
   contact_options?: AkilioContactOption[];
   actions?: AkilioCustomerAction[];
-  warnings?: string[];
-  assistant_mode?: string;
-  active_route?: string;
-  intent_decision?: AkilioIntentDecision | null;
-  agent_tool?: AkilioAgentTool | null;
+  agent_tool?: Record<string, unknown> | null;
+  intent_decision?: AkilioIntentDecision;
 }
 
 export type AkilioStreamEventName =
