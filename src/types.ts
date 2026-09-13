@@ -733,6 +733,9 @@ export interface AkilioCopyOverrides {
   tourAction?: string;
   tourDismiss?: string;
   summarizePage?: string;
+  proactiveSummaryTitle?: string;
+  proactiveSummaryMessage?: string;
+  proactiveSummaryDismiss?: string;
   privacyDefaultNotice?: string;
   switchToLightMode?: string;
   switchToDarkMode?: string;
@@ -775,6 +778,14 @@ export interface AkilioContextualPromptOptions {
   threshold?: number;
   placeholder?: string;
   dismissible?: boolean;
+}
+
+export interface AkilioProactiveSummaryOptions {
+  enabled?: boolean;
+  /** Score required to show the prompt. Defaults to 4. */
+  threshold?: number;
+  /** Change this value when page content changes and the prompt should reappear. */
+  version?: string;
 }
 
 export type IntegrationType =
@@ -850,6 +861,8 @@ export interface AkilioWidgetProps {
   launcherExperience?: AkilioLauncherExperience;
   /** Show a question prompt as the reader approaches the end of the page. */
   contextualPrompt?: boolean | AkilioContextualPromptOptions;
+  /** Offer a one-click page summary when the visitor shows meaningful reading intent. */
+  proactiveSummary?: boolean | AkilioProactiveSummaryOptions;
   persistOpenState?: boolean;
   /** Show a one-time, dependency-free coachmark beside the default launcher. */
   enableTour?: boolean;

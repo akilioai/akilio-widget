@@ -17,6 +17,7 @@ import { ContextualPrompt } from './components/ContextualPrompt';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
 import { useNearPageEnd } from './hooks/page-end';
+import { useProactiveSummaryScore } from './hooks/proactive-summary';
 import { useResponseSound } from './hooks/response-sound';
 import { useIsDesktop } from './hooks/responsive';
 import {
@@ -367,6 +368,7 @@ function AkilioWidgetContent({
   launcherPosition = 'bottom-right',
   launcherExperience = 'adaptive',
   contextualPrompt = false,
+  proactiveSummary = false,
   persistOpenState = true,
   enableTour = true,
   tourDelayMs = 3000,
@@ -520,6 +522,34 @@ function AkilioWidgetContent({
   );
   const [contextualPromptDismissed, setContextualPromptDismissed] =
     useState(false);
+  const proactiveSummaryOptions =
+    typeof proactiveSummary === 'boolean'
+      ? { enabled: proactiveSummary }
+      : proactiveSummary;
+  const summaryCapabilityEnabled = Boolean(
+    projectConfig?.capabilities?.chat?.intents.some(
+      (intent) =>
+        intent.code === 'summarize_page' &&
+        intent.enabled &&
+        intent.surfaces.includes('widget')
+    )
+  );
+  const proactiveSummaryScore = useProactiveSummaryScore(
+    Boolean(
+      proactiveSummaryOptions?.enabled && summaryCapabilityEnabled && !inline
+    )
+  );
+  const proactiveSummaryThreshold = Math.max(
+    1,
+    Number(proactiveSummaryOptions?.threshold ?? 4) || 4
+  );
+  const proactiveSummaryVersion = proactiveSummaryOptions?.version || 'v1';
+  const [proactiveSummarySeen, setProactiveSummarySeen] = useLocalString({
+    enabled: true,
+    key: `akilio:${projectKey}:proactive-summary:${encodeURIComponent(
+      typeof window === 'undefined' ? '' : window.location.pathname
+    )}:${proactiveSummaryVersion}`,
+  });
   const edgeDrawer =
     !inline && launcherPosition === 'right-middle' && isDesktop;
   // The vertical edge tab has its own established layout; retain it while the
@@ -1656,10 +1686,30 @@ function AkilioWidgetContent({
     [dismissCoachmark, setOpen, submit]
   );
 
+  const submitProactiveSummary = useCallback(async () => {
+    setProactiveSummarySeen('selected');
+    dismissCoachmark();
+    setOpen(true);
+    await submit(copy.summarizePage, 'summarize_page');
+  }, [
+    copy.summarizePage,
+    dismissCoachmark,
+    setOpen,
+    setProactiveSummarySeen,
+    submit,
+  ]);
+
   const showContextualPrompt =
     contextualPromptEnabled &&
     nearPageEnd &&
     !contextualPromptDismissed &&
+    !panelOpen &&
+    !loading &&
+    widgetAvailable &&
+    (!effectiveRequireConsent || consentGranted);
+  const showProactiveSummary =
+    proactiveSummaryScore >= proactiveSummaryThreshold &&
+    !proactiveSummarySeen &&
     !panelOpen &&
     !loading &&
     widgetAvailable &&
@@ -1692,6 +1742,18 @@ function AkilioWidgetContent({
         data-akilio-launcher-experience={effectiveLauncherExperience}
         data-akilio-open={panelOpen ? 'true' : 'false'}
       >
+        {showProactiveSummary && (
+          <LauncherCoachmark
+            title={copy.proactiveSummaryTitle}
+            message={copy.proactiveSummaryMessage}
+            actionLabel={copy.summarizePage}
+            dismissLabel={copy.proactiveSummaryDismiss}
+            onDismiss={() => setProactiveSummarySeen('dismissed')}
+            onOpen={() => void submitProactiveSummary().catch(() => undefined)}
+            primaryColor={styleVars['--akilio-primary'] || undefined}
+            showBranding={displayAkilioBranding}
+          />
+        )}
         {showContextualPrompt && (
           <ContextualPrompt
             placeholder={

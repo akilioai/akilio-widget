@@ -1103,6 +1103,74 @@ describe('Akilio public API', () => {
     });
   });
 
+  it('offers a page summary only after meaningful reading signals', async () => {
+    const article = document.createElement('article');
+    article.textContent = Array.from({ length: 950 }, () => 'summary').join(
+      ' '
+    );
+    for (let index = 0; index < 4; index += 1) {
+      article.append(document.createElement('h2'));
+    }
+    document.body.append(article);
+    Object.defineProperty(window, 'innerHeight', {
+      configurable: true,
+      value: 800,
+    });
+    Object.defineProperty(window, 'scrollY', {
+      configurable: true,
+      value: 900,
+    });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true,
+      value: 1600,
+    });
+    const { fetchMock } = installFetch({
+      capabilities: {
+        chat: {
+          intents_schema_version: '1',
+          default_intent: 'answer',
+          intents: [
+            {
+              code: 'summarize_page',
+              enabled: true,
+              requirements: ['page.url'],
+              surfaces: ['widget'],
+            },
+          ],
+        },
+      },
+    });
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        proactiveSummary
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+      />
+    );
+    fireEvent.scroll(window);
+    const action = await waitFor(() => {
+      const button = view.container.querySelector<HTMLButtonElement>(
+        '.akilio-coachmark-action'
+      );
+      expect(button?.textContent).toContain('Summarize this page');
+      return button!;
+    });
+    fireEvent.click(action);
+    await waitFor(() => {
+      const request = fetchMock.mock.calls.find(([url]) =>
+        String(url).includes('/chat/stream/')
+      );
+      expect(
+        JSON.parse(String((request?.[1] as RequestInit).body)).intent
+      ).toBe('summarize_page');
+    });
+    article.remove();
+  });
+
   it('shows, persists, and manually replays a white-label coachmark without Akilio marks', async () => {
     installFetch({
       widgetPolicy: {

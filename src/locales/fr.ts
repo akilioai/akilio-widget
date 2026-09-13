@@ -81,6 +81,10 @@ export const fr = {
     tourAction: 'Essayer',
     tourDismiss: 'Fermer cette aide',
     summarizePage: 'Résumer cette page',
+    proactiveSummaryTitle: 'Souhaitez-vous un résumé ?',
+    proactiveSummaryMessage:
+      'Vous avez passé un moment à lire cette page. Je peux vous la résumer.',
+    proactiveSummaryDismiss: 'Fermer la suggestion de résumé',
     privacyDefaultNotice:
       'Vos questions peuvent être enregistrées afin de fournir le service et améliorer sa qualité.',
     switchToLightMode: 'Passer au thème clair',

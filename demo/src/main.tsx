@@ -100,6 +100,7 @@ function App() {
         launcherPosition={'bottom-right'}
         launcherExperience={'adaptive'}
         showAkilioBranding={true}
+        proactiveSummary={{ enabled: true, threshold: 0, version: 'v1' }}
       />
     </main>
   );
