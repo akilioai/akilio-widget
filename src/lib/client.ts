@@ -625,7 +625,7 @@ export class AkilioClient {
       '/chat/contact-requests/',
       {
         method: 'POST',
-        body: JSON.stringify({ project_key: projectKey, ...request }),
+        body: JSON.stringify({ workspace_key: projectKey, ...request }),
       }
     );
   }

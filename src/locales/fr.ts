@@ -39,6 +39,11 @@ export const fr = {
     contactSubmit: 'Envoyer la demande',
     contactSending: 'Envoi de la demande...',
     contactSuccess: 'Votre demande a été envoyée.',
+    handoffQueued: 'Votre demande est en attente pour l’équipe.',
+    handoffDelivering: 'Votre demande est en cours d’envoi à l’équipe.',
+    handoffDelivered: 'Votre demande a été transmise à l’équipe.',
+    handoffFailed: 'Votre demande n’a pas pu être transmise. Réessayez.',
+    handoffCancelled: 'Votre demande a été annulée.',
     contactFailed: 'Impossible d’envoyer votre demande. Réessayez.',
     humanRequestTitle: 'Demander l’aide de l’équipe ? ',
     humanRequestDescription:

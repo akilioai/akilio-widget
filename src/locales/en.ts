@@ -39,6 +39,11 @@ export const en = {
     contactSubmit: 'Send request',
     contactSending: 'Sending request...',
     contactSuccess: 'Your request has been sent.',
+    handoffQueued: 'Your request has been queued for the team.',
+    handoffDelivering: 'Your request is being sent to the team.',
+    handoffDelivered: 'Your request has been delivered to the team.',
+    handoffFailed: 'Your request could not be delivered. Please try again.',
+    handoffCancelled: 'Your request was cancelled.',
     contactFailed: 'Unable to send your request. Please try again.',
     humanRequestTitle: 'Request help from the team?',
     humanRequestDescription:

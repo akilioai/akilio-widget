@@ -322,9 +322,9 @@ export interface AkilioContactRequestCapability {
   required_fields: string[];
 }
 
-export type AkilioContactOptionType = 'email' | 'phone' | 'form';
-export interface AkilioContactOption {
-  type: AkilioContactOptionType;
+export type AkilioQuickActionType = 'email' | 'phone' | 'form';
+export interface AkilioQuickActionOption {
+  type: AkilioQuickActionType;
   label: string;
   value?: string;
   url: string;
@@ -338,6 +338,7 @@ export interface AkilioCustomerAction {
   method: string;
   requires_confirmation: boolean;
   fields: string[];
+  quickActions?: AkilioQuickActionOption[];
 }
 
 export type AkilioContextRelation =
@@ -380,6 +381,17 @@ export interface AkilioContactRequest {
 export interface AkilioContactRequestResponse {
   id: string;
   status?: string;
+  created_at: string;
+  handoff: AkilioHumanHandoff;
+}
+
+export type AkilioHumanHandoffStatus =
+  'queued' | 'delivering' | 'delivered' | 'failed' | 'cancelled';
+
+/** Browser-safe status returned by the server-owned human-handoff workflow. */
+export interface AkilioHumanHandoff {
+  id: string;
+  status: AkilioHumanHandoffStatus;
   created_at: string;
 }
 
@@ -518,7 +530,6 @@ export interface AkilioChatResponse {
   grounded?: boolean;
   refused?: boolean;
   escalation?: AkilioChatHumanEscalation | null;
-  contact_options?: AkilioContactOption[];
   actions?: AkilioCustomerAction[];
   agent_tool?: Record<string, unknown> | null;
   intent_decision?: AkilioIntentDecision;
@@ -641,8 +652,8 @@ export interface AkilioChatMessage {
   streaming?: boolean;
   error?: boolean;
   feedback?: AkilioFeedbackRating;
-  contactOptions?: AkilioContactOption[];
   actions?: AkilioCustomerAction[];
+  intentDecision?: AkilioIntentDecision;
 }
 
 export interface AkilioCopyOverrides {
@@ -682,6 +693,11 @@ export interface AkilioCopyOverrides {
   contactSubmit?: string;
   contactSending?: string;
   contactSuccess?: string;
+  handoffQueued?: string;
+  handoffDelivering?: string;
+  handoffDelivered?: string;
+  handoffFailed?: string;
+  handoffCancelled?: string;
   contactFailed?: string;
   humanRequestTitle?: string;
   humanRequestDescription?: string;

@@ -2085,9 +2085,15 @@
   background: #18181b;
   color: #e4e4e7;
 }
-.akilio-root[data-akilio-color-mode='dark'] .akilio-contact-options span,
+.akilio-root[data-akilio-color-mode='dark'] .akilio-contact-option-copy small,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-contact-form label {
   color: #a1a1aa;
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-contact-option-icon {
+  background: color-mix(in srgb, var(--akilio-primary) 22%, #18181b);
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-contact-option-arrow {
+  color: #71717a;
 }
 .akilio-root[data-akilio-color-mode='dark'] .akilio-contact-form input,
 .akilio-root[data-akilio-color-mode='dark'] .akilio-contact-form select,
@@ -2161,44 +2167,78 @@
 }
 .akilio-contact-options {
   display: grid;
-  grid-auto-rows: 1fr;
-  gap: 7px;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 6px;
 }
 .akilio-contact-options a {
-  display: flex;
-  min-height: 54px;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr) 12px;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  background: #fff;
+  background: linear-gradient(135deg, #fff, #f8fafc);
   color: #334155;
-  padding: 7px 9px;
+  padding: 6px 7px;
   text-decoration: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
 }
-.akilio-contact-options strong {
-  align-self: flex-start;
+.akilio-contact-option-icon {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--akilio-primary) 12%, #fff);
+  color: var(--akilio-primary);
+}
+.akilio-contact-option-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.akilio-contact-option-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.akilio-contact-option-copy strong {
+  overflow: hidden;
   font-size: 11px;
   line-height: 1.25;
   text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.akilio-contact-options a:hover {
-  border-color: color-mix(in srgb, var(--akilio-primary) 40%, #e2e8f0);
-  color: var(--akilio-primary);
-}
-.akilio-contact-options span {
-  align-self: flex-end;
-  max-width: 100%;
-  margin-top: auto;
+.akilio-contact-option-copy small {
   overflow: hidden;
   color: #64748b;
   font-size: 10px;
   line-height: 1.2;
-  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.akilio-contact-option-arrow {
+  width: 12px;
+  height: 12px;
+  color: #94a3b8;
+  transition:
+    transform 160ms ease,
+    color 160ms ease;
+}
+.akilio-contact-options a:hover {
+  border-color: color-mix(in srgb, var(--akilio-primary) 40%, #e2e8f0);
+  box-shadow: 0 5px 14px
+    color-mix(in srgb, var(--akilio-primary) 13%, transparent);
+  color: var(--akilio-primary);
+  transform: translateY(-1px);
+}
+.akilio-contact-options a:hover .akilio-contact-option-arrow {
+  color: var(--akilio-primary);
+  transform: translateX(2px);
 }
 .akilio-contact-start,
 .akilio-contact-submit {

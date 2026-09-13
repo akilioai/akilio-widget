@@ -113,12 +113,17 @@ function installFetch(
         if (options.delayedFeedback) await feedbackGate;
         return json({ ok: true, feedback_id: 'feedback-1' });
       }
-      if (url.includes('/contact-requests/')) {
+      if (url.includes('/chat/contact-requests/')) {
         return json(
           {
             id: 'contact-request-1',
-            status: 'received',
+            status: 'open',
             created_at: new Date().toISOString(),
+            handoff: {
+              id: 'handoff-1',
+              status: 'queued',
+              created_at: new Date().toISOString(),
+            },
           },
           201
         );
@@ -675,14 +680,6 @@ describe('Akilio public API', () => {
       },
       finalOverrides: {
         intent: 'contact',
-        contact_options: [
-          {
-            type: 'email',
-            label: 'Email support',
-            value: 'support@example.test',
-            url: 'mailto:support@example.test',
-          },
-        ],
         actions: [
           {
             type: 'start_contact_request',
@@ -698,6 +695,14 @@ describe('Akilio public API', () => {
               'preferred_contact_method',
               'preferred_contact_time',
               'message',
+            ],
+            quick_actions: [
+              {
+                type: 'email',
+                label: 'Email support',
+                value: 'support@example.test',
+                url: 'mailto:support@example.test',
+              },
             ],
           },
         ],
@@ -760,15 +765,16 @@ describe('Akilio public API', () => {
 
     await waitFor(() => {
       expect(view.container.textContent).toContain(
-        'Your request has been sent.'
+        'Your request has been queued for the team.'
       );
       const contactCall = fetchMock.mock.calls.find(([request]) =>
-        String(request).includes('/contact-requests/')
+        String(request).includes('/chat/contact-requests/')
       );
       const body = JSON.parse(
         String((contactCall?.[1] as RequestInit | undefined)?.body)
       );
       expect(body).toMatchObject({
+        workspace_key: 'public-key',
         conversation_id: 'conversation-1',
         source_message_id: 'message-1',
         name: 'Jane Doe',
@@ -776,7 +782,54 @@ describe('Akilio public API', () => {
         message: 'Please contact me.',
         consent_given: true,
       });
+      expect(
+        window.localStorage.getItem(
+          'akilio:contact-request:conversation-1:message-1:v1'
+        )
+      ).toBe('queued');
     });
+  });
+
+  it('opens the configured contact flow when chat resolves contact_request', async () => {
+    installFetch({
+      capabilities: {
+        chat: {
+          intents_schema_version: '2',
+          default_intent: 'answer',
+          intents: [],
+          contact_request: {
+            enabled: true,
+            endpoint: '/chat/contact-requests/',
+            method: 'POST',
+            consent_required: false,
+            consent_text: '',
+            required_fields: ['message'],
+          },
+        },
+      },
+      finalOverrides: {
+        intent_decision: {
+          schema_version: '1.0',
+          intent_id: 'contact_request',
+          confidence: 1,
+          source: 'rule',
+        },
+        actions: [],
+      },
+    });
+    const view = await mountWidget();
+
+    await act(() => window.AkilioWidget!.ask('I need human help'));
+
+    const start = await waitFor(() => {
+      const button = view.container.querySelector<HTMLButtonElement>(
+        '.akilio-contact-start'
+      );
+      expect(button?.textContent).toContain('Contact the team');
+      return button!;
+    });
+    fireEvent.click(start);
+    expect(view.container.querySelector('.akilio-contact-form')).not.toBeNull();
   });
 
   it('places shadow overlay modes in a maximum-z viewport host', async () => {

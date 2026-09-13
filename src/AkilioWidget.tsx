@@ -39,7 +39,6 @@ import {
   AkilioChatResponse,
   AkilioCommerceCapability,
   AkilioCommercePublicResponse,
-  AkilioContactOption,
   AkilioContactRequest,
   AkilioCustomerAction,
   AkilioDraftOptions,
@@ -52,6 +51,7 @@ import {
   AkilioPublicApi,
   AkilioPublicApiError,
   AkilioPublicApiErrorCode,
+  AkilioQuickActionOption,
   AkilioTypeDraftOptions,
   AkilioWidgetProps,
   StreamEventType,
@@ -242,10 +242,20 @@ function mapBackendMessage(
     agentTool: clarification ? null : normalizeAgentTool(response.agent_tool),
     clarification,
     suggestions: normalizeSuggestions(response.suggestions),
-    contactOptions: Array.isArray(response.contact_options)
-      ? response.contact_options
+    intentDecision: response.intent_decision,
+    actions: Array.isArray(response.actions)
+      ? response.actions.map(
+          (
+            a: Omit<AkilioCustomerAction, 'quickActions'> & {
+              quick_actions?: AkilioQuickActionOption[];
+            },
+            any
+          ) => ({
+            ...a,
+            quickActions: Array.isArray(a.quick_actions) ? a.quick_actions : [],
+          })
+        )
       : [],
-    actions: Array.isArray(response.actions) ? response.actions : [],
     createdAt: nowIso(),
   };
 }
@@ -903,18 +913,6 @@ function AkilioWidgetContent({
                   metadata?.suggestions || structured?.suggestions
                 );
               })(),
-              contactOptions: (() => {
-                const metadata = message.metadata as
-                  Record<string, unknown> | undefined;
-                const structured = parseStructuredContent(
-                  message.structured_content
-                );
-                const options =
-                  metadata?.contact_options || structured?.contact_options;
-                return Array.isArray(options)
-                  ? (options as AkilioContactOption[])
-                  : [];
-              })(),
               actions: (() => {
                 const metadata = message.metadata as
                   Record<string, unknown> | undefined;
@@ -1510,30 +1508,9 @@ function AkilioWidgetContent({
     ]
   );
 
-  const directContactCapability = useMemo(
-    () =>
-      discoveredCapabilities.find(
-        (capability) =>
-          capabilityMatches(capability, [
-            'start_contact_request',
-            'create_lead',
-            'request_human',
-          ]) &&
-          capability.executable !== false &&
-          capability.requires_confirmation !== true
-      ),
-    [discoveredCapabilities]
-  );
-
   const sendContactRequest = useCallback(
     async (request: AkilioContactRequest) => {
-      if (
-        !directContactCapability ||
-        !payloadMatchesSchema(
-          directContactCapability.input_schema,
-          request as unknown as Record<string, unknown>
-        )
-      ) {
+      if (!projectConfig?.capabilities?.chat?.contact_request?.enabled) {
         throw new Error(copy.contactFailed);
       }
       return client.sendContactRequest(projectKey, widgetSubject, request);
@@ -1541,8 +1518,8 @@ function AkilioWidgetContent({
     [
       client,
       copy.contactFailed,
-      directContactCapability,
       projectKey,
+      projectConfig?.capabilities?.chat?.contact_request?.enabled,
       widgetSubject,
     ]
   );
@@ -1840,9 +1817,7 @@ function AkilioWidgetContent({
           onFeedback={sendFeedback}
           starterQuestions={projectConfig?.starter_questions}
           contactRequestCapability={
-            directContactCapability
-              ? projectConfig?.capabilities?.chat?.contact_request
-              : undefined
+            projectConfig?.capabilities?.chat?.contact_request
           }
           onContactRequest={sendContactRequest}
           onConfirmHumanRequest={confirmHumanRequest}

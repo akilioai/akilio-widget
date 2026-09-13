@@ -25,7 +25,6 @@ it('models the documented /chat/ response fields', () => {
     grounded: true,
     refused: false,
     escalation: null,
-    contact_options: [],
     actions: [],
     agent_tool: null,
     intent_decision: {

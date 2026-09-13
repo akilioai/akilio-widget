@@ -579,6 +579,15 @@ The documented response does not include top-level `images`, `rich_actions`,
 public chat contract. Add them to the backend OpenAPI schema before introducing
 matching widget rendering.
 
+## Human handoff
+
+When a configured contact action is submitted, the widget sends its consented
+request to `POST /chat/contact-requests/` with the conversation and assistant
+message that offered the action. `POST /chat/handoffs/` is an equivalent backend
+alias. The backend derives the conversation summary, intent, customer context,
+and action context from the validated conversation. The widget renders the
+browser-safe handoff delivery status returned by the API.
+
 ## Assistant mode
 
 Use `assistantMode` to pass the optional `assistant_mode` routing hint to the chat endpoint:
