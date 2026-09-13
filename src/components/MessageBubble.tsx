@@ -9,6 +9,7 @@ import type {
   AkilioContactRequestResponse,
   AkilioFeedbackRating,
   AkilioPreferredContactMethod,
+  AkilioProactiveAction,
   AkilioProduct,
   AkilioProductVariant,
   AkilioSource,
@@ -34,6 +35,7 @@ interface MessageBubbleProps {
     rating: AkilioFeedbackRating
   ) => void;
   onSuggestion?: (suggestion: string) => void;
+  onProactiveAction?: (action: AkilioProactiveAction) => void;
   onProductClick?: (
     message: AkilioChatMessage,
     product: AkilioProduct,
@@ -66,6 +68,7 @@ export const MessageBubble = memo(function MessageBubble({
   onFeedback,
   onProductClick,
   onSuggestion,
+  onProactiveAction,
   showBranding = true,
   primaryColor,
   feedbackPending,
@@ -470,6 +473,28 @@ export const MessageBubble = memo(function MessageBubble({
             onSubmit={onContactRequest}
           />
         )}
+
+        {!isUser &&
+          !message.error &&
+          onProactiveAction &&
+          message.proactiveActions?.some(
+            (action) => action.type === 'summarize_conversation'
+          ) && (
+            <button
+              type='button'
+              className='akilio-conversation-recap'
+              onClick={() => {
+                const action = message.proactiveActions?.find(
+                  (item) => item.type === 'summarize_conversation'
+                );
+                if (action) onProactiveAction(action);
+              }}
+            >
+              {message.proactiveActions.find(
+                (action) => action.type === 'summarize_conversation'
+              )?.label || copy.summarizeConversation}
+            </button>
+          )}
 
         {!isUser && message.commerce?.products?.length ? (
           <ProductCards

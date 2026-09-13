@@ -2165,6 +2165,21 @@
   gap: 9px;
   margin-top: 12px;
 }
+.akilio-conversation-recap {
+  justify-self: start;
+  border: 1px solid color-mix(in srgb, var(--akilio-primary) 26%, #d4d4d8);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--akilio-primary);
+  cursor: pointer;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+.akilio-conversation-recap:hover {
+  background: color-mix(in srgb, var(--akilio-primary) 10%, transparent);
+}
 .akilio-contact-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));

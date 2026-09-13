@@ -79,6 +79,7 @@ export const en = {
     tourAction: 'Try it',
     tourDismiss: 'Dismiss this tip',
     summarizePage: 'Summarize this page',
+    summarizeConversation: 'Recap this conversation',
     proactiveSummaryTitle: 'Would you like a summary?',
     proactiveSummaryMessage:
       'You have spent some time reading this page. I can summarize it for you.',

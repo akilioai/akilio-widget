@@ -244,6 +244,9 @@ function mapBackendMessage(
     clarification,
     suggestions: normalizeSuggestions(response.suggestions),
     intentDecision: response.intent_decision,
+    proactiveActions: Array.isArray(response.proactive_actions)
+      ? response.proactive_actions
+      : [],
     actions: Array.isArray(response.actions)
       ? response.actions.map(
           (
@@ -1904,6 +1907,13 @@ function AkilioWidgetContent({
               })
               .catch(() => undefined);
             void submit(suggestion).catch(() => undefined);
+          }}
+          onProactiveAction={(action) => {
+            if (action.type !== 'summarize_conversation') return;
+            void submit(
+              action.message || copy.summarizeConversation,
+              'summarize_conversation'
+            ).catch(() => undefined);
           }}
           intentActions={intentActions}
           onIntentAction={(intent, label) =>

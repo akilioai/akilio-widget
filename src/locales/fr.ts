@@ -81,6 +81,7 @@ export const fr = {
     tourAction: 'Essayer',
     tourDismiss: 'Fermer cette aide',
     summarizePage: 'Résumer cette page',
+    summarizeConversation: 'Récapituler cette conversation',
     proactiveSummaryTitle: 'Souhaitez-vous un résumé ?',
     proactiveSummaryMessage:
       'Vous avez passé un moment à lire cette page. Je peux vous la résumer.',

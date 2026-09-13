@@ -11,7 +11,8 @@ export type AkilioMessageRole = 'user' | 'assistant';
 export type AkilioFeedbackRating = 'up' | 'down';
 export type AkilioAssistantMode =
   'auto' | 'general' | 'knowledge' | 'ecommerce' | 'hybrid';
-export type AkilioChatIntent = 'answer' | 'summarize_page' | 'contact';
+export type AkilioChatIntent =
+  'answer' | 'summarize_page' | 'summarize_conversation' | 'contact';
 export type AkilioCapabilitySurface = 'widget' | 'public_api';
 export type AkilioWidgetBranding =
   'akilio_required' | 'removable' | 'white_label';
@@ -345,6 +346,13 @@ export interface AkilioCustomerAction {
   quickActions?: AkilioQuickActionOption[];
 }
 
+export interface AkilioProactiveAction {
+  type: 'summarize_conversation' | string;
+  label?: string;
+  intent: 'summarize_conversation' | string;
+  message?: string;
+}
+
 export type AkilioContextRelation =
   'initial' | 'continuation' | 'new_topic' | 'explicit_reset';
 
@@ -536,6 +544,7 @@ export interface AkilioChatResponse {
   refused?: boolean;
   escalation?: AkilioChatHumanEscalation | null;
   actions?: AkilioCustomerAction[];
+  proactive_actions?: AkilioProactiveAction[];
   agent_tool?: Record<string, unknown> | null;
   intent_decision?: AkilioIntentDecision;
 }
@@ -658,6 +667,7 @@ export interface AkilioChatMessage {
   error?: boolean;
   feedback?: AkilioFeedbackRating;
   actions?: AkilioCustomerAction[];
+  proactiveActions?: AkilioProactiveAction[];
   intentDecision?: AkilioIntentDecision;
 }
 
@@ -733,6 +743,7 @@ export interface AkilioCopyOverrides {
   tourAction?: string;
   tourDismiss?: string;
   summarizePage?: string;
+  summarizeConversation?: string;
   proactiveSummaryTitle?: string;
   proactiveSummaryMessage?: string;
   proactiveSummaryDismiss?: string;
@@ -952,6 +963,7 @@ export interface ChatPanelProps {
     submission: string
   ) => Promise<void>;
   onSuggestion: (suggestion: string) => void;
+  onProactiveAction: (action: AkilioProactiveAction) => void;
   /** Questions returned by the public configuration endpoint. */
   starterQuestions?: string[];
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;

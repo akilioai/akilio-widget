@@ -58,6 +58,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onFeedback,
       onProductClick,
       onSuggestion,
+      onProactiveAction,
       intentActions,
       onIntentAction,
       starterQuestions,
@@ -197,6 +198,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onFeedback={onFeedback}
               onProductClick={onProductClick}
               onSuggestion={onSuggestion}
+              onProactiveAction={onProactiveAction}
               primaryColor={primaryColor}
               feedbackPending={feedbackPending}
               contactRequestCapability={contactRequestCapability}
@@ -214,6 +216,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onFeedback={onFeedback}
               onProductClick={onProductClick}
               onSuggestion={onSuggestion}
+              onProactiveAction={onProactiveAction}
               primaryColor={primaryColor}
               feedbackPending={feedbackPending[streamingMessage.id]}
               contactRequestCapability={contactRequestCapability}
