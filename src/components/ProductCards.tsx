@@ -33,22 +33,22 @@ export const ProductCards = memo(function ProductCards({
   );
 
   if (!products.length) return null;
-  const layout = products.length > 3 ? 'vertical' : 'horizontal';
+  const isDetail = commerce.display === 'detail';
 
   return (
     <section className='akilio-products' aria-label={copy.products}>
       <div className='akilio-products-heading'>
         <strong>
-          {commerce.display === 'detail' ? copy.productDetails : copy.products}
+          {isDetail ? copy.productDetails : copy.products}
         </strong>
-        {commerce.display !== 'detail' && <span>{products.length}</span>}
+        {!isDetail && <span>{products.length}</span>}
       </div>
       <div
-        className={`akilio-products-grid akilio-products-grid--${commerce.display === 'detail' ? 'detail' : layout}`}
+        className={`akilio-products-grid akilio-products-grid--${isDetail ? 'detail' : 'carousel'}`}
         role='list'
       >
         {products.map((product) => {
-          return commerce.display === 'detail' ? (
+          return isDetail ? (
             <ProductDetail
               key={product.id}
               product={product}
@@ -62,7 +62,7 @@ export const ProductCards = memo(function ProductCards({
               product={product}
               copy={copy}
               locale={locale}
-              layout={layout}
+              layout='vertical'
               onProductClick={onProductClick}
             />
           );

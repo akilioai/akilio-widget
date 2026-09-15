@@ -2601,6 +2601,23 @@
   gap: 10px;
 }
 
+.akilio-products-grid--carousel {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 2px 8px;
+  scroll-padding-inline: 2px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.akilio-products-grid--carousel > .akilio-product-card {
+  flex: 0 0 min(76%, 240px);
+  scroll-snap-align: start;
+}
+
 /* Responsive: collapse vertical to single column on small screens */
 @media (max-width: 640px) {
   .akilio-products-grid--vertical {
