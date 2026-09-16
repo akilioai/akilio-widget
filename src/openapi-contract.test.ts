@@ -17,6 +17,7 @@ it('models the documented /chat/ response fields', () => {
     commerce: {
       capability: 'product_search',
       products: [],
+      suggested_products: [],
       actions: [],
     },
     suggestions: ['Follow up'],
@@ -37,4 +38,5 @@ it('models the documented /chat/ response fields', () => {
 
   expect(response.context_relation).toBe('continuation');
   expect(response.commerce?.products).toEqual([]);
+  expect(response.commerce?.suggested_products).toEqual([]);
 });

@@ -270,19 +270,22 @@ function normalizeCommerce(
   if (
     !response ||
     (response.capability !== 'product_search' &&
-      response.capability !== 'product_recommendation') ||
-    !Array.isArray(response.products)
+      response.capability !== 'product_recommendation')
   )
     return null;
-  const products = response.products.filter((product) =>
-    Boolean(
-      product &&
-      typeof product.id === 'string' &&
-      typeof product.title === 'string' &&
-      Array.isArray(product.variants)
-    )
-  ) as unknown as AkilioProduct[];
-  return { capability: response.capability, products };
+  const normalizeProducts = (items: Record<string, unknown>[] | undefined) =>
+    (Array.isArray(items) ? items : []).filter((product) =>
+      Boolean(
+        product &&
+        typeof product.id === 'string' &&
+        typeof product.title === 'string' &&
+        Array.isArray(product.variants)
+      )
+    ) as unknown as AkilioProduct[];
+  const products = normalizeProducts(response.products);
+  const suggestedProducts = normalizeProducts(response.suggested_products);
+  if (!products.length && !suggestedProducts.length) return null;
+  return { capability: response.capability, products, suggestedProducts };
 }
 
 function normalizeAgentTool(
@@ -1397,9 +1400,10 @@ function AkilioWidgetContent({
     ): Promise<void> => {
       if (!commerceEnabled) return Promise.resolve();
       onProductClick?.(product, variant);
-      const trustedProductMatches =
-        message.commerce?.products?.filter((item) => item.id === product.id) ||
-        [];
+      const trustedProductMatches = [
+        ...(message.commerce?.products || []),
+        ...(message.commerce?.suggestedProducts || []),
+      ].filter((item) => item.id === product.id);
       const getProductCapability = discoveredCapabilities.find(
         (capability) =>
           capabilityMatches(capability, ['get_product']) &&

@@ -89,6 +89,7 @@ export const en = {
     switchToLightMode: 'Switch to light mode',
     switchToDarkMode: 'Switch to dark mode',
     products: 'Products',
+    suggestedProducts: 'Suggested products',
     viewProduct: 'View product',
     fromPrice: 'From',
     unavailable: 'Price unavailable',

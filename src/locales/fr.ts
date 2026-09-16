@@ -91,6 +91,7 @@ export const fr = {
     switchToLightMode: 'Passer au thème clair',
     switchToDarkMode: 'Passer au thème sombre',
     products: 'Produits',
+    suggestedProducts: 'Produits suggérés',
     viewProduct: 'Voir le produit',
     fromPrice: 'À partir de',
     unavailable: 'Prix indisponible',

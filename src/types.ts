@@ -260,6 +260,7 @@ export interface AkilioProduct {
 export interface AkilioCommerceCapability {
   capability: AkilioCommerceCapabilityType;
   products: AkilioProduct[];
+  suggestedProducts?: AkilioProduct[];
   /** Controls the presentation of a trusted product-detail response. */
   display?: 'list' | 'detail';
 }
@@ -268,6 +269,7 @@ export interface AkilioCommerceCapability {
 export interface AkilioCommercePublicResponse {
   capability?: string;
   products?: Record<string, unknown>[];
+  suggested_products?: Record<string, unknown>[];
   actions?: Record<string, unknown>[];
 }
 
@@ -751,6 +753,7 @@ export interface AkilioCopyOverrides {
   switchToLightMode?: string;
   switchToDarkMode?: string;
   products?: string;
+  suggestedProducts?: string;
   viewProduct?: string;
   fromPrice?: string;
   unavailable?: string;

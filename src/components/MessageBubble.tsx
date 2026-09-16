@@ -496,15 +496,31 @@ export const MessageBubble = memo(function MessageBubble({
             </button>
           )}
 
-        {!isUser && message.commerce?.products?.length ? (
-          <ProductCards
-            commerce={message.commerce}
-            copy={copy}
-            locale={locale}
-            onProductClick={(product, variant) =>
-              onProductClick?.(message, product, variant)
-            }
-          />
+        {!isUser && message.commerce ? (
+          <>
+            {message.commerce.products.length ? (
+              <ProductCards
+                commerce={message.commerce}
+                copy={copy}
+                locale={locale}
+                onProductClick={(product, variant) =>
+                  onProductClick?.(message, product, variant)
+                }
+              />
+            ) : null}
+            {message.commerce.suggestedProducts?.length ? (
+              <ProductCards
+                commerce={message.commerce}
+                products={message.commerce.suggestedProducts}
+                heading={copy.suggestedProducts}
+                copy={copy}
+                locale={locale}
+                onProductClick={(product, variant) =>
+                  onProductClick?.(message, product, variant)
+                }
+              />
+            ) : null}
+          </>
         ) : null}
 
         {!isUser && !message.error && message.suggestions?.length ? (

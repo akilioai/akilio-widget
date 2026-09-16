@@ -12,6 +12,8 @@ interface ProductCardsProps {
   commerce: AkilioCommerceCapability;
   copy: AkilioResolvedCopy;
   locale: string;
+  products?: AkilioProduct[];
+  heading?: string;
   onProductClick?: (
     product: AkilioProduct,
     variant?: AkilioProductVariant
@@ -22,14 +24,18 @@ export const ProductCards = memo(function ProductCards({
   commerce,
   copy,
   locale,
+  products: suppliedProducts,
+  heading,
   onProductClick,
 }: ProductCardsProps) {
   const products = useMemo(
     () =>
-      Array.isArray(commerce.products)
-        ? commerce.products.filter((product) => product?.id && product?.title)
+      Array.isArray(suppliedProducts || commerce.products)
+        ? (suppliedProducts || commerce.products).filter(
+            (product) => product?.id && product?.title
+          )
         : [],
-    [commerce.products]
+    [commerce.products, suppliedProducts]
   );
 
   if (!products.length) return null;
@@ -39,7 +45,7 @@ export const ProductCards = memo(function ProductCards({
     <section className='akilio-products' aria-label={copy.products}>
       <div className='akilio-products-heading'>
         <strong>
-          {isDetail ? copy.productDetails : copy.products}
+          {heading || (isDetail ? copy.productDetails : copy.products)}
         </strong>
         {!isDetail && <span>{products.length}</span>}
       </div>
