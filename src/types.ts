@@ -85,6 +85,7 @@ export interface AkilioThemeConfig {
   logo_url?: string;
   brand_name?: string;
   color_mode?: AkilioColorMode;
+  launcher_position?: AkilioLauncherPosition;
   // [key: string]: unknown;
 }
 

@@ -371,7 +371,7 @@ function AkilioWidgetContent({
   defaultOpen = false,
   open: controlledOpen,
   launcher = 'default',
-  launcherPosition = 'bottom-right',
+  launcherPosition,
   launcherExperience = 'adaptive',
   contextualPrompt = false,
   proactiveSummary = false,
@@ -556,12 +556,14 @@ function AkilioWidgetContent({
       typeof window === 'undefined' ? '' : window.location.pathname
     )}:${proactiveSummaryVersion}`,
   });
+  const effectiveLauncherPosition =
+    launcherPosition ?? theme?.launcher_position ?? projectConfig?.theme_config?.launcher_position ?? 'bottom-right';
   const edgeDrawer =
-    !inline && launcherPosition === 'right-middle' && isDesktop;
+    !inline && effectiveLauncherPosition === 'right-middle' && isDesktop;
   // The vertical edge tab has its own established layout; retain it while the
   // adaptive capsule is validated in its horizontal positions.
   const effectiveLauncherExperience =
-    launcherPosition === 'right-middle' ? 'static' : launcherExperience;
+    effectiveLauncherPosition === 'right-middle' ? 'static' : launcherExperience;
   const floatingPopup = mode === 'floating' && !edgeDrawer;
   const legacySidePanel = mode === 'hybrid' || mode === 'side-panel';
   const desktopPanel =
@@ -1745,7 +1747,7 @@ function AkilioWidgetContent({
                 : 'drawer'
         }
         data-akilio-color-mode={effectiveColorMode}
-        data-akilio-launcher-position={launcherPosition}
+        data-akilio-launcher-position={effectiveLauncherPosition}
         data-akilio-launcher-experience={effectiveLauncherExperience}
         data-akilio-open={panelOpen ? 'true' : 'false'}
       >
