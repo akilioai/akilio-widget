@@ -14,7 +14,7 @@ function EmptyState({
   widgetAvailable: boolean;
   showBranding: boolean;
   primaryColor?: string;
-  /** Server-provided questions are authoritative once configuration is loaded. */
+  /** Resolved prompts from host configuration, public configuration, or locale defaults. */
   starterQuestions?: string[];
 }) {
   const suggestions = Array.isArray(starterQuestions)

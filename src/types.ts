@@ -968,7 +968,7 @@ export interface ChatPanelProps {
   ) => Promise<void>;
   onSuggestion: (suggestion: string) => void;
   onProactiveAction: (action: AkilioProactiveAction) => void;
-  /** Questions returned by the public configuration endpoint. */
+  /** Resolved starter prompts for the empty chat state. */
   starterQuestions?: string[];
   intentActions?: Array<{ intent: AkilioChatIntent; label: string }>;
   onIntentAction: (intent: AkilioChatIntent, label: string) => void;

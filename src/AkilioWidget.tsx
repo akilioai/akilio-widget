@@ -1880,7 +1880,7 @@ function AkilioWidgetContent({
           onSubmit={submit}
           onDraftChange={handleDraftChange}
           onFeedback={sendFeedback}
-          starterQuestions={projectConfig?.starter_questions}
+          starterQuestions={copy.suggestions}
           contactRequestCapability={
             projectConfig?.capabilities?.chat?.contact_request
           }

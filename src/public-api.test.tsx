@@ -46,6 +46,7 @@ function installFetch(
     widgetPolicy?: AkilioWidgetPolicy;
     capabilities?: AkilioProjectConfig['capabilities'];
     starterQuestions?: string[];
+    welcomeMessage?: string;
     finalOverrides?: Record<string, unknown>;
   } = {}
 ) {
@@ -68,6 +69,7 @@ function installFetch(
           title: 'Ask Akilio',
           placeholder: 'Ask a question',
           starter_questions: options.starterQuestions || [],
+          welcome_message: options.welcomeMessage,
           theme_config: {},
           default_language: 'en',
           supported_languages: ['en'],
@@ -188,6 +190,24 @@ afterEach(() => {
 });
 
 describe('Akilio public API', () => {
+  it('renders the welcome message returned by the public configuration', async () => {
+    installFetch({ welcomeMessage: 'Welcome from the workspace.' });
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        enableTour={false}
+      />
+    );
+
+    await waitFor(() =>
+      expect(view.container.querySelector('.akilio-empty p')?.textContent).toBe(
+        'Welcome from the workspace.'
+      )
+    );
+  });
+
   it('renders business branding with required attribution and a custom launcher', async () => {
     installFetch({
       starterQuestions: ['Question from configuration'],
@@ -243,7 +263,7 @@ describe('Akilio public API', () => {
         .querySelector<HTMLElement>('.akilio-root')
         ?.style.getPropertyValue('--akilio-primary')
     ).toBe('#123456');
-    expect(view.getByText('Question from configuration')).toBeTruthy();
+    expect(view.getByText('Help me choose')).toBeTruthy();
     await act(() => window.AkilioWidget!.ask('Hello'));
     expect(
       view.container.querySelector('.akilio-bubble-meta img')
@@ -644,7 +664,7 @@ describe('Akilio public API', () => {
     });
   });
 
-  it('gives public configuration starter questions priority over host prompts', async () => {
+  it('lets explicit host starter prompts override public configuration prompts', async () => {
     installFetch({
       starterQuestions: ['Question from configuration'],
     });
@@ -665,7 +685,7 @@ describe('Akilio public API', () => {
           '.akilio-empty .akilio-suggestions button'
         ),
       ].map((button) => button.textContent);
-      expect(suggestions).toEqual(['Question from configuration']);
+      expect(suggestions).toEqual(['Prompt from host']);
     });
   });
 
