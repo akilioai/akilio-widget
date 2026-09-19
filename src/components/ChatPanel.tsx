@@ -1,10 +1,17 @@
 import clsx from 'clsx';
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import type { AkilioChatResponse, ChatPanelProps } from '../types';
 import { BrandLogo } from './BrandLogo';
+import { CartPanel } from './CartPanel';
 import Composer, { ComposerHandle } from './Composer';
 import EmptyState from './EmptyState';
-import { CloseIcon, MoonIcon, SunIcon, TrashIcon } from './Icons';
+import { CartIcon, CloseIcon, MoonIcon, SunIcon, TrashIcon } from './Icons';
 import { MessageBubble } from './MessageBubble';
 import MessageList from './MessageList';
 import StreamActivity from './StreamActivity';
@@ -65,9 +72,17 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       starterQuestions,
       primaryColor,
       slug,
+      cart,
+      cartLoading,
+      onRefreshCart,
     } = props;
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
+    const [cartOpen, setCartOpen] = useState(false);
+    const cartItemCount = (cart?.lines || []).reduce(
+      (count, line) => count + line.quantity,
+      0
+    );
 
     useImperativeHandle(
       ref,
@@ -151,6 +166,18 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                     {colorMode === 'dark' ? <SunIcon /> : <MoonIcon />}
                   </button>
                 )}
+                {cart ? (
+                  <button
+                    type='button'
+                    className='akilio-header-cart'
+                    onClick={() => setCartOpen(true)}
+                    title={copy.cart}
+                    aria-label={`${copy.cart}: ${cartItemCount}`}
+                  >
+                    <CartIcon />
+                    {cartItemCount ? <span>{cartItemCount}</span> : null}
+                  </button>
+                ) : null}
                 <button
                   type='button'
                   onClick={onClear}
@@ -174,6 +201,17 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             <p className='akilio-header-description'>{copy.description}</p>
           </div>
         </header>
+
+        {cartOpen ? (
+          <CartPanel
+            cart={cart}
+            loading={cartLoading}
+            copy={copy}
+            locale={locale}
+            onClose={() => setCartOpen(false)}
+            onRefresh={onRefreshCart}
+          />
+        ) : null}
 
         <div
           ref={scrollRef}
@@ -207,6 +245,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onContactRequest={onContactRequest}
               onConfirmHumanRequest={onConfirmHumanRequest}
               onClarificationSubmit={onClarificationSubmit}
+              cart={cart}
             />
           )}
           {streamingMessage && (
@@ -226,6 +265,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onContactRequest={onContactRequest}
               onConfirmHumanRequest={onConfirmHumanRequest}
               onClarificationSubmit={onClarificationSubmit}
+              cart={cart}
             />
           )}
           {loading && !streamingMessage && (

@@ -15,6 +15,9 @@ All notable changes to the Akilio widget are documented here.
   progress feedback, and compact success states.
 - Moved product-targeted commerce actions into their matching product card;
   variant-specific cart actions appear only for the selected variant.
+- Added current-cart synchronization through `GET /commerce/cart/current/`, a
+  compact header cart panel with backend-supplied checkout links, and automatic
+  refresh when a chat response includes `cart_state`.
 
 - Added `npm run deploy:r2` to validate, build, and publish the vanilla CDN
   assets directly to Cloudflare R2 with release-appropriate cache metadata.

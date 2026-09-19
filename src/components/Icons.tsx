@@ -60,6 +60,22 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function CartIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox='0 0 20 20' fill='none' aria-hidden='true' {...props}>
+      <path
+        d='M2.7 4.2h1.7l1.4 8a1.5 1.5 0 0 0 1.5 1.25h6.1a1.5 1.5 0 0 0 1.45-1.2L16 6.8H5'
+        stroke='currentColor'
+        strokeWidth='1.5'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+      <circle cx='7.7' cy='16.1' r='1' fill='currentColor' />
+      <circle cx='13.4' cy='16.1' r='1' fill='currentColor' />
+    </svg>
+  );
+}
+
 export function ThumbsUpIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox='0 0 20 20' fill='none' aria-hidden='true' {...props}>

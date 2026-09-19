@@ -328,6 +328,65 @@ export interface AkilioCommerceEvent {
   metadata?: Record<string, unknown>;
 }
 
+/** Compact cart summary returned alongside a chat response. */
+export interface AkilioCartState {
+  id: string;
+  provider_cart_id: string;
+  provider: string;
+  status: string;
+  item_count: number;
+  updated_at: string;
+}
+
+export interface AkilioCartLine {
+  id: string;
+  line_id: string;
+  product_id?: string | null;
+  /** Product snapshot returned with the cart line, when available. */
+  product?: {
+    id: string;
+    title: string;
+    vendor?: string | null;
+    image_url?: string | null;
+    url?: string | null;
+  } | null;
+  /** Variant snapshot returned with the cart line, when available. */
+  variant?: {
+    id: string;
+    title?: string | null;
+    sku?: string | null;
+    options?: Record<string, string> | null;
+  } | null;
+  variant_id?: string | null;
+  title: string;
+  quantity: number;
+  price: string;
+  currency: string;
+}
+
+export interface AkilioCartCheckout {
+  mode: 'provider' | 'internal' | 'external_redirect' | string;
+  status: string;
+  next_action?: {
+    type: 'contact_request' | 'external_redirect' | string;
+    url?: string;
+  };
+}
+
+export interface AkilioCart {
+  id: string;
+  provider: string;
+  provider_cart_id: string;
+  checkout_url?: string;
+  checkout: AkilioCartCheckout;
+  status: 'active' | 'checkout_started' | 'completed' | 'expired' | string;
+  lines: AkilioCartLine[];
+}
+
+export interface AkilioCurrentCartResponse {
+  cart: AkilioCart | null;
+}
+
 export interface AkilioProjectConfig {
   project_key: string;
   name: string;
@@ -585,6 +644,7 @@ export interface AkilioChatResponse {
   confidence?: ConfidentLevel;
   sources?: AkilioSource[];
   commerce?: AkilioCommercePublicResponse | null;
+  cart_state?: AkilioCartState | null;
   suggestions?: string[];
   intent?: AkilioChatIntent;
   warnings?: string[];
@@ -815,6 +875,12 @@ export interface AkilioCopyOverrides {
   commerceActionFailed?: string;
   addToCart?: string;
   compareProduct?: string;
+  cart?: string;
+  cartEmpty?: string;
+  cartItems?: string;
+  checkout?: string;
+  cartUnavailable?: string;
+  refreshCart?: string;
   viewProduct?: string;
   fromPrice?: string;
   unavailable?: string;
@@ -1043,6 +1109,9 @@ export interface ChatPanelProps {
   ) => Promise<void>;
   primaryColor?: string;
   slug?: string;
+  cart: AkilioCart | null;
+  cartLoading?: boolean;
+  onRefreshCart: () => void;
 }
 
 export type IntegrationDetection = {

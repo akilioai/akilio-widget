@@ -1,6 +1,7 @@
 import { memo, useMemo } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
+  AkilioCart,
   AkilioCommerceCapability,
   AkilioCommercePublicAction,
   AkilioProduct,
@@ -21,6 +22,18 @@ interface ProductCardsProps {
     variant?: AkilioProductVariant
   ) => void;
   onCommerceAction?: (action: AkilioCommercePublicAction) => Promise<void>;
+  cart?: AkilioCart | null;
+}
+
+function cartContainsProduct(
+  cart: AkilioCart | null | undefined,
+  productId: string
+) {
+  return Boolean(
+    cart?.lines.some(
+      (line) => (line.product?.id || line.product_id) === productId
+    )
+  );
 }
 
 function capabilityHeading(
@@ -48,6 +61,7 @@ export const ProductCards = memo(function ProductCards({
   heading,
   onProductClick,
   onCommerceAction,
+  cart,
 }: ProductCardsProps) {
   const products = useMemo(
     () =>
@@ -90,7 +104,12 @@ export const ProductCards = memo(function ProductCards({
     >
       {items.map((product) => {
         const productActions = (commerce.actions || []).filter(
-          (action) => action.product_id === product.id
+          (action) =>
+            action.product_id === product.id &&
+            !(
+              action.type === 'add_to_cart' &&
+              cartContainsProduct(cart, product.id)
+            )
         );
         return isDetail ? (
           <ProductDetail

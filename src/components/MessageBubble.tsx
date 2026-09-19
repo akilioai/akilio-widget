@@ -3,6 +3,7 @@ import { memo, useEffect, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioAgentTool,
+  AkilioCart,
   AkilioChatMessage,
   AkilioCommercePublicAction,
   AkilioContactRequest,
@@ -46,6 +47,7 @@ interface MessageBubbleProps {
     message: AkilioChatMessage,
     action: AkilioCommercePublicAction
   ) => Promise<void>;
+  cart?: AkilioCart | null;
   showBranding?: boolean;
   primaryColor?: string;
   feedbackPending?: AkilioFeedbackRating;
@@ -73,6 +75,7 @@ export const MessageBubble = memo(function MessageBubble({
   onFeedback,
   onProductClick,
   onCommerceAction,
+  cart,
   onSuggestion,
   onProactiveAction,
   showBranding = true,
@@ -520,6 +523,7 @@ export const MessageBubble = memo(function MessageBubble({
                     ? onCommerceAction(message, action)
                     : Promise.resolve()
                 }
+                cart={cart}
               />
             ) : null}
           </>

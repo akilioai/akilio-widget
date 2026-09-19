@@ -574,6 +574,12 @@ cart tool is executed. The provider cart ID is retained in `sessionStorage` for
 subsequent additions during the same browser session. The widget also records
 authenticated commerce events.
 
+The widget refreshes `GET /commerce/cart/current/` whenever its chat panel is
+opened. The header cart control shows the returned line items and only exposes a
+checkout link supplied by the backend. A chat response with `cart_state` causes
+an immediate refresh, ensuring the local cart display follows server-side cart
+changes without treating the compact summary as the source of truth.
+
 ### `/chat/` response contract
 
 `AkilioChatResponse` follows the public OpenAPI `ChatResponse` schema. It

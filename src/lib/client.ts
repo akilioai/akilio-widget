@@ -11,6 +11,7 @@ import type {
   AkilioContactRequest,
   AkilioContactRequestResponse,
   AkilioConversationResponse,
+  AkilioCurrentCartResponse,
   AkilioCustomerServiceToolResponse,
   AkilioEntryContext,
   AkilioFeedbackRating,
@@ -400,6 +401,18 @@ export class AkilioClient {
       method: 'GET',
     });
     return Array.isArray(payload) ? payload : payload.results || [];
+  }
+
+  getCurrentCart(
+    projectKey: string,
+    subject?: string
+  ): Promise<AkilioCurrentCartResponse> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      '/commerce/cart/current/',
+      { method: 'GET' }
+    );
   }
 
   createCapabilityConfirmation(

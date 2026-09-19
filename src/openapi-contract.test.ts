@@ -40,6 +40,14 @@ it('models the documented /chat/ response fields', () => {
         },
       ],
     },
+    cart_state: {
+      id: 'cart-id',
+      provider_cart_id: 'provider-cart-id',
+      provider: 'shopify',
+      status: 'active',
+      item_count: 2,
+      updated_at: '2026-09-19T12:00:00Z',
+    },
     suggestions: ['Follow up'],
     warnings: [],
     effective_market: { scope_type: 'global' },
@@ -60,4 +68,5 @@ it('models the documented /chat/ response fields', () => {
   expect(response.commerce?.products).toEqual([]);
   expect(response.commerce?.suggested_products).toEqual([]);
   expect(response.commerce?.actions?.[0]?.type).toBe('add_to_cart');
+  expect(response.cart_state?.item_count).toBe(2);
 });

@@ -35,6 +35,7 @@ import widgetCss from './styles.css?inline';
 import {
   AkilioAgentTool,
   AkilioCapability,
+  AkilioCart,
   AkilioChatMessage,
   AkilioChatRequest,
   AkilioChatResponse,
@@ -467,6 +468,8 @@ function AkilioWidgetContent({
     );
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [cart, setCart] = useState<AkilioCart | null>(null);
+  const [cartLoading, setCartLoading] = useState(false);
   const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
   const [streamActivity, setStreamActivity] = useState({
     stage: '',
@@ -726,6 +729,34 @@ function AkilioWidgetContent({
       widgetSubject,
     ]
   );
+
+  const refreshCart = useCallback(async () => {
+    if (!commerceEnabled) return;
+    setCartLoading(true);
+    try {
+      const response = await client.getCurrentCart(projectKey, widgetSubject);
+      setCart(response.cart || null);
+      if (response.cart?.provider_cart_id) {
+        try {
+          window.sessionStorage.setItem(
+            `akilio:${projectKey}:provider-cart:v1`,
+            response.cart.provider_cart_id
+          );
+        } catch {
+          // Cart display remains current when browser storage is unavailable.
+        }
+      }
+    } catch {
+      // Cart availability is optional; never block the chat experience.
+    } finally {
+      setCartLoading(false);
+    }
+  }, [client, commerceEnabled, projectKey, widgetSubject]);
+
+  useEffect(() => {
+    if (!panelOpen || !commerceEnabled) return;
+    void refreshCart();
+  }, [commerceEnabled, panelOpen, refreshCart]);
   const launcherControls = useMemo(
     () => ({
       open: panelOpen,
@@ -1166,6 +1197,7 @@ function AkilioWidgetContent({
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
+        if (response.cart_state) void refreshCart();
         if (
           capabilityConfirmationId &&
           !normalizeAgentTool(response.agent_tool)?.result?.escalation_id
@@ -1249,6 +1281,7 @@ function AkilioWidgetContent({
       prepareResponseSound,
       productArea,
       projectKey,
+      refreshCart,
       setConversationId,
       setContextId,
       setMessages,
@@ -1637,6 +1670,7 @@ function AkilioWidgetContent({
           currency: variant.currency || '',
         })
         .catch(() => undefined);
+      await refreshCart();
     },
     [
       activeEntryContext,
@@ -1647,6 +1681,7 @@ function AkilioWidgetContent({
       externalUserId,
       handleProductClick,
       projectKey,
+      refreshCart,
       submit,
       widgetSubject,
     ]
@@ -2089,6 +2124,9 @@ function AkilioWidgetContent({
           }
           primaryColor={styleVars['--akilio-primary'] || undefined}
           slug={projectConfig?.slug}
+          cart={cart}
+          cartLoading={cartLoading}
+          onRefreshCart={() => void refreshCart()}
         />
       </div>
     </BrandingContext.Provider>
