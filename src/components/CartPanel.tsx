@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
-import type { AkilioCart } from '../types';
+import type { AkilioCart, AkilioCartAction, AkilioCartLine } from '../types';
 import { CloseIcon } from './Icons';
 
 interface CartPanelProps {
@@ -9,6 +10,11 @@ interface CartPanelProps {
   locale: string;
   onClose: () => void;
   onRefresh: () => void;
+  onAction: (
+    line: AkilioCartLine,
+    action: AkilioCartAction,
+    quantity?: number
+  ) => Promise<void>;
 }
 
 function formatPrice(value: string, currency: string, locale: string) {
@@ -25,6 +31,13 @@ function formatPrice(value: string, currency: string, locale: string) {
   }
 }
 
+function actionLabel(action: AkilioCartAction, copy: AkilioResolvedCopy) {
+  if (action.label?.trim()) return action.label;
+  if (action.type === 'update_quantity') return copy.updateQuantity;
+  if (action.type === 'remove_from_cart') return copy.removeFromCart;
+  return action.type.replace(/[_-]/g, ' ');
+}
+
 export function CartPanel({
   cart,
   loading = false,
@@ -32,12 +45,50 @@ export function CartPanel({
   locale,
   onClose,
   onRefresh,
+  onAction,
 }: CartPanelProps) {
+  const [confirmation, setConfirmation] = useState<{
+    line: AkilioCartLine;
+    action: AkilioCartAction;
+    quantity?: number;
+  } | null>(null);
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const checkoutUrl =
     cart?.checkout_url ||
     (cart?.checkout.next_action?.type === 'external_redirect'
       ? cart.checkout.next_action.url
       : '');
+  const actionKey = (line: AkilioCartLine, action: AkilioCartAction) =>
+    `${line.id}:${action.type}`;
+  const runAction = async (
+    line: AkilioCartLine,
+    action: AkilioCartAction,
+    quantity?: number
+  ) => {
+    setPendingKey(actionKey(line, action));
+    setError(null);
+    try {
+      await onAction(line, action, quantity);
+      setConfirmation(null);
+    } catch {
+      setError(copy.commerceActionFailed);
+    } finally {
+      setPendingKey(null);
+    }
+  };
+  const requestAction = (
+    line: AkilioCartLine,
+    action: AkilioCartAction,
+    quantity?: number
+  ) => {
+    setError(null);
+    if (action.requires_confirmation) {
+      setConfirmation({ line, action, quantity });
+      return;
+    }
+    void runAction(line, action, quantity);
+  };
 
   return (
     <section className='akilio-cart-panel' aria-label={copy.cart}>
@@ -84,6 +135,14 @@ export function CartPanel({
               const details = [product?.vendor, variant?.title]
                 .filter(Boolean)
                 .join(' · ');
+              const updateAction = line.actions?.find(
+                (action) => action.type === 'update_quantity'
+              );
+              const removeAction = line.actions?.find(
+                (action) => action.type === 'remove_from_cart'
+              );
+              const key = (action: AkilioCartAction) => actionKey(line, action);
+              console.log(line);
 
               return (
                 <li key={line.id} className='akilio-cart-line'>
@@ -101,8 +160,97 @@ export function CartPanel({
                       {line.quantity} ×{' '}
                       {formatPrice(line.price, line.currency, locale)}
                     </small>
+                    {updateAction || removeAction ? (
+                      <div className='akilio-cart-line-actions'>
+                        {updateAction ? (
+                          <div
+                            className='akilio-cart-quantity'
+                            aria-label={actionLabel(updateAction, copy)}
+                          >
+                            <button
+                              type='button'
+                              disabled={
+                                line.quantity <= 1 ||
+                                pendingKey === key(updateAction)
+                              }
+                              aria-label={`${actionLabel(updateAction, copy)}: -1`}
+                              onClick={() =>
+                                requestAction(
+                                  line,
+                                  updateAction,
+                                  line.quantity - 1
+                                )
+                              }
+                            >
+                              −
+                            </button>
+                            <span>{line.quantity}</span>
+                            <button
+                              type='button'
+                              disabled={pendingKey === key(updateAction)}
+                              aria-label={`${actionLabel(updateAction, copy)}: +1`}
+                              onClick={() =>
+                                requestAction(
+                                  line,
+                                  updateAction,
+                                  line.quantity + 1
+                                )
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                        ) : null}
+                        {removeAction ? (
+                          <button
+                            type='button'
+                            className='akilio-cart-line-action akilio-cart-line-action--remove'
+                            disabled={pendingKey === key(removeAction)}
+                            onClick={() => requestAction(line, removeAction)}
+                          >
+                            {pendingKey === key(removeAction)
+                              ? copy.commerceActionWorking
+                              : actionLabel(removeAction, copy)}
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                   <span>{formatPrice(line.price, line.currency, locale)}</span>
+                  {confirmation?.line.id === line.id ? (
+                    <div className='akilio-cart-line-confirmation'>
+                      <small>
+                        {confirmation.action.type === 'remove_from_cart'
+                          ? `${copy.removeFromCart}?`
+                          : `${copy.updateQuantity}: ${confirmation.quantity}`}
+                      </small>
+                      <div>
+                        <button
+                          type='button'
+                          disabled={pendingKey === key(confirmation.action)}
+                          onClick={() =>
+                            void runAction(
+                              confirmation.line,
+                              confirmation.action,
+                              confirmation.quantity
+                            )
+                          }
+                        >
+                          {pendingKey === key(confirmation.action)
+                            ? copy.commerceActionWorking
+                            : copy.commerceActionConfirm}
+                        </button>
+                        <button
+                          type='button'
+                          disabled={pendingKey === key(confirmation.action)}
+                          onClick={() => setConfirmation(null)}
+                        >
+                          {copy.commerceActionCancel}
+                        </button>
+                      </div>
+                      {error ? <small role='alert'>{error}</small> : null}
+                    </div>
+                  ) : null}
                 </li>
               );
             })}

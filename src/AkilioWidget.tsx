@@ -36,6 +36,8 @@ import {
   AkilioAgentTool,
   AkilioCapability,
   AkilioCart,
+  AkilioCartAction,
+  AkilioCartLine,
   AkilioChatMessage,
   AkilioChatRequest,
   AkilioChatResponse,
@@ -1690,6 +1692,86 @@ function AkilioWidgetContent({
     ]
   );
 
+  const handleCartAction = useCallback(
+    async (
+      line: AkilioCartLine,
+      action: AkilioCartAction,
+      quantity?: number
+    ): Promise<void> => {
+      const contract = action.confirmation;
+      if (!contract?.capability_id || !contract.payload) {
+        throw new Error(copy.commerceActionFailed);
+      }
+
+      const payload = JSON.parse(JSON.stringify(contract.payload)) as Record<
+        string,
+        unknown
+      >;
+      if (action.type === 'update_quantity') {
+        if (
+          typeof quantity !== 'number' ||
+          !Number.isInteger(quantity) ||
+          quantity < 1
+        ) {
+          throw new Error(copy.commerceActionFailed);
+        }
+        const configuredLines = Array.isArray(payload.lines)
+          ? payload.lines.filter(
+              (item): item is Record<string, unknown> =>
+                Boolean(item) && typeof item === 'object'
+            )
+          : [];
+        const targetId = line.id;
+        let matched = false;
+        payload.lines = configuredLines.map((item) => {
+          if (item.id === targetId) {
+            matched = true;
+            return { ...item, quantity };
+          }
+          return item;
+        });
+        if (!matched)
+          payload.lines = [...configuredLines, { id: targetId, quantity }];
+      }
+      if (contract.idempotency_key_required) {
+        payload.idempotency_key = `widget-cart-${createMessageId()}`;
+      }
+
+      let confirmationId: string | undefined;
+      if (action.requires_confirmation) {
+        const confirmation = await client.createCapabilityConfirmation(
+          projectKey,
+          widgetSubject,
+          contract.capability_id,
+          payload,
+          activeEntryContext
+        );
+        await client.confirmCapability(
+          projectKey,
+          widgetSubject,
+          confirmation.id
+        );
+        confirmationId = confirmation.id;
+      }
+      await client.executeCustomerServiceTool(
+        projectKey,
+        widgetSubject,
+        contract.capability_id,
+        payload,
+        { confirmationId, entryContext: activeEntryContext }
+      );
+      await refreshCart();
+    },
+    [
+      activeEntryContext,
+      client,
+      copy.commerceActionFailed,
+      projectKey,
+      refreshCart,
+      widgetSubject,
+    ]
+  );
+
   const sendFeedback = useCallback(
     async (message: AkilioChatMessage, rating: AkilioFeedbackRating) => {
       if (!message.backendMessageId) return;
@@ -2130,6 +2212,7 @@ function AkilioWidgetContent({
           cart={cart}
           cartLoading={cartLoading}
           onRefreshCart={() => void refreshCart()}
+          onCartAction={handleCartAction}
         />
       </div>
     </BrandingContext.Provider>

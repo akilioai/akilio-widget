@@ -29,6 +29,8 @@ export type AkilioCommerceCapabilityType =
   | (string & {});
 export type AkilioCommerceActionType =
   'view_product' | 'compare' | 'add_to_cart';
+export type AkilioCartActionType =
+  'update_quantity' | 'remove_from_cart' | (string & {});
 export type AkilioCommerceEventType =
   | 'search'
   | 'recommendation'
@@ -362,6 +364,8 @@ export interface AkilioCartLine {
   quantity: number;
   price: string;
   currency: string;
+  /** Provider-approved actions appropriate for this cart's current state. */
+  actions?: AkilioCartAction[];
 }
 
 export interface AkilioCartCheckout {
@@ -370,6 +374,28 @@ export interface AkilioCartCheckout {
   next_action?: {
     type: 'contact_request' | 'external_redirect' | string;
     url?: string;
+  };
+}
+
+/**
+ * A widget-safe action supplied with the current cart. Cart actions are
+ * intentionally independent from chat product actions: they may not target a
+ * product and their destination is supplied by the cart provider.
+ */
+export interface AkilioCartAction {
+  id?: string;
+  type: AkilioCartActionType;
+  label?: string;
+  label_key?: string;
+  label_parameters?: Record<string, string>;
+  requires_confirmation?: boolean;
+  confirmation?: {
+    capability_id: string;
+    request_endpoint: string;
+    approve_endpoint_template: string;
+    execution_endpoint: string;
+    payload: Record<string, unknown>;
+    idempotency_key_required?: boolean;
   };
 }
 
@@ -875,6 +901,8 @@ export interface AkilioCopyOverrides {
   commerceActionFailed?: string;
   addToCart?: string;
   compareProduct?: string;
+  updateQuantity?: string;
+  removeFromCart?: string;
   cart?: string;
   cartEmpty?: string;
   cartItems?: string;
@@ -1112,6 +1140,11 @@ export interface ChatPanelProps {
   cart: AkilioCart | null;
   cartLoading?: boolean;
   onRefreshCart: () => void;
+  onCartAction: (
+    line: AkilioCartLine,
+    action: AkilioCartAction,
+    quantity?: number
+  ) => Promise<void>;
 }
 
 export type IntegrationDetection = {

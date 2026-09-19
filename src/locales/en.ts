@@ -104,6 +104,8 @@ export const en = {
     commerceActionFailed: 'The cart could not be updated. Please try again.',
     addToCart: 'Add to cart',
     compareProduct: 'Compare',
+    updateQuantity: 'Update quantity',
+    removeFromCart: 'Remove',
     cart: 'Cart',
     cartEmpty: 'Your cart is empty.',
     cartItems: 'items',

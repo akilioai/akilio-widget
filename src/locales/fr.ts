@@ -107,6 +107,8 @@ export const fr = {
       'Impossible de mettre le panier à jour. Veuillez réessayer.',
     addToCart: 'Ajouter au panier',
     compareProduct: 'Comparer',
+    updateQuantity: 'Modifier la quantité',
+    removeFromCart: 'Retirer',
     cart: 'Panier',
     cartEmpty: 'Votre panier est vide.',
     cartItems: 'articles',

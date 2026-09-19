@@ -75,6 +75,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       cart,
       cartLoading,
       onRefreshCart,
+      onCartAction,
     } = props;
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
@@ -210,6 +211,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             locale={locale}
             onClose={() => setCartOpen(false)}
             onRefresh={onRefreshCart}
+            onAction={onCartAction}
           />
         ) : null}
 
