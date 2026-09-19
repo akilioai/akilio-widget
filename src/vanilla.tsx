@@ -87,12 +87,20 @@ function parseStarterPrompts(value: string | undefined): string[] | undefined {
   if (value === undefined) return undefined;
   try {
     const parsed: unknown = JSON.parse(value);
-    if (Array.isArray(parsed) && parsed.every(item => typeof item === 'string')) return parsed;
-  } catch { /* Invalid attributes use configured defaults. */ }
+    if (
+      Array.isArray(parsed) &&
+      parsed.every((item) => typeof item === 'string')
+    )
+      return parsed;
+  } catch {
+    /* Invalid attributes use configured defaults. */
+  }
   return undefined;
 }
 
-export function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOptions {
+export function parseScriptOptions(
+  script: HTMLScriptElement
+): AkilioVanillaOptions {
   const dataset = script.dataset;
   const apiBaseUrl =
     dataset.apiBaseUrl || dataset.apiUrl || 'https://api.akilio-ai.com';
@@ -177,7 +185,9 @@ export function parseScriptOptions(script: HTMLScriptElement): AkilioVanillaOpti
     theme: {
       ...parseTheme(dataset.theme),
       ...(dataset.logoUrl !== undefined ? { logo_url: dataset.logoUrl } : {}),
-      ...(dataset.brandName !== undefined ? { brand_name: dataset.brandName } : {}),
+      ...(dataset.brandName !== undefined
+        ? { brand_name: dataset.brandName }
+        : {}),
     },
     pageContext: () => ({
       url: window.location.href,

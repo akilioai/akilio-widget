@@ -1197,13 +1197,16 @@ function AkilioWidgetContent({
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
+
         if (response.cart_state) void refreshCart();
+
         if (
           capabilityConfirmationId &&
           !normalizeAgentTool(response.agent_tool)?.result?.escalation_id
         ) {
           throw new Error('The human-help request was not completed');
         }
+
         const assistantMessage = {
           ...mapBackendMessage(response, commerceEnabled),
           id: streamedContent ? streamingMessageId : createMessageId(),

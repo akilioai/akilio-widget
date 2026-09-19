@@ -91,11 +91,12 @@ it('bootstraps anonymously and resumes with the rotated continuation credential'
 });
 
 it('uses an explicit integration instead of browser auto-detection', async () => {
-  const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
-    new Response(JSON.stringify({}), {
-      status: 200,
-      headers: { 'content-type': 'application/json' },
-    })
+  const fetchImpl = vi.fn(
+    async (_input: RequestInfo | URL, _init?: RequestInit) =>
+      new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
   );
   await new AkilioClient({
     apiBaseUrl: 'https://api.example.test',
@@ -121,7 +122,10 @@ it('hides Akilio marks in white-label answers and confirmation cards', () => {
         role: 'assistant',
         content: 'Hello',
         createdAt: new Date().toISOString(),
-        agentTool: { tool_id: 'request-human', action: 'confirm_human_request' },
+        agentTool: {
+          tool_id: 'request-human',
+          action: 'confirm_human_request',
+        },
       }}
       onConfirmHumanRequest={async () => {}}
     />

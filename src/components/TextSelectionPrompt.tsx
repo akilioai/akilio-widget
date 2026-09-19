@@ -60,7 +60,11 @@ export function TextSelectionPrompt({
           },
           selection: { text: selection.text },
         };
-        window.dispatchEvent(new CustomEvent('akilio:contextual-entry', { detail: { eventType: 'contextual_entry_open', entryContext } }));
+        window.dispatchEvent(
+          new CustomEvent('akilio:contextual-entry', {
+            detail: { eventType: 'contextual_entry_open', entryContext },
+          })
+        );
         if (onStartConversation) onStartConversation(question, entryContext);
         else
           void window.AkilioWidget?.startConversation(question, entryContext);

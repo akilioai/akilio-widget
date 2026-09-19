@@ -1,5 +1,3 @@
-import React from 'react';
-
 function PhoneIcon() {
   return (
     <svg viewBox='0 0 20 20' fill='none' aria-hidden='true'>

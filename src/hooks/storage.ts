@@ -26,11 +26,14 @@ function openMessageDatabase(): Promise<IDBDatabase> | null {
     );
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains(MESSAGE_STORE_NAME)) {
-        request.result.createObjectStore(MESSAGE_STORE_NAME, { keyPath: 'key' });
+        request.result.createObjectStore(MESSAGE_STORE_NAME, {
+          keyPath: 'key',
+        });
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error('IndexedDB unavailable'));
+    request.onerror = () =>
+      reject(request.error || new Error('IndexedDB unavailable'));
   }).catch((error: unknown): never => {
     messageDatabasePromise = null;
     throw error;
@@ -54,7 +57,8 @@ async function readIndexedMessages(
       const stored = request.result as StoredMessageHistory | undefined;
       resolve(Array.isArray(stored?.messages) ? stored.messages : []);
     };
-    request.onerror = () => reject(request.error || new Error('Could not read history'));
+    request.onerror = () =>
+      reject(request.error || new Error('Could not read history'));
   });
 }
 

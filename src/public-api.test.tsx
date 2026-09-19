@@ -228,7 +228,9 @@ describe('Akilio public API', () => {
         }}
       />
     );
-    await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
+    await waitFor(() =>
+      expect(window.AkilioWidget?.getState().ready).toBe(true)
+    );
     await act(() => window.AkilioWidget!.ask('Tell me about this tea'));
 
     const chatCall = fetchMock.mock.calls.find(([input]) =>
@@ -243,9 +245,9 @@ describe('Akilio public API', () => {
         page_type: 'product',
       },
     });
-    expect(view.container.querySelector('.akilio-thread')?.textContent).toContain(
-      'Fallback answer'
-    );
+    expect(
+      view.container.querySelector('.akilio-thread')?.textContent
+    ).toContain('Fallback answer');
   });
 
   it('renders business branding with required attribution and a custom launcher', async () => {

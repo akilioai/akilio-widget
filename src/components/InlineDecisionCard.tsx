@@ -23,8 +23,35 @@ export function InlineDecisionCard({
   onStartConversation,
   className,
 }: AkilioInlineDecisionCardProps) {
-  const context = (): AkilioEntryContext => ({ schema_version: '1.0', origin: { surface: subject?.type === 'plan' ? 'pricing' : subject ? 'product_detail' : 'inline_widget', trigger: subject?.type === 'plan' ? 'plan_question' : subject ? 'product_question' : 'inline_cta' }, page: pageContext(page), subject });
-  useEffect(() => { window.dispatchEvent(new CustomEvent('akilio:contextual-entry', { detail: { eventType: 'contextual_entry_impression', entryContext: context() } })); }, []);
+  const context = (): AkilioEntryContext => ({
+    schema_version: '1.0',
+    origin: {
+      surface:
+        subject?.type === 'plan'
+          ? 'pricing'
+          : subject
+            ? 'product_detail'
+            : 'inline_widget',
+      trigger:
+        subject?.type === 'plan'
+          ? 'plan_question'
+          : subject
+            ? 'product_question'
+            : 'inline_cta',
+    },
+    page: pageContext(page),
+    subject,
+  });
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent('akilio:contextual-entry', {
+        detail: {
+          eventType: 'contextual_entry_impression',
+          entryContext: context(),
+        },
+      })
+    );
+  }, []);
   const start = (question: string) => {
     const entryContext: AkilioEntryContext = {
       schema_version: '1.0',
@@ -45,7 +72,11 @@ export function InlineDecisionCard({
       page: pageContext(page),
       subject,
     };
-    window.dispatchEvent(new CustomEvent('akilio:contextual-entry', { detail: { eventType: 'contextual_entry_open', entryContext } }));
+    window.dispatchEvent(
+      new CustomEvent('akilio:contextual-entry', {
+        detail: { eventType: 'contextual_entry_open', entryContext },
+      })
+    );
     if (onStartConversation) onStartConversation(question, entryContext);
     else void window.AkilioWidget?.startConversation(question, entryContext);
   };
