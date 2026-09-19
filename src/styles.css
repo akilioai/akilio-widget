@@ -2903,6 +2903,15 @@
   color: var(--akilio-primary);
 }
 .akilio-cart-line-action--remove {
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+.akilio-cart-line-action--remove:hover {
+  border-color: #fca5a5;
+  background: #fff1f2;
   color: #b91c1c;
 }
 .akilio-cart-line-confirmation {
@@ -3580,7 +3589,14 @@
   color: #f4f4f5;
 }
 .akilio-root[data-akilio-color-mode='dark'] .akilio-cart-line-action--remove {
+  border-color: #7f1d1d;
   color: #fca5a5;
+}
+.akilio-root[data-akilio-color-mode='dark']
+  .akilio-cart-line-action--remove:hover {
+  border-color: #991b1b;
+  background: #450a0a;
+  color: #fecaca;
 }
 .akilio-root[data-akilio-color-mode='dark'] .akilio-cart-line-confirmation {
   background: color-mix(in srgb, var(--akilio-primary) 14%, #27272a);
