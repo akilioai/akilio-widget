@@ -551,7 +551,10 @@ The package itself is now safe to import in an SSR module. The component must st
 
 ## Ecommerce responses
 
-When the chat API returns a `commerce` capability, the widget automatically displays its products below the assistant answer. No additional configuration is required.
+When the chat API returns a `commerce` capability, the widget renders a compact
+commerce surface inside the assistant message. Direct matches, recommendations,
+comparisons, compatible products, bundles, upsells, and cross-sells receive
+capability-aware headings and layouts.
 
 ```tsx
 <AkilioWidget
@@ -563,7 +566,13 @@ When the chat API returns a `commerce` capability, the widget automatically disp
 />
 ```
 
-Product links open in a new tab. The widget also sends an authenticated commerce event to `/api/v1/commerce/events/` using the response capability (`search` or `recommendation`).
+Product links open through the existing product callback. Trusted
+`commerce.actions` are matched only to products returned in the same response.
+`add_to_cart` proposals require a second explicit confirmation, then use the
+backend's one-time capability-confirmation flow and an idempotency key before a
+cart tool is executed. The provider cart ID is retained in `sessionStorage` for
+subsequent additions during the same browser session. The widget also records
+authenticated commerce events.
 
 ### `/chat/` response contract
 
@@ -571,8 +580,8 @@ Product links open in a new tab. The widget also sends an authenticated commerce
 supports documented conversation context, answer content, citations, commerce,
 suggestions, warnings, market resolution, grounding/refusal flags, escalation,
 contact options, customer actions, agent tools, and intent decisions. Commerce
-products are runtime-validated before they are rendered because the OpenAPI
-schema deliberately leaves those objects extensible.
+products and actions are runtime-validated before they are rendered because the
+OpenAPI schema deliberately leaves those objects extensible.
 
 The documented response does not include top-level `images`, `rich_actions`,
 `forms`, or `cart` fields. The widget does not treat those fields as part of its

@@ -57,6 +57,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onDraftChange,
       onFeedback,
       onProductClick,
+      onCommerceAction,
       onSuggestion,
       onProactiveAction,
       intentActions,
@@ -197,6 +198,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               locale={locale}
               onFeedback={onFeedback}
               onProductClick={onProductClick}
+              onCommerceAction={onCommerceAction}
               onSuggestion={onSuggestion}
               onProactiveAction={onProactiveAction}
               primaryColor={primaryColor}
@@ -215,6 +217,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               locale={locale}
               onFeedback={onFeedback}
               onProductClick={onProductClick}
+              onCommerceAction={onCommerceAction}
               onSuggestion={onSuggestion}
               onProactiveAction={onProactiveAction}
               primaryColor={primaryColor}

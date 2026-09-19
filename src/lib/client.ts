@@ -12,12 +12,13 @@ import type {
   AkilioContactRequestResponse,
   AkilioConversationResponse,
   AkilioCustomerServiceToolResponse,
+  AkilioEntryContext,
   AkilioFeedbackRating,
-  IntegrationType,
   AkilioMode,
   AkilioProjectConfig,
   AkilioWidgetAnalyticsEvent,
   AkilioWidgetTokenResponse,
+  IntegrationType,
 } from '../types';
 import { detectIntegration } from './detector';
 
@@ -405,7 +406,8 @@ export class AkilioClient {
     projectKey: string,
     subject: string | undefined,
     capabilityId: string,
-    payload: Record<string, unknown>
+    payload: Record<string, unknown>,
+    entryContext?: AkilioEntryContext | null
   ): Promise<AkilioCapabilityConfirmation> {
     return this.authenticatedRequest(
       projectKey,
@@ -413,7 +415,11 @@ export class AkilioClient {
       '/capabilities/confirmations/',
       {
         method: 'POST',
-        body: JSON.stringify({ capability_id: capabilityId, payload }),
+        body: JSON.stringify({
+          capability_id: capabilityId,
+          payload,
+          entry_context: entryContext || undefined,
+        }),
       }
     );
   }
@@ -435,13 +441,24 @@ export class AkilioClient {
     projectKey: string,
     subject: string | undefined,
     toolId: string,
-    payload: Record<string, unknown>
+    payload: Record<string, unknown>,
+    options?: {
+      confirmationId?: string;
+      entryContext?: AkilioEntryContext | null;
+    }
   ): Promise<AkilioCustomerServiceToolResponse> {
     return this.authenticatedRequest(
       projectKey,
       subject,
       `/capabilities/customer-service/${encodeURIComponent(toolId)}/`,
-      { method: 'POST', body: JSON.stringify({ payload }) }
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          payload,
+          confirmation_id: options?.confirmationId,
+          entry_context: options?.entryContext || undefined,
+        }),
+      }
     );
   }
 

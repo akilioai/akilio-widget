@@ -11,14 +11,34 @@ it('models the documented /chat/ response fields', () => {
     message_id: 'message-id',
     response_type: 'answer',
     intent: 'answer',
-    content: { markdown: 'Answer' },
+    content: { markdown: 'Answer', plain_text: 'Answer' },
     confidence: 'high',
     sources: [],
     commerce: {
-      capability: 'product_search',
+      capability: 'cart_actions',
       products: [],
       suggested_products: [],
-      actions: [],
+      actions: [
+        {
+          type: 'add_to_cart',
+          product_id: 'product-id',
+          variant_id: 'variant-id',
+          label_key: 'commerce.add_to_cart',
+          requires_confirmation: true,
+          confirmation: {
+            capability_id: 'commerce.create_cart',
+            request_endpoint: '/capabilities/confirmations/',
+            approve_endpoint_template:
+              '/capabilities/confirmations/{confirmation_id}/confirm/',
+            execution_endpoint:
+              '/capabilities/customer-service/commerce.create_cart/',
+            payload: {
+              items: [{ variant_id: 'variant-id', quantity: 1 }],
+            },
+            idempotency_key_required: true,
+          },
+        },
+      ],
     },
     suggestions: ['Follow up'],
     warnings: [],
@@ -39,4 +59,5 @@ it('models the documented /chat/ response fields', () => {
   expect(response.context_relation).toBe('continuation');
   expect(response.commerce?.products).toEqual([]);
   expect(response.commerce?.suggested_products).toEqual([]);
+  expect(response.commerce?.actions?.[0]?.type).toBe('add_to_cart');
 });

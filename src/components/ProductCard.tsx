@@ -1,5 +1,10 @@
 import type { AkilioResolvedCopy } from '../lib/copy';
-import { AkilioProduct, type AkilioProductVariant } from '../types';
+import type {
+  AkilioCommercePublicAction,
+  AkilioProduct,
+  AkilioProductVariant,
+} from '../types';
+import { CommerceActions } from './CommerceActions';
 
 function firstAvailableVariant(
   product: AkilioProduct
@@ -40,6 +45,8 @@ export interface ProductCardProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  actions?: AkilioCommercePublicAction[];
+  onCommerceAction?: (action: AkilioCommercePublicAction) => Promise<void>;
 }
 
 function ProductCard({
@@ -48,10 +55,11 @@ function ProductCard({
   locale,
   layout = 'vertical',
   onProductClick,
+  actions = [],
+  onCommerceAction,
 }: ProductCardProps) {
   const variant = firstAvailableVariant(product);
-  const available =
-    Boolean(variant?.available) && product.available !== 'false';
+  const available = Boolean(variant?.available) && product.available !== false;
   const price = formatPrice(variant?.price, variant?.currency, locale);
   const compareAt = formatPrice(
     variant?.compare_at_price || undefined,
@@ -121,6 +129,15 @@ function ProductCard({
             {copy.viewProduct}
           </button>
         )}
+        {actions.length && onCommerceAction ? (
+          <CommerceActions
+            actions={actions}
+            products={[product]}
+            copy={copy}
+            onAction={onCommerceAction}
+            embedded
+          />
+        ) : null}
       </div>
     </article>
   );

@@ -4,6 +4,7 @@ import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioAgentTool,
   AkilioChatMessage,
+  AkilioCommercePublicAction,
   AkilioContactRequest,
   AkilioContactRequestCapability,
   AkilioContactRequestResponse,
@@ -41,6 +42,10 @@ interface MessageBubbleProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  onCommerceAction?: (
+    message: AkilioChatMessage,
+    action: AkilioCommercePublicAction
+  ) => Promise<void>;
   showBranding?: boolean;
   primaryColor?: string;
   feedbackPending?: AkilioFeedbackRating;
@@ -67,6 +72,7 @@ export const MessageBubble = memo(function MessageBubble({
   locale,
   onFeedback,
   onProductClick,
+  onCommerceAction,
   onSuggestion,
   onProactiveAction,
   showBranding = true,
@@ -498,25 +504,21 @@ export const MessageBubble = memo(function MessageBubble({
 
         {!isUser && message.commerce ? (
           <>
-            {message.commerce.products.length ? (
+            {message.commerce.products.length ||
+            message.commerce.suggestedProducts?.length ||
+            message.commerce.actions?.length ? (
               <ProductCards
                 commerce={message.commerce}
+                suggestedProducts={message.commerce.suggestedProducts}
                 copy={copy}
                 locale={locale}
                 onProductClick={(product, variant) =>
                   onProductClick?.(message, product, variant)
                 }
-              />
-            ) : null}
-            {message.commerce.suggestedProducts?.length ? (
-              <ProductCards
-                commerce={message.commerce}
-                products={message.commerce.suggestedProducts}
-                heading={copy.suggestedProducts}
-                copy={copy}
-                locale={locale}
-                onProductClick={(product, variant) =>
-                  onProductClick?.(message, product, variant)
+                onCommerceAction={(action) =>
+                  onCommerceAction
+                    ? onCommerceAction(message, action)
+                    : Promise.resolve()
                 }
               />
             ) : null}

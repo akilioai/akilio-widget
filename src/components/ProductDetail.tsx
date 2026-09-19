@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
+  AkilioCommercePublicAction,
   AkilioProduct,
   AkilioProductAttribute,
   AkilioProductVariant,
 } from '../types';
+import { CommerceActions } from './CommerceActions';
 
 interface ProductDetailProps {
   product: AkilioProduct;
@@ -14,6 +16,8 @@ interface ProductDetailProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  actions?: AkilioCommercePublicAction[];
+  onCommerceAction?: (action: AkilioCommercePublicAction) => Promise<void>;
 }
 
 function formatPrice(
@@ -98,6 +102,8 @@ export default function ProductDetail({
   copy,
   locale,
   onProductClick,
+  actions = [],
+  onCommerceAction,
 }: ProductDetailProps) {
   const initialVariant =
     product.variants.find((item) => item.available) || product.variants[0];
@@ -107,8 +113,7 @@ export default function ProductDetail({
   const variant =
     product.variants.find((item) => item.id === selectedVariantId) ||
     initialVariant;
-  const available =
-    Boolean(variant?.available) && product.available !== 'false';
+  const available = Boolean(variant?.available) && product.available !== false;
   const price = formatPrice(variant?.price, variant?.currency, locale);
   const compareAt = formatPrice(
     variant?.compare_at_price || undefined,
@@ -116,6 +121,12 @@ export default function ProductDetail({
     locale
   );
   const attributes = productAttributes(product.attributes);
+  const selectedActions = actions.filter(
+    (action) =>
+      action.type !== 'add_to_cart' ||
+      !action.variant_id ||
+      action.variant_id === variant?.id
+  );
   const description = product.description
     ? sanitizedDescription(product.description)
     : '';
@@ -216,6 +227,15 @@ export default function ProductDetail({
             {copy.viewProduct}
           </button>
         )}
+        {selectedActions.length && onCommerceAction ? (
+          <CommerceActions
+            actions={selectedActions}
+            products={[product]}
+            copy={copy}
+            onAction={onCommerceAction}
+            embedded
+          />
+        ) : null}
       </div>
     </article>
   );

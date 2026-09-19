@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioCommerceCapability,
+  AkilioCommercePublicAction,
   AkilioProduct,
   AkilioProductVariant,
 } from '../types';
@@ -13,11 +14,29 @@ interface ProductCardsProps {
   copy: AkilioResolvedCopy;
   locale: string;
   products?: AkilioProduct[];
+  suggestedProducts?: AkilioProduct[];
   heading?: string;
   onProductClick?: (
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  onCommerceAction?: (action: AkilioCommercePublicAction) => Promise<void>;
+}
+
+function capabilityHeading(
+  capability: string,
+  copy: AkilioResolvedCopy
+): string {
+  const headings: Record<string, string> = {
+    product_search: copy.products,
+    product_recommendation: copy.productRecommendations,
+    product_comparison: copy.productComparison,
+    compatibility_check: copy.compatibleProducts,
+    bundle_building: copy.bundleProducts,
+    upsell: copy.upgradeOptions,
+    cross_sell: copy.complementaryProducts,
+  };
+  return headings[capability] || copy.products;
 }
 
 export const ProductCards = memo(function ProductCards({
@@ -25,8 +44,10 @@ export const ProductCards = memo(function ProductCards({
   copy,
   locale,
   products: suppliedProducts,
+  suggestedProducts: suppliedSuggestions,
   heading,
   onProductClick,
+  onCommerceAction,
 }: ProductCardsProps) {
   const products = useMemo(
     () =>
@@ -37,43 +58,103 @@ export const ProductCards = memo(function ProductCards({
         : [],
     [commerce.products, suppliedProducts]
   );
+  const suggestedProducts = useMemo(
+    () =>
+      Array.isArray(suppliedSuggestions || commerce.suggestedProducts)
+        ? (suppliedSuggestions || commerce.suggestedProducts || []).filter(
+            (product) => product?.id && product?.title
+          )
+        : [],
+    [commerce.suggestedProducts, suppliedSuggestions]
+  );
 
-  if (!products.length) return null;
+  if (
+    !products.length &&
+    !suggestedProducts.length &&
+    !commerce.actions?.length
+  )
+    return null;
   const isDetail = commerce.display === 'detail';
+  const isComparison = commerce.capability === 'product_comparison';
+  const allProducts = [...products, ...suggestedProducts].filter(
+    (product, index, list) =>
+      list.findIndex((candidate) => candidate.id === product.id) === index
+  );
+
+  const renderProducts = (items: AkilioProduct[]) => (
+    <div
+      className={`akilio-products-grid akilio-products-grid--${
+        isDetail ? 'detail' : isComparison ? 'comparison' : 'carousel'
+      }`}
+      role='list'
+    >
+      {items.map((product) => {
+        const productActions = (commerce.actions || []).filter(
+          (action) => action.product_id === product.id
+        );
+        return isDetail ? (
+          <ProductDetail
+            key={product.id}
+            product={product}
+            copy={copy}
+            locale={locale}
+            onProductClick={onProductClick}
+            actions={productActions}
+            onCommerceAction={onCommerceAction}
+          />
+        ) : (
+          <ProductCard
+            key={product.id}
+            product={product}
+            copy={copy}
+            locale={locale}
+            layout='vertical'
+            onProductClick={onProductClick}
+            actions={productActions}
+            onCommerceAction={onCommerceAction}
+          />
+        );
+      })}
+    </div>
+  );
 
   return (
-    <section className='akilio-products' aria-label={copy.products}>
+    <section
+      className='akilio-products akilio-commerce-result'
+      aria-label={capabilityHeading(commerce.capability, copy)}
+      data-capability={commerce.capability}
+    >
       <div className='akilio-products-heading'>
+        <span className='akilio-commerce-icon' aria-hidden='true'>
+          <svg viewBox='0 0 24 24' fill='none'>
+            <path d='M4 8h16l-1.2 11H5.2L4 8Z' />
+            <path d='M8 9V7a4 4 0 0 1 8 0v2' />
+          </svg>
+        </span>
         <strong>
-          {heading || (isDetail ? copy.productDetails : copy.products)}
+          {heading ||
+            (isDetail
+              ? copy.productDetails
+              : capabilityHeading(commerce.capability, copy))}
         </strong>
-        {!isDetail && <span>{products.length}</span>}
+        {!isDetail && (
+          <span className='akilio-products-count'>{allProducts.length}</span>
+        )}
       </div>
-      <div
-        className={`akilio-products-grid akilio-products-grid--${isDetail ? 'detail' : 'carousel'}`}
-        role='list'
-      >
-        {products.map((product) => {
-          return isDetail ? (
-            <ProductDetail
-              key={product.id}
-              product={product}
-              copy={copy}
-              locale={locale}
-              onProductClick={onProductClick}
-            />
-          ) : (
-            <ProductCard
-              key={product.id}
-              product={product}
-              copy={copy}
-              locale={locale}
-              layout='vertical'
-              onProductClick={onProductClick}
-            />
-          );
-        })}
-      </div>
+      {products.length ? (
+        <div className='akilio-product-group'>
+          {suggestedProducts.length && !isDetail ? (
+            <small>{copy.matchedProducts}</small>
+          ) : null}
+          {renderProducts(products)}
+        </div>
+      ) : null}
+      {suggestedProducts.length ? (
+        <div className='akilio-product-group akilio-product-group--suggested'>
+          {products.length ? <small>{copy.suggestedProducts}</small> : null}
+          {renderProducts(suggestedProducts)}
+        </div>
+      ) : null}
     </section>
   );
 });

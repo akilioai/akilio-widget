@@ -6,6 +6,16 @@ All notable changes to the Akilio widget are documented here.
 
 ### Added
 
+- Added the updated `AkilioCommercePublicResponse` presentation inside assistant
+  messages, including separate matched and suggested products, capability-aware
+  layouts, trusted commerce actions, and confirmation-gated idempotent cart
+  creation/addition.
+- Refined commerce actions with product-aware labels, dedicated cart and compare
+  icons, stronger primary/secondary hierarchy, inline product confirmation,
+  progress feedback, and compact success states.
+- Moved product-targeted commerce actions into their matching product card;
+  variant-specific cart actions appear only for the selected variant.
+
 - Added `npm run deploy:r2` to validate, build, and publish the vanilla CDN
   assets directly to Cloudflare R2 with release-appropriate cache metadata.
 

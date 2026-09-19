@@ -17,7 +17,18 @@ export type AkilioCapabilitySurface = 'widget' | 'public_api';
 export type AkilioWidgetBranding =
   'akilio_required' | 'removable' | 'white_label';
 export type AkilioCommerceCapabilityType =
-  'product_search' | 'product_recommendation';
+  | 'product_search'
+  | 'product_recommendation'
+  | 'product_comparison'
+  | 'compatibility_check'
+  | 'bundle_building'
+  | 'upsell'
+  | 'cross_sell'
+  | 'shipping_estimate'
+  | 'cart_actions'
+  | (string & {});
+export type AkilioCommerceActionType =
+  'view_product' | 'compare' | 'add_to_cart';
 export type AkilioCommerceEventType =
   | 'search'
   | 'recommendation'
@@ -40,6 +51,7 @@ export type StreamEventType =
   | 'typing-complete'
   | 'reset'
   | 'ready';
+export type ConfidentLevel = 'high' | 'medium' | 'low' | 'none';
 export type AkilioTokenProvider = () =>
   string | null | undefined | Promise<string | null | undefined>;
 
@@ -270,12 +282,13 @@ export interface AkilioCommerceCapability {
   capability: AkilioCommerceCapabilityType;
   products: AkilioProduct[];
   suggestedProducts?: AkilioProduct[];
+  actions?: AkilioCommercePublicAction[];
   /** Controls the presentation of a trusted product-detail response. */
   display?: 'list' | 'detail';
 }
 
 export interface AkilioCommercePublicAction {
-  type: AkilioCommerceEventType;
+  type: AkilioCommerceActionType;
   product_id?: string;
   variant_id?: string;
   label_key?: string;
@@ -290,10 +303,10 @@ export interface AkilioCommercePublicAction {
       items: {
         variant_id: string;
         quantity: number;
-      }[]
+      }[];
     };
     idempotency_key_required?: boolean;
-  }
+  };
 }
 
 /** OpenAPI `CommercePublicResponse`; its product/action payloads are extensible. */
@@ -563,10 +576,13 @@ export interface AkilioChatResponse {
   message_id: string;
   response_type: string;
   /** Canonical response body. Use markdown for the rich widget surface. */
-  content: Record<string, unknown>;
+  content: {
+    plain_text: string;
+    markdown: string;
+  };
   /** @deprecated Compatibility field. The widget renders `content` instead. */
   answer?: string;
-  confidence?: string;
+  confidence?: ConfidentLevel;
   sources?: AkilioSource[];
   commerce?: AkilioCommercePublicResponse | null;
   suggestions?: string[];
@@ -663,7 +679,7 @@ export interface AkilioConversationMessageResponse {
   role: AkilioMessageRole;
   content: string;
   sources?: AkilioSource[];
-  confidence?: string | number | null;
+  confidence?: ConfidentLevel;
   metadata?: Record<string, unknown>;
   structured_content?: string;
   created_at: string;
@@ -785,6 +801,20 @@ export interface AkilioCopyOverrides {
   switchToDarkMode?: string;
   products?: string;
   suggestedProducts?: string;
+  matchedProducts?: string;
+  productRecommendations?: string;
+  productComparison?: string;
+  compatibleProducts?: string;
+  bundleProducts?: string;
+  upgradeOptions?: string;
+  complementaryProducts?: string;
+  commerceActionConfirm?: string;
+  commerceActionCancel?: string;
+  commerceActionWorking?: string;
+  commerceActionComplete?: string;
+  commerceActionFailed?: string;
+  addToCart?: string;
+  compareProduct?: string;
   viewProduct?: string;
   fromPrice?: string;
   unavailable?: string;
@@ -1007,6 +1037,10 @@ export interface ChatPanelProps {
     product: AkilioProduct,
     variant?: AkilioProductVariant
   ) => void;
+  onCommerceAction: (
+    message: AkilioChatMessage,
+    action: AkilioCommercePublicAction
+  ) => Promise<void>;
   primaryColor?: string;
   slug?: string;
 }

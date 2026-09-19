@@ -39,6 +39,7 @@ import {
   AkilioChatRequest,
   AkilioChatResponse,
   AkilioCommerceCapability,
+  AkilioCommercePublicAction,
   AkilioCommercePublicResponse,
   AkilioContactRequest,
   AkilioCustomerAction,
@@ -202,13 +203,9 @@ function normalizeSuggestions(value: unknown): string[] {
 
 function responseAnswer(response: AkilioChatResponse): string {
   const content = response.content;
-  if (typeof content === 'object') {
-    for (const key of ['markdown', 'plain_text', 'answer', 'text', 'message']) {
-      const value = content[key];
-      if (typeof value === 'string' && value.trim()) return value;
-    }
-  }
-  return '';
+  if (content.markdown?.trim()) return content.markdown;
+  if (content.plain_text?.trim()) return content.plain_text;
+  return response.answer?.trim() ? response.answer : '';
 }
 
 function parseStructuredContent(
@@ -267,16 +264,14 @@ function mapBackendMessage(
 function normalizeCommerce(
   response: AkilioCommercePublicResponse | null | undefined
 ): AkilioCommerceCapability | null {
-  if (
-    !response ||
-    (response.capability !== 'product_search' &&
-      response.capability !== 'product_recommendation')
-  )
-    return null;
-  const normalizeProducts = (items: Record<string, unknown>[] | undefined) =>
+  if (!response || typeof response.capability !== 'string') return null;
+  const capability = response.capability.trim();
+  if (!capability) return null;
+  const normalizeProducts = (items: unknown) =>
     (Array.isArray(items) ? items : []).filter((product) =>
       Boolean(
         product &&
+        typeof product === 'object' &&
         typeof product.id === 'string' &&
         typeof product.title === 'string' &&
         Array.isArray(product.variants)
@@ -284,8 +279,28 @@ function normalizeCommerce(
     ) as unknown as AkilioProduct[];
   const products = normalizeProducts(response.products);
   const suggestedProducts = normalizeProducts(response.suggested_products);
-  if (!products.length && !suggestedProducts.length) return null;
-  return { capability: response.capability, products, suggestedProducts };
+  const trustedProductIds = new Set(
+    [...products, ...suggestedProducts].map((product) => product.id)
+  );
+  const actions = (
+    Array.isArray(response.actions) ? response.actions : []
+  ).filter(
+    (action) =>
+      action &&
+      (action.type === 'view_product' ||
+        action.type === 'compare' ||
+        action.type === 'add_to_cart') &&
+      typeof action.product_id === 'string' &&
+      trustedProductIds.has(action.product_id) &&
+      (action.type !== 'add_to_cart' ||
+        (typeof action.variant_id === 'string' &&
+          action.requires_confirmation === true &&
+          Boolean(action.confirmation?.capability_id) &&
+          Boolean(action.confirmation?.payload)))
+  );
+  if (!products.length && !suggestedProducts.length && !actions.length)
+    return null;
+  return { capability, products, suggestedProducts, actions };
 }
 
 function normalizeAgentTool(
@@ -565,13 +580,18 @@ function AkilioWidgetContent({
     )}:${proactiveSummaryVersion}`,
   });
   const effectiveLauncherPosition =
-    launcherPosition ?? theme?.launcher_position ?? projectConfig?.theme_config?.launcher_position ?? 'bottom-right';
+    launcherPosition ??
+    theme?.launcher_position ??
+    projectConfig?.theme_config?.launcher_position ??
+    'bottom-right';
   const edgeDrawer =
     !inline && effectiveLauncherPosition === 'right-middle' && isDesktop;
   // The vertical edge tab has its own established layout; retain it while the
   // adaptive capsule is validated in its horizontal positions.
   const effectiveLauncherExperience =
-    effectiveLauncherPosition === 'right-middle' ? 'static' : launcherExperience;
+    effectiveLauncherPosition === 'right-middle'
+      ? 'static'
+      : launcherExperience;
   const floatingPopup = mode === 'floating' && !edgeDrawer;
   const legacySidePanel = mode === 'hybrid' || mode === 'side-panel';
   const desktopPanel =
@@ -941,10 +961,21 @@ function AkilioWidgetContent({
                 const structured = parseStructuredContent(
                   message.structured_content
                 );
-                return commerceEnabled
-                  ? ((metadata?.commerce ||
-                      structured?.commerce) as AkilioCommerceCapability | null) ||
-                      null
+                if (!commerceEnabled) return null;
+                const stored = (metadata?.commerce || structured?.commerce) as
+                  | (AkilioCommercePublicResponse & {
+                      suggestedProducts?: AkilioProduct[];
+                      display?: 'list' | 'detail';
+                    })
+                  | null;
+                if (!stored) return null;
+                const normalized = normalizeCommerce({
+                  ...stored,
+                  suggested_products:
+                    stored.suggested_products || stored.suggestedProducts,
+                });
+                return normalized
+                  ? { ...normalized, display: stored.display }
                   : null;
               })(),
               suggestions: (() => {
@@ -1505,6 +1536,122 @@ function AkilioWidgetContent({
     ]
   );
 
+  const handleCommerceAction = useCallback(
+    async (
+      message: AkilioChatMessage,
+      action: AkilioCommercePublicAction
+    ): Promise<void> => {
+      const products = [
+        ...(message.commerce?.products || []),
+        ...(message.commerce?.suggestedProducts || []),
+      ];
+      const product = products.find((item) => item.id === action.product_id);
+      if (!product) throw new Error(copy.commerceActionFailed);
+
+      const variant = product.variants.find(
+        (item) => item.id === action.variant_id
+      );
+      if (action.type === 'view_product') {
+        await handleProductClick(message, product, variant);
+        return;
+      }
+      if (action.type === 'compare') {
+        await submit(`${copy.compareProduct}: ${product.title}`);
+        return;
+      }
+
+      const contract = action.confirmation;
+      if (
+        action.type !== 'add_to_cart' ||
+        !variant ||
+        !contract?.capability_id ||
+        !contract.payload
+      ) {
+        throw new Error(copy.commerceActionFailed);
+      }
+
+      const payload = JSON.parse(JSON.stringify(contract.payload)) as Record<
+        string,
+        unknown
+      >;
+      if (contract.idempotency_key_required) {
+        payload.idempotency_key = `widget-cart-${createMessageId()}`;
+      }
+
+      const cartStorageKey = `akilio:${projectKey}:provider-cart:v1`;
+      let capabilityId = contract.capability_id;
+      try {
+        const cartId = window.sessionStorage.getItem(cartStorageKey);
+        if (cartId) {
+          capabilityId = 'commerce.add_to_cart';
+          payload.cart_id = cartId;
+        }
+      } catch {
+        // A new provider cart can still be created without browser storage.
+      }
+
+      const confirmation = await client.createCapabilityConfirmation(
+        projectKey,
+        widgetSubject,
+        capabilityId,
+        payload,
+        activeEntryContext
+      );
+      await client.confirmCapability(
+        projectKey,
+        widgetSubject,
+        confirmation.id
+      );
+      const execution = await client.executeCustomerServiceTool(
+        projectKey,
+        widgetSubject,
+        capabilityId,
+        payload,
+        {
+          confirmationId: confirmation.id,
+          entryContext: activeEntryContext,
+        }
+      );
+      const result =
+        execution.result && typeof execution.result === 'object'
+          ? (execution.result as Record<string, unknown>)
+          : null;
+      if (typeof result?.provider_cart_id === 'string') {
+        try {
+          window.sessionStorage.setItem(
+            cartStorageKey,
+            result.provider_cart_id
+          );
+        } catch {
+          // The completed action remains valid for the current response.
+        }
+      }
+      void client
+        .sendCommerceEvent(projectKey, widgetSubject, {
+          event_type: 'add_to_cart',
+          product_id: product.id,
+          variant_id: variant.id,
+          conversation_id: message.conversationId || conversationId || null,
+          external_user_id: externalUserId || '',
+          value: variant.price || null,
+          currency: variant.currency || '',
+        })
+        .catch(() => undefined);
+    },
+    [
+      activeEntryContext,
+      client,
+      conversationId,
+      copy.commerceActionFailed,
+      copy.compareProduct,
+      externalUserId,
+      handleProductClick,
+      projectKey,
+      submit,
+      widgetSubject,
+    ]
+  );
+
   const sendFeedback = useCallback(
     async (message: AkilioChatMessage, rating: AkilioFeedbackRating) => {
       if (!message.backendMessageId) return;
@@ -1909,6 +2056,7 @@ function AkilioWidgetContent({
             });
           }}
           onProductClick={handleProductClick}
+          onCommerceAction={handleCommerceAction}
           onSuggestion={(suggestion) => {
             const page = getCurrentPageContext(pageContext);
             void client

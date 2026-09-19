@@ -8,6 +8,7 @@ const MessageList = memo(function MessageList({
   locale,
   onFeedback,
   onProductClick,
+  onCommerceAction,
   onSuggestion,
   onProactiveAction,
   showBranding,
@@ -24,6 +25,7 @@ const MessageList = memo(function MessageList({
   | 'locale'
   | 'onFeedback'
   | 'onProductClick'
+  | 'onCommerceAction'
   | 'onSuggestion'
   | 'onProactiveAction'
   | 'showBranding'
@@ -34,6 +36,7 @@ const MessageList = memo(function MessageList({
   | 'onConfirmHumanRequest'
   | 'onClarificationSubmit'
 >) {
+  console.log(messages)
   return (
     <>
       {messages.map((message) => (
@@ -44,6 +47,7 @@ const MessageList = memo(function MessageList({
           locale={locale}
           onFeedback={onFeedback}
           onProductClick={onProductClick}
+          onCommerceAction={onCommerceAction}
           onSuggestion={onSuggestion}
           onProactiveAction={onProactiveAction}
           showBranding={showBranding}
