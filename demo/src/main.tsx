@@ -101,7 +101,6 @@ function App() {
         launcherExperience={'adaptive'}
         showAkilioBranding={true}
         proactiveSummary={{ enabled: true, threshold: 0, version: 'v1' }}
-        starterPrompts={['What is Akilio?', 'How do I verify a webhook?']}
       />
     </main>
   );

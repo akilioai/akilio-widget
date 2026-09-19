@@ -232,7 +232,9 @@ export interface AkilioProductVariant {
   compare_at_price?: string | null;
   currency?: string;
   inventory_quantity?: number;
-  options?: unknown;
+  options?: {
+    Size?: string;
+  };
   available: boolean;
 }
 
@@ -251,11 +253,17 @@ export interface AkilioProduct {
   product_type?: string;
   url?: string;
   image_url?: string;
-  tags?: unknown;
+  tags?: string[];
   attributes?: AkilioProductAttribute[];
-  available: string;
+  available: boolean;
   variants: AkilioProductVariant[];
-  business_rule_decision?: Record<string, unknown>;
+  business_rule_decision?: {
+    allowed: boolean;
+    score_adjustment: number;
+    reasons: string[];
+    required_product_ids: string[];
+  };
+  search_relevance?: number;
 }
 
 export interface AkilioCommerceCapability {
@@ -266,12 +274,34 @@ export interface AkilioCommerceCapability {
   display?: 'list' | 'detail';
 }
 
+export interface AkilioCommercePublicAction {
+  type: AkilioCommerceEventType;
+  product_id?: string;
+  variant_id?: string;
+  label_key?: string;
+  label_parameters?: Record<string, string>;
+  requires_confirmation?: boolean;
+  confirmation?: {
+    capability_id: string;
+    request_endpoint: string;
+    approve_endpoint_template: string;
+    execution_endpoint: string;
+    payload: {
+      items: {
+        variant_id: string;
+        quantity: number;
+      }[]
+    };
+    idempotency_key_required?: boolean;
+  }
+}
+
 /** OpenAPI `CommercePublicResponse`; its product/action payloads are extensible. */
 export interface AkilioCommercePublicResponse {
-  capability?: string;
-  products?: Record<string, unknown>[];
-  suggested_products?: Record<string, unknown>[];
-  actions?: Record<string, unknown>[];
+  capability: AkilioCommerceCapabilityType;
+  products: AkilioProduct[];
+  suggested_products?: AkilioProduct[];
+  actions?: AkilioCommercePublicAction[];
 }
 
 export interface AkilioCommerceEvent {

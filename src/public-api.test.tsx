@@ -208,6 +208,46 @@ describe('Akilio public API', () => {
     );
   });
 
+  it('forwards explicit identity and page context with chat requests', async () => {
+    const { fetchMock } = installFetch();
+    const view = render(
+      <AkilioWidget
+        apiBaseUrl='https://api.example.test'
+        projectKey='public-key'
+        styleIsolation='scoped'
+        enableTour={false}
+        enableLocalHistory={false}
+        enableServerHistorySync={false}
+        streaming={false}
+        anonymousId='anonymous-visitor'
+        externalUserId='customer-42'
+        pageContext={{
+          url: 'https://shop.example.test/products/tea',
+          title: 'Tea',
+          metadata: { page_type: 'product' },
+        }}
+      />
+    );
+    await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
+    await act(() => window.AkilioWidget!.ask('Tell me about this tea'));
+
+    const chatCall = fetchMock.mock.calls.find(([input]) =>
+      String(input).endsWith('/chat/')
+    );
+    expect(JSON.parse(String(chatCall?.[1]?.body))).toMatchObject({
+      anonymous_id: 'anonymous-visitor',
+      external_user_id: 'customer-42',
+      page: {
+        url: 'https://shop.example.test/products/tea',
+        title: 'Tea',
+        page_type: 'product',
+      },
+    });
+    expect(view.container.querySelector('.akilio-thread')?.textContent).toContain(
+      'Fallback answer'
+    );
+  });
+
   it('renders business branding with required attribution and a custom launcher', async () => {
     installFetch({
       starterQuestions: ['Question from configuration'],

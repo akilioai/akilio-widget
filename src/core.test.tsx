@@ -90,6 +90,26 @@ it('bootstraps anonymously and resumes with the rotated continuation credential'
   });
 });
 
+it('uses an explicit integration instead of browser auto-detection', async () => {
+  const fetchImpl = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
+    new Response(JSON.stringify({}), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    })
+  );
+  await new AkilioClient({
+    apiBaseUrl: 'https://api.example.test',
+    mode: 'floating',
+    locale: 'en',
+    integration: 'shopify',
+    fetchImpl,
+  }).getProjectConfig('public-key');
+
+  expect(JSON.parse(String(fetchImpl.mock.calls[0]?.[1]?.body))).toMatchObject({
+    widget: { integration: 'shopify' },
+  });
+});
+
 it('hides Akilio marks in white-label answers and confirmation cards', () => {
   const view = render(
     <MessageBubble

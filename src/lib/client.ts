@@ -13,6 +13,7 @@ import type {
   AkilioConversationResponse,
   AkilioCustomerServiceToolResponse,
   AkilioFeedbackRating,
+  IntegrationType,
   AkilioMode,
   AkilioProjectConfig,
   AkilioWidgetAnalyticsEvent,
@@ -26,6 +27,7 @@ export interface AkilioClientOptions {
   fetchImpl?: typeof fetch;
   mode: AkilioMode;
   locale: string;
+  integration?: IntegrationType;
 }
 
 interface CachedWidgetToken {
@@ -134,6 +136,7 @@ export class AkilioClient {
   private widgetTokenPromiseKey: string | null = null;
   private mode: AkilioMode;
   private locale: string;
+  private integration?: IntegrationType;
 
   constructor(options: AkilioClientOptions) {
     this.apiBaseUrl = options.apiBaseUrl;
@@ -144,6 +147,7 @@ export class AkilioClient {
     this.auth = options.auth;
     this.mode = options.mode;
     this.locale = options.locale;
+    this.integration = options.integration;
   }
 
   private hasHostManagedToken(): boolean {
@@ -352,7 +356,7 @@ export class AkilioClient {
   }
 
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
-    const integration = detectIntegration();
+    const integration = this.integration || detectIntegration();
     return this.publicRequest(
       `/workspaces/${encodeURIComponent(projectKey)}/config/`,
       {

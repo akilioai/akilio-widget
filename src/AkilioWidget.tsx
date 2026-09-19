@@ -362,7 +362,7 @@ function AkilioWidgetContent({
   projectKey,
   locale = 'en',
   mode = 'floating',
-  colorMode = 'system',
+  colorMode,
   allowColorModeToggle = true,
   showAkilioBranding = true,
   streaming = true,
@@ -407,6 +407,7 @@ function AkilioWidgetContent({
   onMessage,
   onProductClick,
   onError,
+  integration,
 }: AkilioWidgetProps) {
   const chatPanelRef = useRef<ChatPanelHandle | null>(null);
   const panelId = `akilio-chat-panel-${useId().replace(/:/g, '')}`;
@@ -431,8 +432,15 @@ function AkilioWidgetContent({
     [accessToken, auth]
   );
   const client = useMemo(
-    () => new AkilioClient({ apiBaseUrl, auth: effectiveAuth, mode, locale }),
-    [apiBaseUrl, effectiveAuth, mode, locale]
+    () =>
+      new AkilioClient({
+        apiBaseUrl,
+        auth: effectiveAuth,
+        mode,
+        locale,
+        integration,
+      }),
+    [apiBaseUrl, effectiveAuth, integration, mode, locale]
   );
   const isDesktop = useIsDesktop();
   const [projectConfig, setProjectConfig] =
@@ -577,9 +585,9 @@ function AkilioWidgetContent({
     : openState;
   const panelOpen = inline || (controlledOpen ?? uncontrolledOpen);
   const configuredColorMode =
-    colorMode ||
-    theme?.color_mode ||
-    projectConfig?.theme_config?.color_mode ||
+    colorMode ??
+    theme?.color_mode ??
+    projectConfig?.theme_config?.color_mode ??
     'system';
   const selectedColorMode =
     storedColorMode === 'light' ||
@@ -641,9 +649,9 @@ function AkilioWidgetContent({
   const effectiveRequireConsent =
     requireConsent ?? projectConfig?.require_consent ?? false;
   const effectivePrivacyNotice =
-    privacyNotice || projectConfig?.privacy_notice || '';
+    privacyNotice ?? projectConfig?.privacy_notice ?? '';
   const effectivePrivacyUrl =
-    privacyNoticeUrl || projectConfig?.privacy_notice_url;
+    privacyNoticeUrl ?? projectConfig?.privacy_notice_url;
   const consentDecision: 'pending' | 'accepted' | 'rejected' =
     storedConsent === 'true' || storedConsent === 'accepted'
       ? 'accepted'
@@ -1081,14 +1089,20 @@ function AkilioWidgetContent({
           channel: channel || context.channel || 'docs',
           product_area: productArea || context.productArea,
           assistant_mode: effectiveAssistantMode || undefined,
+          page: {
+            ...(context.metadata || {}),
+            url: context.url,
+            title: context.title,
+          },
           entry_context: normalizedEntryContext,
+          anonymous_id: anonymousId || undefined,
+          external_user_id: externalUserId || undefined,
           consent: {
             granted: consentGranted,
             granted_at: consentGranted ? nowIso() : undefined,
             notice_version: consentNoticeVersion,
           },
         };
-        console.log('request', request);
         let streamedContent = '';
         const response = streaming
           ? await client.sendMessageStream(projectKey, widgetSubject, request, {
