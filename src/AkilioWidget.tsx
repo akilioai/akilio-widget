@@ -738,15 +738,19 @@ function AkilioWidgetContent({
     try {
       const response = await client.getCurrentCart(projectKey, widgetSubject);
       setCart(response.cart || null);
-      if (response.cart?.provider_cart_id) {
-        try {
+      try {
+        const cartStorageKey = `akilio:${projectKey}:provider-cart:v1`;
+        if (response.cart?.provider_cart_id) {
           window.sessionStorage.setItem(
-            `akilio:${projectKey}:provider-cart:v1`,
+            cartStorageKey,
             response.cart.provider_cart_id
           );
-        } catch {
-          // Cart display remains current when browser storage is unavailable.
+        } else {
+          // The API is authoritative: do not reuse a cart from an earlier session.
+          window.sessionStorage.removeItem(cartStorageKey);
         }
+      } catch {
+        // Cart display remains current when browser storage is unavailable.
       }
     } catch {
       // Cart availability is optional; never block the chat experience.
