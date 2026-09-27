@@ -103,6 +103,31 @@ export interface AkilioThemeConfig {
   // [key: string]: unknown;
 }
 
+/** Widget presentation settings persisted by Akilio. Brand identity lives in
+ * the business profile; host applications may still use AkilioThemeConfig
+ * props for explicit one-off visual overrides. */
+export type AkilioWidgetThemeConfig = Omit<
+  AkilioThemeConfig,
+  'primary_color' | 'accent_color' | 'logo_url' | 'brand_name'
+>;
+
+export interface AkilioPublicBusinessBrand {
+  display_name: string;
+  tagline: string;
+  logo_url: string;
+  primary_color: string;
+  secondary_color: string;
+}
+
+export interface AkilioPublicBusinessProfile {
+  name: string;
+  description: string;
+  website: string;
+  industry: string | null;
+  brand: AkilioPublicBusinessBrand | null;
+  languages: Array<{ language: string; is_default: boolean }>;
+}
+
 export interface AkilioPageContext {
   url?: string;
   title?: string;
@@ -421,7 +446,8 @@ export interface AkilioProjectConfig {
   placeholder: string;
   starter_questions: string[];
   welcome_message?: string;
-  theme_config: AkilioThemeConfig;
+  theme_config: AkilioWidgetThemeConfig;
+  business_profile?: AkilioPublicBusinessProfile;
   default_language: string;
   supported_languages: string[];
   widget_policy?: AkilioWidgetPolicy;

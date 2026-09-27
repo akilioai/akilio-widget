@@ -41,7 +41,11 @@ it('uses business images and falls back safely without restoring white-label bra
 it('resolves branding precedence and treats empty prompts and welcome text as intentional', () => {
   const projectConfig = {
     title: 'Server agent',
-    theme_config: { brand_name: 'Server business' },
+    business_profile: {
+      name: 'Server business',
+      brand: { display_name: 'Server business' },
+    },
+    theme_config: {},
     starter_questions: [],
     welcome_message: 'Welcome from server',
   } as unknown as AkilioProjectConfig;

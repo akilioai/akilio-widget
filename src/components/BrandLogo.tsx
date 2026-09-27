@@ -55,8 +55,10 @@ export function BrandLogo({
         onError={() => setFailedUrl(logoUrl)}
       />
     );
+
   if (!showAkilio)
-    return <SparklesIcon className={className || 'akilio-mini-icon'} />;
+    return <SparklesIcon className={className || 'akilio-mini-icon'} style={style} />;
+
   const wordmark = variant === 'wordmark';
   return wordmark ? (
     <AkilioWordmark

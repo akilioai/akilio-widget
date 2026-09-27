@@ -172,13 +172,18 @@ function resolveTheme(
   override?: AkilioWidgetProps['theme']
 ): Record<string, string> {
   const theme = { ...(config?.theme_config || {}), ...(override || {}) };
+  const brand = config?.business_profile?.brand;
   return {
-    '--akilio-primary': String(theme.primary_color || '#0F766E'),
+    '--akilio-primary': String(
+      override?.primary_color || brand?.primary_color || '#0F766E'
+    ),
     '--akilio-primary-hover': String(theme.primary_dark_color || '#115E59'),
     '--akilio-primary-foreground': String(
       theme.primary_foreground_color || '#ffffff'
     ),
-    '--akilio-accent': String(theme.accent_color || '#2563eb'),
+    '--akilio-accent': String(
+      override?.accent_color || brand?.secondary_color || '#2563eb'
+    ),
     '--akilio-radius': String(theme.radius || '22px'),
     '--akilio-panel-width': `${Number(theme.panel_width || 440)}px`,
     '--akilio-z-index': String(Number(theme.z_index || 2147483647)),
@@ -2012,7 +2017,7 @@ function AkilioWidgetContent({
   return (
     <BrandingContext.Provider
       value={{
-        logoUrl: theme?.logo_url ?? projectConfig?.theme_config?.logo_url,
+        logoUrl: theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url,
         name: copy.title,
       }}
     >
@@ -2116,7 +2121,7 @@ function AkilioWidgetContent({
           widgetAvailable={widgetAvailable}
           showBranding={displayAkilioBranding}
           businessLogo={
-            theme?.logo_url ?? projectConfig?.theme_config?.logo_url
+            theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url
           }
           showPoweredBy={showPoweredBy}
           locale={locale}

@@ -37,8 +37,9 @@ export function resolveCopy(params: {
       overrides.title ||
       params.agentName ||
       params.brandName ||
-      config?.theme_config?.brand_name ||
       config?.title ||
+      config?.business_profile?.brand?.display_name ||
+      config?.business_profile?.name ||
       base.title,
     emptyState:
       params.welcomeMessage ?? config?.welcome_message ?? base.emptyState,
