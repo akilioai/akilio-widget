@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { CartCapabilitiesContext, productCartActions } from '../lib/cart-capabilities';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioCommercePublicAction,
@@ -60,6 +61,8 @@ function ProductCard({
   actions = [],
   onCommerceAction,
 }: ProductCardProps) {
+  const capabilities = useContext(CartCapabilitiesContext);
+  const directActions = productCartActions(product, capabilities);
   const [selectedId, setSelectedId] = useState(
     firstAvailableVariant(product)?.id
   );
@@ -67,7 +70,9 @@ function ProductCard({
     product.variants?.find((item) => item.id === selectedId) ||
     firstAvailableVariant(product);
   const available = Boolean(variant?.available) && product.available !== false;
-  const selectedActions = actions.filter(
+  const selectedActions = [...directActions, ...actions.filter(action =>
+    !(directActions.length && action.type === 'add_to_cart')
+  )].filter(
     (action) =>
       action.type !== 'add_to_cart' ||
       (available && action.variant_id === variant?.id)

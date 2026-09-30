@@ -282,6 +282,7 @@ export interface AkilioProductAttribute {
 }
 
 export interface AkilioProduct {
+  cart_provider?: 'shopify' | null;
   id: string;
   external_id: string;
   title: string;
@@ -313,6 +314,8 @@ export interface AkilioCommerceCapability {
 }
 
 export interface AkilioCommercePublicAction {
+  /** Direct storefront action; the customer's button click supplies consent. */
+  storefront?: 'shopify';
   type: AkilioCommerceActionType;
   product_id?: string;
   variant_id?: string;

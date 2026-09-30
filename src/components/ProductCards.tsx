@@ -108,7 +108,7 @@ export const ProductCards = memo(function ProductCards({
             action.product_id === product.id &&
             !(
               action.type === 'add_to_cart' &&
-              cartContainsProduct(cart, product.id)
+              !action.storefront && cartContainsProduct(cart, product.id)
             )
         );
         return isDetail ? (

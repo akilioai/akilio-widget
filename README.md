@@ -774,3 +774,20 @@ Use `data-starter-prompts='[]'` to hide prompts. Dedicated logo/name attributes
 override corresponding values in `data-theme`. Malformed prompt JSON falls back
 to configuration defaults. Custom React launchers and external HTML buttons using
 `launcher: 'hidden'` with `open()`, `close()`, or `toggle()` remain supported.
+### Direct product-card cart actions
+
+Product cards and product details expose Add to cart automatically when backend
+capability discovery includes executable `commerce.add_to_cart`. Available
+variants receive direct actions independent of the LLM response. Clicking the
+button supplies consent; backend capability confirmation is still executed.
+Shopify products on their own storefront use the Shopify adapter. The selected variant is added through
+the Shopify Ajax Cart API, sharing the website's browser cart, without a chat or
+LLM round trip. Cards retain their variant selector, display update feedback,
+and link to the storefront cart after success. Themes can listen for the
+`akilio:cart-updated` window event to refresh their cart counter or drawer.
+
+The backend product payload supplies `cart_provider: "shopify"` to select the
+native adapter when applicable. Other products execute the advertised backend
+cart capability. Actions are hidden for unavailable products and blocked
+business-rule decisions. A backend-managed cart does not necessarily share the
+website browser cart; direct website-cart adapters beyond Shopify are not implemented.

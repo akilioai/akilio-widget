@@ -84,6 +84,11 @@ export function CommerceActions({
               <span>
                 <strong>{copy.commerceActionComplete}</strong>
                 {product?.title ? <small>{product.title}</small> : null}
+                {action.storefront === 'shopify' ? (
+                  <a href={`${((window.Shopify as { routes?: { root?: string } })?.routes?.root || '/').replace(/\/$/, '')}/cart`}>
+                    {copy.cart}
+                  </a>
+                ) : null}
               </span>
             </span>
           );
@@ -162,6 +167,7 @@ export function CommerceActions({
               }
               setPending(key);
               void onAction(action)
+                .then(() => setCompleted(key))
                 .catch(() => setError(copy.commerceActionFailed))
                 .finally(() => setPending(null));
             }}

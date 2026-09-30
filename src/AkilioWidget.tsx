@@ -30,6 +30,8 @@ import {
 } from './hooks/storage';
 import { AkilioClient, AkilioHttpError } from './lib/client';
 import { resolveCopy } from './lib/copy';
+import { addToStorefrontCart } from './lib/storefront-cart';
+import { CartCapabilitiesContext } from './lib/cart-capabilities';
 import { resolveLanguagePack } from './locales';
 import widgetCss from './styles.css?inline';
 import {
@@ -1608,6 +1610,15 @@ function AkilioWidgetContent({
       }
 
       const contract = action.confirmation;
+      if (action.type === 'add_to_cart' && action.storefront === 'shopify' && variant) {
+        await addToStorefrontCart(product, variant.id);
+        void client.sendCommerceEvent(projectKey, widgetSubject, {
+          event_type: 'add_to_cart', product_id: product.id, variant_id: variant.id,
+          conversation_id: message.conversationId || conversationId || null,
+          value: variant.price || null, currency: variant.currency || '',
+        }).catch(() => undefined);
+        return;
+      }
       if (
         action.type !== 'add_to_cart' ||
         !variant ||
@@ -2015,6 +2026,7 @@ function AkilioWidgetContent({
     (!effectiveRequireConsent || consentGranted);
 
   return (
+    <CartCapabilitiesContext.Provider value={discoveredCapabilities}>
     <BrandingContext.Provider
       value={{
         logoUrl: theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url,
@@ -2225,6 +2237,7 @@ function AkilioWidgetContent({
         />
       </div>
     </BrandingContext.Provider>
+    </CartCapabilitiesContext.Provider>
   );
 }
 
