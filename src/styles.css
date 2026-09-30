@@ -3458,10 +3458,10 @@
   background: #fff;
   color: #334155;
   cursor: pointer;
-  padding: 3px 7px;
+  padding: 2px 6px !important;
   font: inherit;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
