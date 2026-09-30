@@ -271,9 +271,7 @@ export interface AkilioProductVariant {
   compare_at_price?: string | null;
   currency?: string;
   inventory_quantity?: number;
-  options?: {
-    Size?: string;
-  };
+  options?: Record<string, string>;
   available: boolean;
 }
 

@@ -3437,7 +3437,19 @@
 .akilio-product-variants > div {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+}
+
+.akilio-product-variants legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .akilio-product-variant-option {
@@ -3446,15 +3458,38 @@
   background: #fff;
   color: #334155;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 3px 7px;
   font: inherit;
   font-size: 11px;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .akilio-product-variant-option--selected {
   border-color: var(--akilio-primary);
   background: color-mix(in srgb, var(--akilio-primary) 10%, #fff);
   color: var(--akilio-primary);
+}
+
+.akilio-product-variant-option:focus-visible,
+.akilio-product-variant-select:focus-visible {
+  outline: 2px solid var(--akilio-primary);
+  outline-offset: 2px;
+}
+
+.akilio-product-variant-select {
+  width: 100%;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
 }
 
 .akilio-product-variant-option:disabled {

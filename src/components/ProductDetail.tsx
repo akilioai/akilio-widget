@@ -7,6 +7,7 @@ import type {
   AkilioProductVariant,
 } from '../types';
 import { CommerceActions } from './CommerceActions';
+import ProductVariantSelector from './ProductVariantSelector';
 
 interface ProductDetailProps {
   product: AkilioProduct;
@@ -124,8 +125,7 @@ export default function ProductDetail({
   const selectedActions = actions.filter(
     (action) =>
       action.type !== 'add_to_cart' ||
-      !action.variant_id ||
-      action.variant_id === variant?.id
+      (available && action.variant_id === variant?.id)
   );
   const description = product.description
     ? sanitizedDescription(product.description)
@@ -163,29 +163,12 @@ export default function ProductDetail({
             dangerouslySetInnerHTML={{ __html: description }}
           />
         )}
-        {product.variants.length > 1 && (
-          <fieldset className='akilio-product-variants'>
-            <legend>{copy.productVariants}</legend>
-            <div>
-              {product.variants.map((item) => (
-                <button
-                  key={item.id}
-                  type='button'
-                  className={
-                    item.id === variant?.id
-                      ? 'akilio-product-variant-option akilio-product-variant-option--selected'
-                      : 'akilio-product-variant-option'
-                  }
-                  disabled={!item.available}
-                  aria-pressed={item.id === variant?.id}
-                  onClick={() => setSelectedVariantId(item.id)}
-                >
-                  {item.title || item.sku || item.id}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
+        <ProductVariantSelector
+          variants={product.variants}
+          selectedId={variant?.id}
+          onSelect={setSelectedVariantId}
+          copy={copy}
+        />
         {attributes.length > 0 && (
           <section className='akilio-product-specifications'>
             <h5>{copy.productSpecifications}</h5>

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioCommercePublicAction,
@@ -5,6 +6,7 @@ import type {
   AkilioProductVariant,
 } from '../types';
 import { CommerceActions } from './CommerceActions';
+import ProductVariantSelector from './ProductVariantSelector';
 
 function firstAvailableVariant(
   product: AkilioProduct
@@ -58,8 +60,18 @@ function ProductCard({
   actions = [],
   onCommerceAction,
 }: ProductCardProps) {
-  const variant = firstAvailableVariant(product);
+  const [selectedId, setSelectedId] = useState(
+    firstAvailableVariant(product)?.id
+  );
+  const variant =
+    product.variants?.find((item) => item.id === selectedId) ||
+    firstAvailableVariant(product);
   const available = Boolean(variant?.available) && product.available !== false;
+  const selectedActions = actions.filter(
+    (action) =>
+      action.type !== 'add_to_cart' ||
+      (available && action.variant_id === variant?.id)
+  );
   const price = formatPrice(variant?.price, variant?.currency, locale);
   const compareAt = formatPrice(
     variant?.compare_at_price || undefined,
@@ -94,10 +106,13 @@ function ProductCard({
           <span className='akilio-product-vendor'>{product.vendor}</span>
         )}
         <h4>{product.title}</h4>
-        {variant?.title && variant.title !== product.title && (
-          <span className='akilio-product-variant'>{variant.title}</span>
-        )}
-        <div className='akilio-product-price'>
+        <ProductVariantSelector
+          variants={product.variants || []}
+          selectedId={variant?.id}
+          onSelect={setSelectedId}
+          copy={copy}
+        />
+        <div className='akilio-product-price' aria-live='polite'>
           {price ? (
             <strong>{price}</strong>
           ) : (
@@ -129,9 +144,9 @@ function ProductCard({
             {copy.viewProduct}
           </button>
         )}
-        {actions.length && onCommerceAction ? (
+        {selectedActions.length && onCommerceAction ? (
           <CommerceActions
-            actions={actions}
+            actions={selectedActions}
             products={[product]}
             copy={copy}
             onAction={onCommerceAction}
