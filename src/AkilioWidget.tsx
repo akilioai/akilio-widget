@@ -28,10 +28,10 @@ import {
   useLocalString,
   writeLocalValue,
 } from './hooks/storage';
+import { CartCapabilitiesContext } from './lib/cart-capabilities';
 import { AkilioClient, AkilioHttpError } from './lib/client';
 import { resolveCopy } from './lib/copy';
 import { addToStorefrontCart } from './lib/storefront-cart';
-import { CartCapabilitiesContext } from './lib/cart-capabilities';
 import { resolveLanguagePack } from './locales';
 import widgetCss from './styles.css?inline';
 import {
@@ -477,6 +477,8 @@ function AkilioWidgetContent({
     );
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [voicePending, setVoicePending] = useState(false);
+  const voicePendingRef = useRef(false);
   const [cart, setCart] = useState<AkilioCart | null>(null);
   const [cartLoading, setCartLoading] = useState(false);
   const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
@@ -1081,7 +1083,8 @@ function AkilioWidgetContent({
       capabilityConfirmationId?: string,
       replay = false,
       clarificationResponse?: AkilioChatRequest['clarification_response'],
-      entryContextOverride?: AkilioEntryContext
+      entryContextOverride?: AkilioEntryContext,
+      voiceTranscriptionId?: string
     ): Promise<AkilioChatResponse> => {
       if (!trimmed)
         throw publicApiError('INVALID_QUESTION', 'Question is empty');
@@ -1091,7 +1094,7 @@ function AkilioWidgetContent({
           'This widget is not currently available'
         );
       }
-      if (loading)
+      if (loading || (voicePendingRef.current && !voiceTranscriptionId))
         throw publicApiError('BUSY', 'An answer is already in progress');
       if (Date.now() < rateLimitedUntil) {
         throw publicApiError(
@@ -1158,6 +1161,7 @@ function AkilioWidgetContent({
           context_id: contextId || undefined,
           capability_confirmation_id: capabilityConfirmationId,
           clarification_response: clarificationResponse,
+          voice_transcription_id: voiceTranscriptionId,
           message: trimmed,
           intent,
           locale,
@@ -1330,7 +1334,7 @@ function AkilioWidgetContent({
 
   publicStateRef.current = {
     open: panelOpen,
-    busy: loading,
+    busy: loading || voicePending,
     conversationId: conversationId || null,
   };
 
@@ -1610,13 +1614,22 @@ function AkilioWidgetContent({
       }
 
       const contract = action.confirmation;
-      if (action.type === 'add_to_cart' && action.storefront === 'shopify' && variant) {
+      if (
+        action.type === 'add_to_cart' &&
+        action.storefront === 'shopify' &&
+        variant
+      ) {
         await addToStorefrontCart(product, variant.id);
-        void client.sendCommerceEvent(projectKey, widgetSubject, {
-          event_type: 'add_to_cart', product_id: product.id, variant_id: variant.id,
+        void client
+          .sendCommerceEvent(projectKey, widgetSubject, {
+            event_type: 'add_to_cart',
+            product_id: product.id,
+            variant_id: variant.id,
           conversation_id: message.conversationId || conversationId || null,
-          value: variant.price || null, currency: variant.currency || '',
-        }).catch(() => undefined);
+            value: variant.price || null,
+            currency: variant.currency || '',
+          })
+          .catch(() => undefined);
         return;
       }
       if (
@@ -2029,7 +2042,8 @@ function AkilioWidgetContent({
     <CartCapabilitiesContext.Provider value={discoveredCapabilities}>
     <BrandingContext.Provider
       value={{
-        logoUrl: theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url,
+          logoUrl:
+            theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url,
         name: copy.title,
       }}
     >
@@ -2060,7 +2074,9 @@ function AkilioWidgetContent({
             actionLabel={copy.summarizePage}
             dismissLabel={copy.proactiveSummaryDismiss}
             onDismiss={() => setProactiveSummarySeen('dismissed')}
-            onOpen={() => void submitProactiveSummary().catch(() => undefined)}
+              onOpen={() =>
+                void submitProactiveSummary().catch(() => undefined)
+              }
             primaryColor={styleVars['--akilio-primary'] || undefined}
             showBranding={displayAkilioBranding}
           />
@@ -2068,7 +2084,8 @@ function AkilioWidgetContent({
         {showContextualPrompt && (
           <ContextualPrompt
             placeholder={
-              contextualPromptOptions?.placeholder || copy.contextualPlaceholder
+                contextualPromptOptions?.placeholder ||
+                copy.contextualPlaceholder
             }
             dismissLabel={copy.contextualDismiss}
             dismissible={contextualPromptOptions?.dismissible !== false}
@@ -2133,7 +2150,8 @@ function AkilioWidgetContent({
           widgetAvailable={widgetAvailable}
           showBranding={displayAkilioBranding}
           businessLogo={
-            theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url
+              theme?.logo_url ??
+              projectConfig?.business_profile?.brand?.logo_url
           }
           showPoweredBy={showPoweredBy}
           locale={locale}
@@ -2146,7 +2164,7 @@ function AkilioWidgetContent({
           messages={displayedMessages}
           feedbackPending={feedbackPending}
           streamingMessage={streamingMessage}
-          loading={loading}
+          loading={loading || voicePending}
           loadingLabel={
             streamActivity.message ||
             (() => {
@@ -2180,6 +2198,26 @@ function AkilioWidgetContent({
           onToggleColorMode={toggleColorMode}
           onClear={clearHistory}
           onSubmit={submit}
+          onVoiceSubmit={async (audio, signal) => {
+            if (voicePendingRef.current)
+              throw publicApiError('BUSY', 'Voice processing is in progress');
+            voicePendingRef.current = true;
+            publicStateRef.current.busy = true;
+            setVoicePending(true);
+            try {
+              const voice = await client.transcribeVoice(
+                projectKey, widgetSubject, audio, signal
+              );
+              if (!signal.aborted) await submit(
+                voice.transcript, undefined, undefined, false,
+                undefined, undefined, voice.id
+              );
+            } finally {
+              voicePendingRef.current = false;
+              publicStateRef.current.busy = false;
+              setVoicePending(false);
+            }
+          }}
           onDraftChange={handleDraftChange}
           onFeedback={sendFeedback}
           starterQuestions={copy.suggestions}

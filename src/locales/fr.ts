@@ -3,6 +3,15 @@ import type { AkilioLanguagePack } from '../types';
 export const fr = {
   direction: 'ltr',
   messages: {
+    recordVoice: 'Enregistrer un message vocal',
+    stopVoice: 'Arrêter l’enregistrement',
+    sendVoice: 'Envoyer le message vocal',
+    cancelVoice: 'Annuler le message vocal',
+    voiceTranscribing: 'Traitement de votre message vocal…',
+    voiceFailure:
+      'Je n’ai pas pu comprendre ce message vocal. Renvoyez-le ou écrivez votre question.',
+    voicePermissionError:
+      'Le microphone est inaccessible. Autorisez l’accès ou écrivez votre question.',
     launcher: 'Demander à Akilio',
     title: 'Demander à Akilio',
     description: "Propulsé par l'IA",

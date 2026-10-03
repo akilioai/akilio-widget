@@ -791,3 +791,20 @@ native adapter when applicable. Other products execute the advertised backend
 cart capability. Actions are hidden for unavailable products and blocked
 business-rule decisions. A backend-managed cart does not necessarily share the
 website browser cart; direct website-cart adapters beyond Shopify are not implemented.
+
+### Voice messages
+
+The composer now supports recording, playback preview, send, and cancel on browsers
+with MediaRecorder and microphone permission. HTTPS (or supported localhost access)
+is required. Recording is capped at five minutes and 10 MiB. EN/FR copy can be
+overridden through the existing translation/copy configuration.
+
+Sending uploads to the authenticated public chat voice endpoint, polls private
+transcription status, then submits the transcript through normal chat. The backend
+must include the shared voice migrations and a transcription worker (or the existing
+explicit development synchronous-processing mode). Voice input produces text replies;
+this does not enable synthesized voice responses.
+
+Voice uploads and polling use the existing widget bearer-token/origin mechanism.
+Microphone capture stops when the panel closes or consent becomes unavailable.
+Update your distributed bundle to make these controls available in deployed widgets.

@@ -61,6 +61,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onToggleColorMode,
       onClear,
       onSubmit,
+      onVoiceSubmit,
       onDraftChange,
       onFeedback,
       onProductClick,
@@ -325,6 +326,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           showPoweredBy={showPoweredBy}
           copy={copy}
           onSubmit={onSubmit}
+          onVoiceSubmit={open ? onVoiceSubmit : undefined}
           onDraftChange={onDraftChange}
           onReviewConsent={
             requireConsent && consentDecision === 'rejected'

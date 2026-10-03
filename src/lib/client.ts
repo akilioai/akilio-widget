@@ -134,6 +134,7 @@ export class AkilioClient {
   private fetchImpl: typeof fetch;
   private auth?: AkilioAuthConfig;
   private widgetToken: CachedWidgetToken | null = null;
+  private voiceRequestIds = new WeakMap<Blob, string>();
   private widgetTokenPromise: Promise<CachedWidgetToken> | null = null;
   private widgetTokenPromiseKey: string | null = null;
   private mode: AkilioMode;
@@ -295,7 +296,15 @@ export class AkilioClient {
     path: string,
     init: RequestInit = {}
   ): Promise<T> {
-    const headers = await this.baseHeaders(Boolean(init.body));
+    const headers = await this.baseHeaders(
+      Boolean(init.body) &&
+        !(typeof FormData !== 'undefined' && init.body instanceof FormData)
+    );
+    if (typeof FormData !== 'undefined' && init.body instanceof FormData) {
+      for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === 'content-type') delete headers[key];
+      }
+    }
     const hostToken = await this.hostManagedToken();
 
     if (hostToken) {
@@ -486,6 +495,71 @@ export class AkilioClient {
       '/widget/events/',
       { method: 'POST', body: JSON.stringify(event) }
     );
+  }
+
+  async transcribeVoice(
+    projectKey: string,
+    subject: string | undefined,
+    audio: Blob,
+    signal?: AbortSignal
+  ): Promise<{ transcript: string; id: string }> {
+    type VoiceStatus = {
+      id: string;
+      status: string;
+      transcript: string;
+      language: string;
+      error: string;
+    };
+    const body = new FormData();
+    const extension = audio.type.includes('mp4')
+      ? 'm4a'
+      : audio.type.includes('ogg')
+        ? 'ogg'
+        : 'webm';
+    body.append('audio', audio, 'voice.' + extension);
+    body.append('workspace_key', projectKey);
+    if (typeof globalThis.crypto?.randomUUID === 'function') {
+      const requestId = this.voiceRequestIds.get(audio) || crypto.randomUUID();
+      this.voiceRequestIds.set(audio, requestId);
+      body.append('request_id', requestId);
+    }
+    let result = await this.authenticatedRequest<VoiceStatus>(
+      projectKey,
+      subject,
+      '/chat/voice/',
+      { method: 'POST', body, signal }
+    );
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError');
+      if (result.status === 'completed' && result.transcript.trim())
+        return { transcript: result.transcript, id: result.id };
+      if (result.status === 'failed') {
+        this.voiceRequestIds.delete(audio);
+        throw new Error(result.error || 'VOICE_TRANSCRIPTION_FAILED');
+      }
+      await new Promise<void>((resolve, reject) => {
+        const abort = () => {
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', abort);
+          reject(new DOMException('Cancelled', 'AbortError'));
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener('abort', abort);
+          resolve();
+        }, 3000);
+        signal?.addEventListener('abort', abort, { once: true });
+      });
+      result = await this.authenticatedRequest<VoiceStatus>(
+        projectKey,
+        subject,
+        '/chat/voice/' +
+          encodeURIComponent(result.id) +
+          '/?workspace_key=' +
+          encodeURIComponent(projectKey),
+        { signal }
+      );
+    }
+    throw new Error('VOICE_TRANSCRIPTION_TIMEOUT');
   }
 
   sendMessage(

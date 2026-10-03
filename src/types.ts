@@ -582,6 +582,7 @@ export interface AkilioWidgetPolicy {
 }
 
 export interface AkilioChatRequest {
+  voice_transcription_id?: string;
   project_key: string;
   conversation_id?: string;
   context_id?: string;
@@ -886,6 +887,13 @@ export interface AkilioCopyOverrides {
   humanRequestSuccess?: string;
   clarificationNeeded?: string;
   clarificationSubmit?: string;
+  recordVoice?: string;
+  stopVoice?: string;
+  sendVoice?: string;
+  cancelVoice?: string;
+  voiceTranscribing?: string;
+  voiceFailure?: string;
+  voicePermissionError?: string;
   voteUp?: string;
   voteDown?: string;
   requestFailed?: string;
@@ -1127,6 +1135,7 @@ export interface ChatPanelProps {
   onToggleColorMode: () => void;
   onClear: () => void;
   onSubmit: (query: string) => Promise<AkilioChatResponse>;
+  onVoiceSubmit?: (audio: Blob, signal: AbortSignal) => Promise<void>;
   onDraftChange?: (draft: string, manual: boolean) => void;
   onFeedback: (
     message: AkilioChatMessage,

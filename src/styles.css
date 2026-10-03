@@ -1484,7 +1484,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--akilio-primary);
-  color: #fff;
+  color: #fff !important;
   cursor: pointer;
   padding: 0;
   transition:
@@ -3996,3 +3996,23 @@
   width: 30px !important;
   height: 30px !important;
 }
+
+.akilio-voice-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 12px;
+  color: inherit;
+}
+.akilio-voice-input [role='status'] { flex: 1; }
+.akilio-voice-input audio { width: 100%; min-width: 0; height: 36px; }
+.akilio-voice-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
+.akilio-voice-dot--waiting { background: var(--akilio-primary); }
+.akilio-voice-duration { font-variant-numeric: tabular-nums; }
+.akilio-voice-error { padding: 6px 12px; font-size: 12px; }
+.akilio-composer-box { align-items: center; }
+.akilio-composer textarea { min-width: 0; }
+.akilio-composer-submit:focus-visible { outline: 2px solid var(--akilio-primary); outline-offset: 3px; }

@@ -3,6 +3,15 @@ import type { AkilioLanguagePack } from '../types';
 export const en = {
   direction: 'ltr',
   messages: {
+    recordVoice: 'Record a voice message',
+    stopVoice: 'Stop recording',
+    sendVoice: 'Send voice message',
+    cancelVoice: 'Cancel voice message',
+    voiceTranscribing: 'Processing your voice message…',
+    voiceFailure:
+      'I couldn’t understand this voice message. Please resend it or type your question.',
+    voicePermissionError:
+      'Microphone access is unavailable. Allow access or type your question.',
     launcher: 'Ask Akilio',
     title: 'Ask Akilio',
     description: 'Powered by AI',

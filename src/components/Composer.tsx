@@ -10,6 +10,7 @@ import {
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type { AkilioChatIntent, AkilioChatResponse } from '../types';
 import { SendIcon, SparklesIcon } from './Icons';
+import { VoiceRecorder } from './VoiceRecorder';
 
 export interface ComposerHandle {
   getDraft(): string;
@@ -27,6 +28,7 @@ interface ComposerProps {
   disabled: boolean;
   copy: AkilioResolvedCopy;
   onSubmit: (query: string) => Promise<AkilioChatResponse>;
+  onVoiceSubmit?: (audio: Blob, signal: AbortSignal) => Promise<void>;
   onReviewConsent?: () => void;
   onDraftChange?: (draft: string, manual: boolean) => void;
   disabledMessage?: string;
@@ -42,6 +44,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     disabled,
     copy,
     onSubmit,
+    onVoiceSubmit,
     onReviewConsent,
     onDraftChange,
     disabledMessage,
@@ -53,6 +56,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   ref
 ) {
   const [query, setQuery] = useState('');
+  const [voiceBusy, setVoiceBusy] = useState(false);
   const queryRef = useRef('');
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -68,7 +72,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   const submitDraft = async (): Promise<AkilioChatResponse> => {
     const trimmed = queryRef.current.trim();
     if (!trimmed) throw new Error('EMPTY_DRAFT');
-    if (loading) throw new Error('BUSY');
+    if (loading || voiceBusy) throw new Error('BUSY');
     if (disabled) throw new Error('INVALID_QUESTION');
     setQuery('');
     queryRef.current = '';
@@ -115,7 +119,36 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       focus: () => inputRef.current?.focus(),
       submit: submitDraft,
     }),
-    [onDraftChange, onSubmit, query, loading, disabled]
+    [onDraftChange, onSubmit, query, loading, disabled, voiceBusy]
+  );
+
+  const textComposer = (
+    <>
+      <textarea
+        ref={inputRef}
+        value={query}
+        rows={1}
+        onChange={(event) => {
+          queryRef.current = event.target.value;
+          setQuery(event.target.value);
+          onDraftChange?.(event.target.value, true);
+        }}
+        onKeyDown={onKeyDown}
+        placeholder={copy.placeholder}
+        aria-label={copy.placeholder}
+        disabled={disabled}
+        title={disabled ? disabledMessage || copy.privacyRequired : copy.helper}
+      />
+      <button
+        type='submit'
+        aria-label={copy.submit}
+        disabled={loading || voiceBusy || disabled || !query.trim()}
+        className='akilio-composer-submit'
+        title={loading ? copy.loading : copy.submit}
+      >
+        <SendIcon color={'#FFF'} />
+      </button>
+    </>
   );
 
   return (
@@ -137,33 +170,21 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           ))}
         </div>
       )}
-      <div className='akilio-composer-box'>
-        <textarea
-          ref={inputRef}
-          value={query}
-          rows={1}
-          onChange={(event) => {
-            queryRef.current = event.target.value;
-            setQuery(event.target.value);
-            onDraftChange?.(event.target.value, true);
+      {onVoiceSubmit ? (
+        <VoiceRecorder
+          disabled={disabled || (loading && !voiceBusy)}
+          copy={copy}
+          onBusyChange={setVoiceBusy}
+          onSubmit={async (audio, signal) => {
+            if (loading) throw new Error('BUSY');
+            await onVoiceSubmit(audio, signal);
           }}
-          onKeyDown={onKeyDown}
-          placeholder={copy.placeholder}
-          aria-label={copy.placeholder}
-          disabled={disabled}
-          title={
-            disabled ? disabledMessage || copy.privacyRequired : copy.helper
-          }
-        />
-        <button
-          type='submit'
-          disabled={loading || disabled || !query.trim()}
-          className='akilio-composer-submit'
-          title={loading ? copy.loading : copy.submit}
         >
-          <SendIcon color={'#FFF'} />
-        </button>
-      </div>
+          {textComposer}
+        </VoiceRecorder>
+      ) : (
+        <div className='akilio-composer-box'>{textComposer}</div>
+      )}
       {disabled && onReviewConsent && (
         <div className='akilio-composer-help'>
           {disabledMessage || copy.privacyRequired}{' '}

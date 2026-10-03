@@ -131,3 +131,32 @@ export function MoonIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function MicrophoneIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox='0 0 20 20' fill='none' aria-hidden='true' {...props}>
+      <rect
+        x='7'
+        y='2'
+        width='6'
+        height='10'
+        rx='3'
+        stroke='currentColor'
+        strokeWidth='1.6'
+      />
+      <path
+        d='M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3M7 18h6'
+        stroke='currentColor'
+        strokeWidth='1.6'
+        strokeLinecap='round'
+      />
+    </svg>
+  );
+}
+export function StopIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox='0 0 20 20' fill='none' aria-hidden='true' {...props}>
+      <rect x='5' y='5' width='10' height='10' rx='2' fill='currentColor' />
+    </svg>
+  );
+}
