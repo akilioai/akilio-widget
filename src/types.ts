@@ -577,6 +577,8 @@ export interface AkilioWidgetPolicy {
   assistant_mode: AkilioAssistantMode;
   /** Whether product results and commerce events may be used. */
   commerce_enabled: boolean;
+  /** Whether the workspace plan allows voice input. */
+  audio_enabled?: boolean;
   /** Branding treatment the widget must apply. */
   branding: AkilioWidgetBranding;
 }

@@ -2198,7 +2198,7 @@ function AkilioWidgetContent({
           onToggleColorMode={toggleColorMode}
           onClear={clearHistory}
           onSubmit={submit}
-          onVoiceSubmit={async (audio, signal) => {
+          onVoiceSubmit={widgetPolicy?.audio_enabled === false ? undefined : async (audio, signal) => {
             if (voicePendingRef.current)
               throw publicApiError('BUSY', 'Voice processing is in progress');
             voicePendingRef.current = true;

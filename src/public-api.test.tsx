@@ -190,6 +190,47 @@ afterEach(() => {
 });
 
 describe('Akilio public API', () => {
+  it.each([false, true])(
+    'uses the server audio entitlement (%s) to show voice input',
+    async (audioEnabled) => {
+      vi.stubGlobal('MediaRecorder', class {});
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: { getUserMedia: vi.fn() },
+      });
+      installFetch({
+        widgetPolicy: {
+          available: true,
+          assistant_mode: 'knowledge',
+          commerce_enabled: false,
+          audio_enabled: audioEnabled,
+          branding: 'white_label',
+        },
+      });
+      const view = render(
+        <AkilioWidget
+          apiBaseUrl='https://api.example.test'
+          projectKey='public-key'
+          styleIsolation='scoped'
+          enableTour={false}
+        />
+      );
+      fireEvent.click(
+        view.container.querySelector<HTMLButtonElement>('.akilio-launcher')!
+      );
+      await waitFor(() =>
+        expect(view.container.querySelector('textarea')).toBeTruthy()
+      );
+      await waitFor(() =>
+        expect(
+          !!view.container.querySelector(
+            'button[aria-label="Record a voice message"]'
+          )
+        ).toBe(audioEnabled)
+      );
+    }
+  );
+
   it('renders the welcome message returned by the public configuration', async () => {
     installFetch({ welcomeMessage: 'Welcome from the workspace.' });
     const view = render(
