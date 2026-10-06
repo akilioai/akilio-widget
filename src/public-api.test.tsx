@@ -40,6 +40,8 @@ function streamResponse(
 
 function installFetch(
   options: {
+    identityRequired?: boolean;
+    identityMethods?: ('email' | 'phone')[];
     delayed?: boolean;
     delayedFeedback?: boolean;
     streamStatus?: number;
@@ -50,6 +52,8 @@ function installFetch(
     finalOverrides?: Record<string, unknown>;
   } = {}
 ) {
+  let identityConfirmed = false;
+  let identityQuestions = 0;
   let release: (() => void) | undefined;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -61,6 +65,35 @@ function installFetch(
   const fetchMock = vi.fn(
     async (input: RequestInfo | URL, _init?: RequestInit) => {
       const url = String(input);
+      if (url.includes('/customer-identity/session/'))
+        return json({
+          authenticated: identityConfirmed,
+          identity_id: identityConfirmed ? 'identity' : null,
+          assurance_level: identityConfirmed
+            ? options.identityMethods?.[0] === 'phone'
+              ? 'verified_phone'
+              : 'verified_email'
+            : null,
+          verified_at: null,
+          expires_at: identityConfirmed
+            ? new Date(Date.now() + 3600000).toISOString()
+            : null,
+        });
+      if (url.includes('/customer-identity/verifications/')) {
+        if (url.endsWith('/confirm/')) {
+          identityConfirmed = true;
+          return json({ verified: true });
+        }
+        return json({
+          verification_id: 'challenge',
+          status: 'pending',
+          masked_identifier:
+            options.identityMethods?.[0] === 'phone'
+              ? '+•••••••2671'
+              : 'a***@example.com',
+          expires_at: new Date(Date.now() + 300000).toISOString(),
+        });
+      }
       if (url.includes('/config/')) {
         return json({
           project_key: 'public-key',
@@ -97,7 +130,18 @@ function installFetch(
         if (options.streamStatus)
           return json({ detail: 'Unavailable' }, options.streamStatus);
         if (options.delayed) await gate;
-        return streamResponse('Streamed answer', options.finalOverrides);
+        identityQuestions++;
+        return streamResponse('Streamed answer', {
+          ...options.finalOverrides,
+          ...(options.identityRequired && identityQuestions === 1
+            ? {
+                identity_verification_required: {
+                  methods: options.identityMethods || ['email'],
+                  purpose: 'identity',
+                },
+              }
+            : {}),
+        });
       }
       if (url.endsWith('/chat/')) {
         return json({
@@ -1337,4 +1381,80 @@ describe('Akilio public API', () => {
     );
     expect(secondView.container.querySelector('.akilio-coachmark')).toBeNull();
   });
+});
+
+it('resumes the identity-gated question once in the same conversation and keeps codes outside chat', async () => {
+  const { fetchMock } = installFetch({ identityRequired: true });
+  const view = await mountWidget();
+  await act(() => window.AkilioWidget!.open());
+  await act(() => window.AkilioWidget!.ask('Show my account'));
+  fireEvent.change(view.getByLabelText('Email address'), {
+    target: { value: 'alice@example.com' },
+  });
+  fireEvent.click(view.getByRole('button', { name: 'Send code' }));
+  await waitFor(() =>
+    expect(view.getByLabelText('Verification code')).toBeTruthy()
+  );
+  fireEvent.change(view.getByLabelText('Verification code'), {
+    target: { value: '001234' },
+  });
+  fireEvent.click(view.getByRole('button', { name: 'Verify' }));
+  await waitFor(() =>
+    expect(
+      fetchMock.mock.calls.filter(([url]) =>
+        String(url).includes('/chat/stream/')
+      )
+    ).toHaveLength(2)
+  );
+  const chatCalls = fetchMock.mock.calls.filter(([url]) =>
+    String(url).includes('/chat/stream/')
+  );
+  expect(JSON.parse(chatCalls[1][1]?.body as string).conversation_id).toBe(
+    'conversation-1'
+  );
+  expect(JSON.stringify(chatCalls)).not.toContain('001234');
+  expect(view.container.textContent).not.toContain('001234');
+  expect(
+    view.container.querySelectorAll('.akilio-message-row--user')
+  ).toHaveLength(1);
+  expect(view.getByText(/Email verified/)).toBeTruthy();
+});
+
+it('opens a phone-only identity requirement and resumes after WhatsApp verification', async () => {
+  const { fetchMock } = installFetch({
+    identityRequired: true,
+    identityMethods: ['phone'],
+  });
+  const view = await mountWidget();
+  await act(() => window.AkilioWidget!.open());
+  await act(() => window.AkilioWidget!.ask('Show my account'));
+  expect(view.queryByLabelText('Email address')).toBeNull();
+  fireEvent.change(view.getByLabelText('Phone number'), {
+    target: { value: '+14155552671' },
+  });
+  fireEvent.click(view.getByRole('button', { name: 'Send code' }));
+  await waitFor(() =>
+    expect(view.getByLabelText('Verification code')).toBeTruthy()
+  );
+  const request = fetchMock.mock.calls.find(([url]) =>
+    String(url).endsWith('/customer-identity/verifications/')
+  );
+  expect(JSON.parse(request![1]?.body as string)).toMatchObject({
+    type: 'phone',
+    value: '+14155552671',
+  });
+  expect(view.getByText('Check WhatsApp')).toBeTruthy();
+  fireEvent.change(view.getByLabelText('Verification code'), {
+    target: { value: '001234' },
+  });
+  fireEvent.click(view.getByRole('button', { name: 'Verify' }));
+  await waitFor(() => expect(view.getByText(/Phone number verified/)).toBeTruthy());
+  const chatCalls = fetchMock.mock.calls.filter(([url]) =>
+    String(url).includes('/chat/stream/')
+  );
+  expect(chatCalls).toHaveLength(2);
+  expect(JSON.parse(chatCalls[1][1]?.body as string).conversation_id).toBe(
+    'conversation-1'
+  );
+  expect(JSON.stringify(chatCalls)).not.toContain('001234');
 });

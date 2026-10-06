@@ -142,7 +142,6 @@ export function CartPanel({
                 (action) => action.type === 'remove_from_cart'
               );
               const key = (action: AkilioCartAction) => actionKey(line, action);
-              console.log(line);
 
               return (
                 <li key={line.id} className='akilio-cart-line'>

@@ -3,6 +3,39 @@ import type { AkilioLanguagePack } from '../types';
 export const fr = {
   direction: 'ltr',
   messages: {
+    identityGenericTitle: 'Vérifiez votre identité',
+    identityPhone: 'Numéro de téléphone',
+    identityPhoneHint:
+      'Incluez l’indicatif du pays. Vous recevrez le code sur WhatsApp.',
+    identityPhoneSent: 'Nous avons envoyé un code WhatsApp au {phone}.',
+    identityPhoneCodeTitle: 'Consultez WhatsApp',
+    identityPhoneCodeHint:
+      'Saisissez le code reçu sur WhatsApp. Vous pouvez le coller ici.',
+    identityPhoneVerified: 'Numéro de téléphone vérifié',
+    identityChangePhone: 'Utiliser un autre numéro',
+    identityCodeTitle: 'Consultez votre boîte mail',
+    identityDescription:
+      'Une rapide vérification nous aide à poursuivre votre demande personnelle.',
+    identityCodeHint:
+      'Saisissez le code reçu par e-mail. Vous pouvez le coller ici.',
+    identitySending: 'Envoi…',
+    identityTitle: 'Vérifiez votre adresse e-mail',
+    identityEmail: 'Adresse e-mail',
+    identityCode: 'Code de vérification',
+    identitySend: 'Envoyer le code',
+    identityConfirm: 'Vérifier',
+    identityResend: 'Renvoyer le code',
+    identityCancel: 'Annuler',
+    identitySent: 'Nous avons envoyé un code à {email}.',
+    identityVerified: 'Adresse e-mail vérifiée',
+    identityInvalid: 'Ce code ne semble pas correct. Vous pouvez réessayer.',
+    identityExpired: 'Ce code a expiré. Demandez un nouveau code.',
+    identityUnavailable:
+      'La vérification est temporairement indisponible. Réessayez plus tard.',
+    identityLimited: 'Veuillez patienter avant de réessayer.',
+    identityChangeEmail: 'Utiliser une autre adresse e-mail',
+    identityBusy: 'Vérification…',
+
     recordVoice: 'Enregistrer un message vocal',
     stopVoice: 'Arrêter l’enregistrement',
     sendVoice: 'Envoyer le message vocal',

@@ -15,6 +15,8 @@ import type {
   AkilioCustomerServiceToolResponse,
   AkilioEntryContext,
   AkilioFeedbackRating,
+  AkilioIdentitySession,
+  AkilioIdentityVerification,
   AkilioMode,
   AkilioProjectConfig,
   AkilioWidgetAnalyticsEvent,
@@ -560,6 +562,97 @@ export class AkilioClient {
       );
     }
     throw new Error('VOICE_TRANSCRIPTION_TIMEOUT');
+  }
+
+  requestIdentityVerification(
+    projectKey: string,
+    subject: string | undefined,
+    conversationId: string,
+    value: string,
+    purpose: 'identity' | 'step_up' = 'identity',
+    signal?: AbortSignal,
+    identifierType: 'email' | 'phone' = 'email'
+  ): Promise<AkilioIdentityVerification> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      '/customer-identity/verifications/',
+      {
+        method: 'POST',
+        signal,
+        cache: 'no-store',
+        body: JSON.stringify({
+          workspace_key: projectKey,
+          conversation_id: conversationId,
+          type: identifierType,
+          value,
+          purpose,
+        }),
+      }
+    );
+  }
+  confirmIdentityVerification(
+    projectKey: string,
+    subject: string | undefined,
+    conversationId: string,
+    verificationId: string,
+    code: string,
+    signal?: AbortSignal
+  ): Promise<{
+    verified: boolean;
+    assurance_level: string | null;
+    expires_at: string | null;
+  }> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      `/customer-identity/verifications/${encodeURIComponent(verificationId)}/confirm/`,
+      {
+        method: 'POST',
+        signal,
+        cache: 'no-store',
+        body: JSON.stringify({
+          workspace_key: projectKey,
+          conversation_id: conversationId,
+          code,
+        }),
+      }
+    );
+  }
+  resendIdentityVerification(
+    projectKey: string,
+    subject: string | undefined,
+    conversationId: string,
+    verificationId: string,
+    signal?: AbortSignal
+  ): Promise<AkilioIdentityVerification> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      `/customer-identity/verifications/${encodeURIComponent(verificationId)}/resend/`,
+      {
+        method: 'POST',
+        signal,
+        cache: 'no-store',
+        body: JSON.stringify({
+          workspace_key: projectKey,
+          conversation_id: conversationId,
+        }),
+      }
+    );
+  }
+  getIdentitySession(
+    projectKey: string,
+    subject: string | undefined,
+    conversationId: string,
+    signal?: AbortSignal
+  ): Promise<AkilioIdentitySession> {
+    return this.authenticatedRequest(
+      projectKey,
+      subject,
+      `/customer-identity/session/?workspace_key=${encodeURIComponent(projectKey)}&conversation_id=${encodeURIComponent(conversationId)}`,
+      { signal, cache: 'no-store' }
+    );
   }
 
   sendMessage(

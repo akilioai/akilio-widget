@@ -316,6 +316,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             </div>
           </section>
         )}
+        {props.identityVerification}
         <Composer
           ref={composerRef}
           loading={loading}

@@ -440,6 +440,7 @@ export interface AkilioCurrentCartResponse {
 }
 
 export interface AkilioProjectConfig {
+  identity_verification_methods?: ('email' | 'phone')[];
   project_key: string;
   name: string;
   slug: string;
@@ -682,7 +683,27 @@ export interface AkilioClarificationResponse {
   values: Record<string, string>;
 }
 
+export interface AkilioIdentityVerification {
+  identifier_type?: 'email' | 'phone';
+  verification_id: string;
+  status: string;
+  masked_identifier: string;
+  expires_at: string;
+}
+export interface AkilioIdentitySession {
+  authenticated: boolean;
+  identity_id: string | null;
+  assurance_level: string | null;
+  verified_at: string | null;
+  expires_at: string | null;
+}
+export interface AkilioIdentityRequirement {
+  methods: string[];
+  purpose?: 'identity' | 'step_up';
+}
+
 export interface AkilioChatResponse {
+  identity_verification_required?: AkilioIdentityRequirement;
   schema_version?: string;
   conversation_id: string;
   context_id: string;
@@ -837,6 +858,34 @@ export interface AkilioChatMessage {
 }
 
 export interface AkilioCopyOverrides {
+  identityTitle?: string;
+  identityEmail?: string;
+  identityCode?: string;
+  identitySend?: string;
+  identityConfirm?: string;
+  identityResend?: string;
+  identityCancel?: string;
+  identitySent?: string;
+  identityVerified?: string;
+  identityInvalid?: string;
+  identityExpired?: string;
+  identityUnavailable?: string;
+  identityLimited?: string;
+  identityChangeEmail?: string;
+  identityBusy?: string;
+  identityGenericTitle?: string;
+  identityPhone?: string;
+  identityPhoneHint?: string;
+  identityPhoneSent?: string;
+  identityPhoneCodeTitle?: string;
+  identityPhoneCodeHint?: string;
+  identityPhoneVerified?: string;
+  identityChangePhone?: string;
+  identityCodeTitle?: string;
+  identityDescription?: string;
+  identityCodeHint?: string;
+  identitySending?: string;
+
   launcher?: string;
   title?: string;
   description?: string;
@@ -1110,6 +1159,7 @@ export interface AkilioWidgetProps {
 }
 
 export interface ChatPanelProps {
+  identityVerification?: ReactNode;
   panelId: string;
   open: boolean;
   isDesktop: boolean;

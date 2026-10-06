@@ -14,8 +14,10 @@ import { createPortal } from 'react-dom';
 import { BrandingContext } from './components/BrandLogo';
 import { ChatPanel, type ChatPanelHandle } from './components/ChatPanel';
 import { ContextualPrompt } from './components/ContextualPrompt';
+import { IdentityVerification } from './components/IdentityVerification';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
+import { useCurrentCart } from './hooks/current-cart';
 import { useNearPageEnd } from './hooks/page-end';
 import { useProactiveSummaryScore } from './hooks/proactive-summary';
 import { useResponseSound } from './hooks/response-sound';
@@ -37,7 +39,6 @@ import widgetCss from './styles.css?inline';
 import {
   AkilioAgentTool,
   AkilioCapability,
-  AkilioCart,
   AkilioCartAction,
   AkilioCartLine,
   AkilioChatMessage,
@@ -475,12 +476,31 @@ function AkilioWidgetContent({
         null
       )
     );
+  const [identityRequirement, setIdentityRequirement] = useState<
+    import('./types').AkilioIdentityRequirement | null
+  >(null);
+  const identitySubmitRef = useRef<
+    | ((
+        question: string,
+        intent?: AkilioChatRequest['intent'],
+        confirmationId?: string,
+        replay?: boolean,
+        clarification?: AkilioChatRequest['clarification_response'],
+        entry?: AkilioEntryContext
+      ) => Promise<AkilioChatResponse>)
+    | null
+  >(null);
+  const identityResumeRef = useRef<(() => Promise<AkilioChatResponse>) | null>(
+    null
+  );
+  useEffect(() => {
+    setIdentityRequirement(null);
+    identityResumeRef.current = null;
+  }, [projectKey, locale]);
   const [configError, setConfigError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [voicePending, setVoicePending] = useState(false);
   const voicePendingRef = useRef(false);
-  const [cart, setCart] = useState<AkilioCart | null>(null);
-  const [cartLoading, setCartLoading] = useState(false);
   const [rateLimitedUntil, setRateLimitedUntil] = useState(0);
   const [streamActivity, setStreamActivity] = useState({
     stage: '',
@@ -500,6 +520,17 @@ function AkilioWidgetContent({
     enabled: enableLocalHistory,
     key: `akilio:${projectKey}:${locale}:conversation-id:v2`,
   });
+  const identityConversationRef = useRef(conversationId);
+  useEffect(() => {
+    if (
+      identityConversationRef.current &&
+      identityConversationRef.current !== conversationId
+    ) {
+      setIdentityRequirement(null);
+      identityResumeRef.current = null;
+    }
+    identityConversationRef.current = conversationId;
+  }, [conversationId]);
   const [contextId, setContextId] = useLocalString({
     enabled: enableLocalHistory,
     key: `akilio:${projectKey}:${locale}:context-id:v1`,
@@ -741,37 +772,17 @@ function AkilioWidgetContent({
     ]
   );
 
-  const refreshCart = useCallback(async () => {
-    if (!commerceEnabled) return;
-    setCartLoading(true);
-    try {
-      const response = await client.getCurrentCart(projectKey, widgetSubject);
-      setCart(response.cart || null);
-      try {
-        const cartStorageKey = `akilio:${projectKey}:provider-cart:v1`;
-        if (response.cart?.provider_cart_id) {
-          window.sessionStorage.setItem(
-            cartStorageKey,
-            response.cart.provider_cart_id
-          );
-        } else {
-          // The API is authoritative: do not reuse a cart from an earlier session.
-          window.sessionStorage.removeItem(cartStorageKey);
-        }
-      } catch {
-        // Cart display remains current when browser storage is unavailable.
-      }
-    } catch {
-      // Cart availability is optional; never block the chat experience.
-    } finally {
-      setCartLoading(false);
-    }
-  }, [client, commerceEnabled, projectKey, widgetSubject]);
-
-  useEffect(() => {
-    if (!panelOpen || !commerceEnabled) return;
-    void refreshCart();
-  }, [commerceEnabled, panelOpen, refreshCart]);
+  const {
+    cart,
+    loading: cartLoading,
+    refresh: refreshCart,
+  } = useCurrentCart({
+    client,
+    projectKey,
+    subject: widgetSubject,
+    enabled: commerceEnabled,
+    open: panelOpen,
+  });
   const launcherControls = useMemo(
     () => ({
       open: panelOpen,
@@ -1069,6 +1080,8 @@ function AkilioWidgetContent({
   ]);
 
   const clearHistory = useCallback(() => {
+    setIdentityRequirement(null);
+    identityResumeRef.current = null;
     setMessages([]);
     setConversationId('');
     setContextId('');
@@ -1109,6 +1122,10 @@ function AkilioWidgetContent({
       }
       if (effectiveRequireConsent && !consentGranted) {
         throw publicApiError('INVALID_QUESTION', 'Privacy consent is required');
+      }
+      if (!replay) {
+        setIdentityRequirement(null);
+        identityResumeRef.current = null;
       }
       prepareResponseSound();
       const context = getCurrentPageContext(pageContext);
@@ -1214,6 +1231,20 @@ function AkilioWidgetContent({
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
+        if (
+          response.identity_verification_required?.methods.some(method => ['email', 'phone'].includes(method))
+        ) {
+          setIdentityRequirement(response.identity_verification_required);
+          identityResumeRef.current = () =>
+            identitySubmitRef.current!(
+              trimmed,
+              intent,
+              capabilityConfirmationId,
+              true,
+              clarificationResponse,
+              entryContextOverride
+            );
+        }
 
         if (response.cart_state) void refreshCart();
 
@@ -1310,6 +1341,10 @@ function AkilioWidgetContent({
       widgetAvailable,
     ]
   );
+
+  useEffect(() => {
+    identitySubmitRef.current = submit;
+  }, [submit]);
 
   const cancelTyping = useCallback(() => {
     const operation = typingRef.current;
@@ -1625,7 +1660,7 @@ function AkilioWidgetContent({
             event_type: 'add_to_cart',
             product_id: product.id,
             variant_id: variant.id,
-          conversation_id: message.conversationId || conversationId || null,
+            conversation_id: message.conversationId || conversationId || null,
             value: variant.price || null,
             currency: variant.currency || '',
           })
@@ -2040,241 +2075,284 @@ function AkilioWidgetContent({
 
   return (
     <CartCapabilitiesContext.Provider value={discoveredCapabilities}>
-    <BrandingContext.Provider
-      value={{
+      <BrandingContext.Provider
+        value={{
           logoUrl:
             theme?.logo_url ?? projectConfig?.business_profile?.brand?.logo_url,
-        name: copy.title,
-      }}
-    >
-      <div
-        ref={setWidgetRoot}
-        className={clsx('akilio-root', className)}
-        lang={locale}
-        dir={resolveLanguagePack(locale, translations).direction}
-        style={styleVars as CSSProperties}
-        data-akilio-mode={
-          inline
-            ? 'inline'
-            : floatingPopup
-              ? 'floating'
-              : desktopPanel
-                ? 'side-panel'
-                : 'drawer'
-        }
-        data-akilio-color-mode={effectiveColorMode}
-        data-akilio-launcher-position={effectiveLauncherPosition}
-        data-akilio-launcher-experience={effectiveLauncherExperience}
-        data-akilio-open={panelOpen ? 'true' : 'false'}
+          name: copy.title,
+        }}
       >
-        {showProactiveSummary && (
-          <LauncherCoachmark
-            title={copy.proactiveSummaryTitle}
-            message={copy.proactiveSummaryMessage}
-            actionLabel={copy.summarizePage}
-            dismissLabel={copy.proactiveSummaryDismiss}
-            onDismiss={() => setProactiveSummarySeen('dismissed')}
+        <div
+          ref={setWidgetRoot}
+          className={clsx('akilio-root', className)}
+          lang={locale}
+          dir={resolveLanguagePack(locale, translations).direction}
+          style={styleVars as CSSProperties}
+          data-akilio-mode={
+            inline
+              ? 'inline'
+              : floatingPopup
+                ? 'floating'
+                : desktopPanel
+                  ? 'side-panel'
+                  : 'drawer'
+          }
+          data-akilio-color-mode={effectiveColorMode}
+          data-akilio-launcher-position={effectiveLauncherPosition}
+          data-akilio-launcher-experience={effectiveLauncherExperience}
+          data-akilio-open={panelOpen ? 'true' : 'false'}
+        >
+          {showProactiveSummary && (
+            <LauncherCoachmark
+              title={copy.proactiveSummaryTitle}
+              message={copy.proactiveSummaryMessage}
+              actionLabel={copy.summarizePage}
+              dismissLabel={copy.proactiveSummaryDismiss}
+              onDismiss={() => setProactiveSummarySeen('dismissed')}
               onOpen={() =>
                 void submitProactiveSummary().catch(() => undefined)
               }
-            primaryColor={styleVars['--akilio-primary'] || undefined}
-            showBranding={displayAkilioBranding}
-          />
-        )}
-        {showContextualPrompt && (
-          <ContextualPrompt
-            placeholder={
+              primaryColor={styleVars['--akilio-primary'] || undefined}
+              showBranding={displayAkilioBranding}
+            />
+          )}
+          {showContextualPrompt && (
+            <ContextualPrompt
+              placeholder={
                 contextualPromptOptions?.placeholder ||
                 copy.contextualPlaceholder
-            }
-            dismissLabel={copy.contextualDismiss}
-            dismissible={contextualPromptOptions?.dismissible !== false}
-            onDismiss={() => setContextualPromptDismissed(true)}
-            onSubmit={submitContextualQuestion}
-          />
-        )}
-        {!inline && launcher === 'default' && (
-          <>
-            {coachmarkVisible && (
-              <LauncherCoachmark
-                title={copy.tourTitle}
-                message={copy.tourMessage}
-                actionLabel={copy.tourAction}
-                dismissLabel={copy.tourDismiss}
-                onDismiss={dismissCoachmark}
-                onOpen={openFromCoachmark}
-                primaryColor={styleVars['--akilio-primary'] || undefined}
-                showBranding={displayAkilioBranding}
-              />
-            )}
-            <Launcher
-              label={launcherExpanded ? launcherTypedLabel : launcherLabel}
-              accessibleLabel={launcherLabel}
-              onClick={() => {
-                dismissCoachmark();
-                setLauncherExpanded(false);
-                setAnswerReady(false);
-                setLauncherDiscovery('seen');
-                launcherControls.toggleChat();
-              }}
-              showBranding={displayAkilioBranding}
-              primaryColor={styleVars['--akilio-primary'] || undefined}
-              open={panelOpen}
-              controlsId={panelId}
-              experience={effectiveLauncherExperience}
-              expanded={launcherExpanded}
-              answerReady={answerReady}
-              typing={launcherTyping}
+              }
+              dismissLabel={copy.contextualDismiss}
+              dismissible={contextualPromptOptions?.dismissible !== false}
+              onDismiss={() => setContextualPromptDismissed(true)}
+              onSubmit={submitContextualQuestion}
             />
-          </>
-        )}
-        {!inline &&
-          typeof launcher === 'function' &&
-          launcher(launcherControls)}
-        {drawerPanel && panelOpen && (
-          <button
-            type='button'
-            className='akilio-overlay'
-            aria-label={copy.close}
-            onClick={() => setOpen(false)}
-          />
-        )}
-        <ChatPanel
-          ref={chatPanelRef}
-          panelId={panelId}
-          open={panelOpen}
-          isDesktop={desktopPanel}
-          inline={inline}
-          colorMode={effectiveColorMode}
-          allowColorModeToggle={allowColorModeToggle}
-          widgetAvailable={widgetAvailable}
-          showBranding={displayAkilioBranding}
-          businessLogo={
+          )}
+          {!inline && launcher === 'default' && (
+            <>
+              {coachmarkVisible && (
+                <LauncherCoachmark
+                  title={copy.tourTitle}
+                  message={copy.tourMessage}
+                  actionLabel={copy.tourAction}
+                  dismissLabel={copy.tourDismiss}
+                  onDismiss={dismissCoachmark}
+                  onOpen={openFromCoachmark}
+                  primaryColor={styleVars['--akilio-primary'] || undefined}
+                  showBranding={displayAkilioBranding}
+                />
+              )}
+              <Launcher
+                label={launcherExpanded ? launcherTypedLabel : launcherLabel}
+                accessibleLabel={launcherLabel}
+                onClick={() => {
+                  dismissCoachmark();
+                  setLauncherExpanded(false);
+                  setAnswerReady(false);
+                  setLauncherDiscovery('seen');
+                  launcherControls.toggleChat();
+                }}
+                showBranding={displayAkilioBranding}
+                primaryColor={styleVars['--akilio-primary'] || undefined}
+                open={panelOpen}
+                controlsId={panelId}
+                experience={effectiveLauncherExperience}
+                expanded={launcherExpanded}
+                answerReady={answerReady}
+                typing={launcherTyping}
+              />
+            </>
+          )}
+          {!inline &&
+            typeof launcher === 'function' &&
+            launcher(launcherControls)}
+          {drawerPanel && panelOpen && (
+            <button
+              type='button'
+              className='akilio-overlay'
+              aria-label={copy.close}
+              onClick={() => setOpen(false)}
+            />
+          )}
+          <ChatPanel
+            ref={chatPanelRef}
+            panelId={panelId}
+            open={panelOpen}
+            isDesktop={desktopPanel}
+            inline={inline}
+            colorMode={effectiveColorMode}
+            allowColorModeToggle={allowColorModeToggle}
+            widgetAvailable={widgetAvailable}
+            showBranding={displayAkilioBranding}
+            businessLogo={
               theme?.logo_url ??
               projectConfig?.business_profile?.brand?.logo_url
-          }
-          showPoweredBy={showPoweredBy}
-          locale={locale}
-          copy={{
-            ...copy,
-            description: configError
-              ? `${copy.description} ${copy.configFailed}: ${configError}`
-              : copy.description,
-          }}
-          messages={displayedMessages}
-          feedbackPending={feedbackPending}
-          streamingMessage={streamingMessage}
-          loading={loading || voicePending}
-          loadingLabel={
-            streamActivity.message ||
-            (() => {
-              const stage = streamActivity.stage.toLowerCase();
-              if (stage.includes('retriev') || stage.includes('search'))
-                return copy.searching;
-              if (stage.includes('ground') || stage.includes('source'))
-                return copy.reviewingSources;
-              if (
-                stage.includes('valid') ||
-                stage.includes('check') ||
-                stage.includes('safety')
-              )
-                return copy.checkingAnswer;
-              if (
-                stage.includes('answer') ||
-                stage.includes('generat') ||
-                stage.includes('prepar')
-              )
-                return copy.preparingAnswer;
-              return copy.loading;
-            })()
-          }
-          consentDecision={consentDecision}
-          consentGranted={consentGranted}
-          requireConsent={effectiveRequireConsent}
-          privacyNotice={effectivePrivacyNotice}
-          privacyNoticeUrl={effectivePrivacyUrl}
-          onConsentDecision={setConsentDecision}
-          onClose={() => setOpen(false)}
-          onToggleColorMode={toggleColorMode}
-          onClear={clearHistory}
-          onSubmit={submit}
-          onVoiceSubmit={widgetPolicy?.audio_enabled === false ? undefined : async (audio, signal) => {
-            if (voicePendingRef.current)
-              throw publicApiError('BUSY', 'Voice processing is in progress');
-            voicePendingRef.current = true;
-            publicStateRef.current.busy = true;
-            setVoicePending(true);
-            try {
-              const voice = await client.transcribeVoice(
-                projectKey, widgetSubject, audio, signal
-              );
-              if (!signal.aborted) await submit(
-                voice.transcript, undefined, undefined, false,
-                undefined, undefined, voice.id
-              );
-            } finally {
-              voicePendingRef.current = false;
-              publicStateRef.current.busy = false;
-              setVoicePending(false);
             }
-          }}
-          onDraftChange={handleDraftChange}
-          onFeedback={sendFeedback}
-          starterQuestions={copy.suggestions}
-          contactRequestCapability={
-            projectConfig?.capabilities?.chat?.contact_request
-          }
-          onContactRequest={sendContactRequest}
-          onConfirmHumanRequest={confirmHumanRequest}
-          onClarificationSubmit={async (message, values, submission) => {
-            if (!message.backendMessageId)
-              throw new Error('Missing source message');
-            await submit(submission, undefined, undefined, false, {
-              source_message_id: message.backendMessageId,
-              values,
-            });
-          }}
-          onProductClick={handleProductClick}
-          onCommerceAction={handleCommerceAction}
-          onSuggestion={(suggestion) => {
-            const page = getCurrentPageContext(pageContext);
-            void client
-              .sendWidgetEvent(projectKey, widgetSubject, {
-                event_id: createMessageId(),
-                event_type: 'suggestion_clicked',
-                entry_context: analyticsEntryContext(
-                  activeEntryContext || normalizeEntryContext(undefined, page)
-                ),
-                metadata: {
-                  // suggestion_source: 'assistant_follow_up',
-                  // page_url: page.url,
-                  // surface: activeEntryContext?.origin.surface || 'widget_launcher',
-                  // trigger: activeEntryContext?.origin.trigger || 'manual_open',
-                },
-              })
-              .catch(() => undefined);
-            void submit(suggestion).catch(() => undefined);
-          }}
-          onProactiveAction={(action) => {
-            if (action.type !== 'summarize_conversation') return;
-            void submit(
-              action.message || copy.summarizeConversation,
-              'summarize_conversation'
-            ).catch(() => undefined);
-          }}
-          intentActions={intentActions}
-          onIntentAction={(intent, label) =>
-            void submit(label, intent).catch(() => undefined)
-          }
-          primaryColor={styleVars['--akilio-primary'] || undefined}
-          slug={projectConfig?.slug}
-          cart={cart}
-          cartLoading={cartLoading}
-          onRefreshCart={() => void refreshCart()}
-          onCartAction={handleCartAction}
-        />
-      </div>
-    </BrandingContext.Provider>
+            showPoweredBy={showPoweredBy}
+            locale={locale}
+            copy={{
+              ...copy,
+              description: configError
+                ? `${copy.description} ${copy.configFailed}: ${configError}`
+                : copy.description,
+            }}
+            messages={displayedMessages}
+            feedbackPending={feedbackPending}
+            streamingMessage={streamingMessage}
+            loading={loading || voicePending}
+            loadingLabel={
+              streamActivity.message ||
+              (() => {
+                const stage = streamActivity.stage.toLowerCase();
+                if (stage.includes('retriev') || stage.includes('search'))
+                  return copy.searching;
+                if (stage.includes('ground') || stage.includes('source'))
+                  return copy.reviewingSources;
+                if (
+                  stage.includes('valid') ||
+                  stage.includes('check') ||
+                  stage.includes('safety')
+                )
+                  return copy.checkingAnswer;
+                if (
+                  stage.includes('answer') ||
+                  stage.includes('generat') ||
+                  stage.includes('prepar')
+                )
+                  return copy.preparingAnswer;
+                return copy.loading;
+              })()
+            }
+            consentDecision={consentDecision}
+            consentGranted={consentGranted}
+            requireConsent={effectiveRequireConsent}
+            privacyNotice={effectivePrivacyNotice}
+            privacyNoticeUrl={effectivePrivacyUrl}
+            onConsentDecision={setConsentDecision}
+            onClose={() => setOpen(false)}
+            onToggleColorMode={toggleColorMode}
+            onClear={clearHistory}
+            onSubmit={submit}
+            onVoiceSubmit={
+              widgetPolicy?.audio_enabled === false
+                ? undefined
+                : async (audio, signal) => {
+                    if (voicePendingRef.current)
+                      throw publicApiError(
+                        'BUSY',
+                        'Voice processing is in progress'
+                      );
+                    voicePendingRef.current = true;
+                    publicStateRef.current.busy = true;
+                    setVoicePending(true);
+                    try {
+                      const voice = await client.transcribeVoice(
+                        projectKey,
+                        widgetSubject,
+                        audio,
+                        signal
+                      );
+                      if (!signal.aborted)
+                        await submit(
+                          voice.transcript,
+                          undefined,
+                          undefined,
+                          false,
+                          undefined,
+                          undefined,
+                          voice.id
+                        );
+                    } finally {
+                      voicePendingRef.current = false;
+                      publicStateRef.current.busy = false;
+                      setVoicePending(false);
+                    }
+                  }
+            }
+            identityVerification={
+              conversationId &&
+              widgetAvailable &&
+              (!effectiveRequireConsent || consentGranted) &&
+              panelOpen ? (
+                <IdentityVerification
+                  key={`${projectKey}:${locale}:${widgetSubject}:${conversationId}`}
+                  client={client}
+                  projectKey={projectKey}
+                  subject={widgetSubject}
+                  conversationId={conversationId}
+                  copy={copy}
+                  requirement={identityRequirement}
+                  availableMethods={projectConfig?.identity_verification_methods}
+                  onCancel={() => {
+                    setIdentityRequirement(null);
+                    identityResumeRef.current = null;
+                  }}
+                  onVerified={() => {
+                    setIdentityRequirement(null);
+                    const resume = identityResumeRef.current;
+                    identityResumeRef.current = null;
+                    if (resume) void resume().catch(() => undefined);
+                  }}
+                />
+              ) : undefined
+            }
+            onDraftChange={handleDraftChange}
+            onFeedback={sendFeedback}
+            starterQuestions={copy.suggestions}
+            contactRequestCapability={
+              projectConfig?.capabilities?.chat?.contact_request
+            }
+            onContactRequest={sendContactRequest}
+            onConfirmHumanRequest={confirmHumanRequest}
+            onClarificationSubmit={async (message, values, submission) => {
+              if (!message.backendMessageId)
+                throw new Error('Missing source message');
+              await submit(submission, undefined, undefined, false, {
+                source_message_id: message.backendMessageId,
+                values,
+              });
+            }}
+            onProductClick={handleProductClick}
+            onCommerceAction={handleCommerceAction}
+            onSuggestion={(suggestion) => {
+              const page = getCurrentPageContext(pageContext);
+              void client
+                .sendWidgetEvent(projectKey, widgetSubject, {
+                  event_id: createMessageId(),
+                  event_type: 'suggestion_clicked',
+                  entry_context: analyticsEntryContext(
+                    activeEntryContext || normalizeEntryContext(undefined, page)
+                  ),
+                  metadata: {
+                    // suggestion_source: 'assistant_follow_up',
+                    // page_url: page.url,
+                    // surface: activeEntryContext?.origin.surface || 'widget_launcher',
+                    // trigger: activeEntryContext?.origin.trigger || 'manual_open',
+                  },
+                })
+                .catch(() => undefined);
+              void submit(suggestion).catch(() => undefined);
+            }}
+            onProactiveAction={(action) => {
+              if (action.type !== 'summarize_conversation') return;
+              void submit(
+                action.message || copy.summarizeConversation,
+                'summarize_conversation'
+              ).catch(() => undefined);
+            }}
+            intentActions={intentActions}
+            onIntentAction={(intent, label) =>
+              void submit(label, intent).catch(() => undefined)
+            }
+            primaryColor={styleVars['--akilio-primary'] || undefined}
+            slug={projectConfig?.slug}
+            cart={cart}
+            cartLoading={cartLoading}
+            onRefreshCart={() => void refreshCart()}
+            onCartAction={handleCartAction}
+          />
+        </div>
+      </BrandingContext.Provider>
     </CartCapabilitiesContext.Provider>
   );
 }

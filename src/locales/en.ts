@@ -3,6 +3,38 @@ import type { AkilioLanguagePack } from '../types';
 export const en = {
   direction: 'ltr',
   messages: {
+    identityGenericTitle: 'Verify your identity',
+    identityPhone: 'Phone number',
+    identityPhoneHint:
+      'Include your country code. We’ll send your code on WhatsApp.',
+    identityPhoneSent: 'We sent a WhatsApp code to {phone}.',
+    identityPhoneCodeTitle: 'Check WhatsApp',
+    identityPhoneCodeHint:
+      'Enter the code from WhatsApp. You can paste it here.',
+    identityPhoneVerified: 'Phone number verified',
+    identityChangePhone: 'Use a different number',
+    identityCodeTitle: 'Check your inbox',
+    identityDescription:
+      'A quick verification helps us continue with your personal request.',
+    identityCodeHint: 'Enter the code from your email. You can paste it here.',
+    identitySending: 'Sending…',
+    identityTitle: 'Verify your email',
+    identityEmail: 'Email address',
+    identityCode: 'Verification code',
+    identitySend: 'Send code',
+    identityConfirm: 'Verify',
+    identityResend: 'Resend code',
+    identityCancel: 'Cancel',
+    identitySent: 'We sent a code to {email}.',
+    identityVerified: 'Email verified',
+    identityInvalid: 'That code was not accepted. Please try again.',
+    identityExpired: 'This code has expired. Request a new code.',
+    identityUnavailable:
+      'Verification is temporarily unavailable. Try again later.',
+    identityLimited: 'Please wait before trying again.',
+    identityChangeEmail: 'Use a different email',
+    identityBusy: 'Verifying…',
+
     recordVoice: 'Record a voice message',
     stopVoice: 'Stop recording',
     sendVoice: 'Send voice message',

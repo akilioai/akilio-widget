@@ -2,6 +2,11 @@
 
 All notable changes to the Akilio widget are documented here.
 
+## 1.0.3
+
+- Refresh the current cart when customers return from checkout, regain browser focus, or reopen a visible page. Refresh every 15 seconds while a cart is open.
+- Clear paid carts, retain cart state during temporary network errors, deduplicate requests, and ignore responses from a previous workspace.
+
 ## Unreleased
 
 ### Added
