@@ -155,39 +155,44 @@ export const MessageBubble = memo(function MessageBubble({
   }, [clarificationStorageKey, clarificationSubmitted]);
   const formatClarificationSubmission = (values: Record<string, string>) => {
     if (!clarification) return '';
+    if (!clarification.submission_template?.trim()) {
+      return Object.entries(values)
+        .map(([key, value]) => {
+          const label =
+            clarification.fields?.find((field) => field.key === key)?.label ||
+            key;
+          return `${label}: ${value}`;
+        })
+        .join('\n');
+    }
     return Object.entries(values).reduce(
       (template, [key, value]) =>
         template.split(`{{${key}}}`).join(value).split(`{${key}}`).join(value),
       clarification.submission_template
     );
   };
-  const submitClarification = (values?: Record<string, string>) => {
-    if (!clarification) return;
-    if (values) {
-      void onClarificationSubmit?.(
-        message,
-        values,
-        formatClarificationSubmission(values)
-      )
-        .then(() => setClarificationSubmitted(true))
-        .catch(() => undefined)
-        .finally(() => setSubmittingClarification(false));
-      return;
-    }
-    const submittedValues = Object.fromEntries(
-      (clarification.fields || [])
-        .filter((field) => clarificationValues[field.key])
-        .map((field) => [field.key, clarificationValues[field.key]])
-    );
-    if (Object.keys(submittedValues).length)
-      void onClarificationSubmit?.(
+  const submitClarification = async (values?: Record<string, string>) => {
+    try {
+      if (!clarification || !onClarificationSubmit) return;
+      const submittedValues =
+        values ||
+        Object.fromEntries(
+          (clarification.fields || [])
+            .filter((field) => clarificationValues[field.key])
+            .map((field) => [field.key, clarificationValues[field.key]])
+        );
+      if (!Object.keys(submittedValues).length) return;
+      await onClarificationSubmit(
         message,
         submittedValues,
         formatClarificationSubmission(submittedValues)
-      )
-        .then(() => setClarificationSubmitted(true))
-        .catch(() => undefined)
-        .finally(() => setSubmittingClarification(false));
+      );
+      setClarificationSubmitted(true);
+    } catch {
+      // Keep the entered values available so the customer can retry.
+    } finally {
+      setSubmittingClarification(false);
+    }
   };
 
   return (
@@ -443,7 +448,7 @@ export const MessageBubble = memo(function MessageBubble({
                         const key = clarification.missing_entities?.[0];
                         if (!key) return;
                         setSubmittingClarification(true);
-                        submitClarification({ [key]: option.value });
+                        void submitClarification({ [key]: option.value });
                       }}
                       disabled={
                         submittingClarification ||
@@ -459,7 +464,7 @@ export const MessageBubble = memo(function MessageBubble({
                   type='button'
                   onClick={() => {
                     setSubmittingClarification(true);
-                    submitClarification();
+                    void submitClarification();
                   }}
                   disabled={
                     (clarification.fields || []).some(

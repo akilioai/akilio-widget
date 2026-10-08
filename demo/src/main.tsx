@@ -86,7 +86,7 @@ function App() {
       <AkilioWidget
         apiBaseUrl={'http://localhost:8000/public/api/v1'}
         // projectKey={'ask_pk_pAGFQtIR05M9I1mKIut9bOvAXgEMJq'} // Assistant demo
-        projectKey={'ask_pk_gJ67EOzBNiKGVVw8LZBGOHkpUkn1twK'} // Ecommerce demo
+        projectKey={'ask_pk_In1vqJdrhDyJb07ez099zKbUZZXfJ45'} // Ecommerce demo
         locale={import.meta.env.VITE_AKILIO_LOCALE || 'fr'}
         mode={'floating'}
         enableTour

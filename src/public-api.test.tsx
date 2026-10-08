@@ -1458,3 +1458,30 @@ it('opens a phone-only identity requirement and resumes after WhatsApp verificat
   );
   expect(JSON.stringify(chatCalls)).not.toContain('001234');
 });
+
+
+it('uses the public operation resume field to send the original question after verification', async () => {
+  const original = 'Quel est le status de mon application?';
+  const { fetchMock } = installFetch({
+    identityRequired: true,
+    finalOverrides: { external_operation_resume: {
+      token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', question: original,
+    } },
+  });
+  const view = await mountWidget();
+  await act(() => window.AkilioWidget!.open());
+  await act(() => window.AkilioWidget!.ask('clé: PRIVATE-APPLICATION-KEY'));
+  fireEvent.change(view.getByLabelText('Email address'), { target: { value: 'alice@example.com' } });
+  fireEvent.click(view.getByRole('button', { name: 'Send code' }));
+  await waitFor(() => expect(view.getByLabelText('Verification code')).toBeTruthy());
+  fireEvent.change(view.getByLabelText('Verification code'), { target: { value: '001234' } });
+  fireEvent.click(view.getByRole('button', { name: 'Verify' }));
+  await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/chat/stream/'))).toHaveLength(2));
+  const chats = fetchMock.mock.calls.filter(([url]) => String(url).includes('/chat/stream/'));
+  const replay = JSON.parse(chats[1][1]?.body as string);
+  expect(replay.message).toBe(original);
+  expect(replay.external_resume_token).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  expect(replay.clarification_response).toBeUndefined();
+  expect(JSON.stringify(replay)).not.toContain('PRIVATE-APPLICATION-KEY');
+  expect(JSON.stringify(replay)).not.toContain('001234');
+});

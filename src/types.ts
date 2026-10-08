@@ -585,6 +585,7 @@ export interface AkilioWidgetPolicy {
 }
 
 export interface AkilioChatRequest {
+  external_resume_token?: string;
   voice_transcription_id?: string;
   project_key: string;
   conversation_id?: string;
@@ -639,6 +640,7 @@ export interface AkilioCustomerServiceToolResponse {
 }
 
 export interface AkilioAgentTool {
+  resume_token?: string;
   tool_id: string;
   requires_confirmation?: boolean;
   action?: 'confirm_human_request' | 'start_contact_request' | string;
@@ -671,7 +673,7 @@ export interface AkilioClarificationField {
 
 export interface AkilioClarification {
   question: string;
-  submission_template: string;
+  submission_template?: string | null;
   reason?: string;
   missing_entities?: string[];
   fields?: AkilioClarificationField[];
@@ -703,6 +705,7 @@ export interface AkilioIdentityRequirement {
 }
 
 export interface AkilioChatResponse {
+  external_operation_resume?: { token: string; question: string };
   identity_verification_required?: AkilioIdentityRequirement;
   schema_version?: string;
   conversation_id: string;

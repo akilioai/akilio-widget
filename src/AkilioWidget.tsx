@@ -486,7 +486,9 @@ function AkilioWidgetContent({
         confirmationId?: string,
         replay?: boolean,
         clarification?: AkilioChatRequest['clarification_response'],
-        entry?: AkilioEntryContext
+        entry?: AkilioEntryContext,
+        voiceTranscriptionId?: string,
+        externalResumeToken?: string
       ) => Promise<AkilioChatResponse>)
     | null
   >(null);
@@ -1097,7 +1099,8 @@ function AkilioWidgetContent({
       replay = false,
       clarificationResponse?: AkilioChatRequest['clarification_response'],
       entryContextOverride?: AkilioEntryContext,
-      voiceTranscriptionId?: string
+      voiceTranscriptionId?: string,
+      externalResumeToken?: string
     ): Promise<AkilioChatResponse> => {
       if (!trimmed)
         throw publicApiError('INVALID_QUESTION', 'Question is empty');
@@ -1178,6 +1181,7 @@ function AkilioWidgetContent({
           context_id: contextId || undefined,
           capability_confirmation_id: capabilityConfirmationId,
           clarification_response: clarificationResponse,
+          external_resume_token: externalResumeToken,
           voice_transcription_id: voiceTranscriptionId,
           message: trimmed,
           intent,
@@ -1235,14 +1239,22 @@ function AkilioWidgetContent({
           response.identity_verification_required?.methods.some(method => ['email', 'phone'].includes(method))
         ) {
           setIdentityRequirement(response.identity_verification_required);
+          const externalResumeToken = response.external_operation_resume?.token || (
+            typeof response.agent_tool?.resume_token === 'string'
+              ? response.agent_tool.resume_token
+              : undefined
+          );
+          const externalQuestion = response.external_operation_resume?.question || trimmed;
           identityResumeRef.current = () =>
             identitySubmitRef.current!(
-              trimmed,
+              externalQuestion,
               intent,
               capabilityConfirmationId,
               true,
-              clarificationResponse,
-              entryContextOverride
+              externalResumeToken ? undefined : clarificationResponse,
+              entryContextOverride,
+              undefined,
+              externalResumeToken
             );
         }
 
