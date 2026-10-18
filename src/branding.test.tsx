@@ -95,3 +95,24 @@ it('parses standalone branding attributes and ignores invalid prompt JSON', () =
   script.dataset.starterPrompts = '[1]';
   expect(parseScriptOptions(script).starterPrompts).toBeUndefined();
 });
+
+it('keeps omitted script presentation options unset so server settings can apply', () => {
+  const script = document.createElement('script');
+  script.dataset.widgetKey = 'managed-widget';
+  const options = parseScriptOptions(script);
+  for (const key of [
+    'mode',
+    'colorMode',
+    'launcherPosition',
+    'launcherExperience',
+    'allowColorModeToggle',
+    'enableResponseSound',
+    'enableTour',
+  ] as const) {
+    expect(options[key]).toBeUndefined();
+  }
+  script.dataset.enableTour = 'false';
+  script.dataset.allowColorModeToggle = 'false';
+  expect(parseScriptOptions(script).enableTour).toBe(false);
+  expect(parseScriptOptions(script).allowColorModeToggle).toBe(false);
+});

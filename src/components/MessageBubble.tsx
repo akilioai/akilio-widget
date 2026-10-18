@@ -56,6 +56,10 @@ interface MessageBubbleProps {
     request: AkilioContactRequest,
     actionType: import('../types').AkilioCustomerActionType
   ) => Promise<AkilioContactRequestResponse>;
+  onConfirmExternalOperation?: (
+    message: AkilioChatMessage,
+    tool: AkilioAgentTool
+  ) => Promise<void>;
   onConfirmHumanRequest?: (
     message: AkilioChatMessage,
     tool: AkilioAgentTool,
@@ -83,10 +87,21 @@ export const MessageBubble = memo(function MessageBubble({
   feedbackPending,
   contactRequestCapability,
   onContactRequest,
+  onConfirmExternalOperation,
   onConfirmHumanRequest,
   onClarificationSubmit,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
+  const externalTool =
+    message.agentTool?.tool_id.startsWith('openapi.operation.') &&
+    message.agentTool.requires_confirmation &&
+    message.agentTool.confirmation_id
+      ? message.agentTool
+      : null;
+  const [externalState, setExternalState] = useState<
+    'pending' | 'sending' | 'done' | 'dismissed'
+  >('pending');
+  const [externalError, setExternalError] = useState(false);
   const sources = normalizeSources(message.sources);
   const [confirmingHumanRequest, setConfirmingHumanRequest] = useState(false);
   const [humanRequestError, setHumanRequestError] = useState<string | null>(
@@ -224,6 +239,71 @@ export const MessageBubble = memo(function MessageBubble({
           </div>
         )}
 
+        {externalTool &&
+          onConfirmExternalOperation &&
+          externalState !== 'dismissed' && (
+            <div
+              className='akilio-human-confirmation'
+              role='group'
+              aria-label={copy.commerceActionConfirm}
+            >
+              {externalTool.question && <p>{externalTool.question}</p>}
+              <p>
+                {locale.startsWith('fr')
+                  ? 'Cette action nécessite votre accord.'
+                  : 'This action requires your approval.'}
+              </p>
+              {externalState === 'done' ? (
+                <p>
+                  {locale.startsWith('fr')
+                    ? 'Confirmation envoyée.'
+                    : 'Confirmation sent.'}
+                </p>
+              ) : (
+                <>
+                  {externalError && (
+                    <p role='alert'>
+                      {locale.startsWith('fr')
+                        ? 'Impossible de poursuivre. Réessayez.'
+                        : 'Unable to continue. Please try again.'}
+                    </p>
+                  )}
+                  <button
+                    className='akilio-human-confirmation-confirm'
+                    type='button'
+                    disabled={
+                      externalState === 'sending' ||
+                      Boolean(
+                        externalTool.expires_at &&
+                        Date.parse(externalTool.expires_at) <= Date.now()
+                      )
+                    }
+                    onClick={async () => {
+                      setExternalState('sending');
+                      setExternalError(false);
+                      try {
+                        await onConfirmExternalOperation(message, externalTool);
+                        setExternalState('done');
+                      } catch {
+                        setExternalError(true);
+                        setExternalState('pending');
+                      }
+                    }}
+                  >
+                    {copy.commerceActionConfirm}
+                  </button>
+                  <button
+                    type='button'
+                    disabled={externalState === 'sending'}
+                    className='akilio-human-confirmation-cancel'
+                    onClick={() => setExternalState('dismissed')}
+                  >
+                    {copy.commerceActionCancel}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         {humanRequest && onConfirmHumanRequest && !humanRequestDismissed && (
           <section className='akilio-human-confirmation' aria-live='polite'>
             <div className='akilio-human-confirmation-content'>

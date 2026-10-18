@@ -16,6 +16,7 @@ const MessageList = memo(function MessageList({
   feedbackPending,
   contactRequestCapability,
   onContactRequest,
+  onConfirmExternalOperation,
   onConfirmHumanRequest,
   onClarificationSubmit,
   cart,
@@ -34,6 +35,7 @@ const MessageList = memo(function MessageList({
   | 'feedbackPending'
   | 'contactRequestCapability'
   | 'onContactRequest'
+  | 'onConfirmExternalOperation'
   | 'onConfirmHumanRequest'
   | 'onClarificationSubmit'
   | 'cart'
@@ -56,6 +58,7 @@ const MessageList = memo(function MessageList({
           feedbackPending={feedbackPending[message.id]}
           contactRequestCapability={contactRequestCapability}
           onContactRequest={onContactRequest}
+          onConfirmExternalOperation={onConfirmExternalOperation}
           onConfirmHumanRequest={onConfirmHumanRequest}
           onClarificationSubmit={onClarificationSubmit}
           cart={cart}

@@ -385,25 +385,26 @@ function payloadMatchesSchema(
 
 function AkilioWidgetContent({
   apiBaseUrl = 'https://api.akilio-ai.com/v1',
-  projectKey,
-  locale = 'en',
-  mode = 'floating',
+  projectKey: legacyProjectKey,
+  widgetKey,
+  locale: localeOverride,
+  mode: modeOverride,
   colorMode,
-  allowColorModeToggle = true,
+  allowColorModeToggle: allowColorModeToggleOverride,
   showAkilioBranding = true,
   streaming = true,
-  enableResponseSound = false,
-  responseSoundVolume = 0.22,
+  enableResponseSound: enableResponseSoundOverride,
+  responseSoundVolume: responseSoundVolumeOverride,
   defaultOpen = false,
   open: controlledOpen,
   launcher = 'default',
   launcherPosition,
-  launcherExperience = 'adaptive',
-  contextualPrompt = false,
+  launcherExperience: launcherExperienceOverride,
+  contextualPrompt: contextualPromptOverride,
   proactiveSummary = false,
   persistOpenState = true,
-  enableTour = true,
-  tourDelayMs = 3000,
+  enableTour: enableTourOverride,
+  tourDelayMs: tourDelayMsOverride,
   tourVersion = 'v1',
   enableLocalHistory = true,
   enableServerHistorySync = true,
@@ -431,14 +432,17 @@ function AkilioWidgetContent({
   className,
   onOpenChange,
   onMessage,
+  onResponse,
+  cacheProjectConfig = true,
+  fetchImpl,
   onProductClick,
   onError,
   integration,
 }: AkilioWidgetProps) {
+  const projectKey = widgetKey || legacyProjectKey || '';
+  if (!projectKey) throw new Error('Provide widgetKey to AkilioWidget.');
   const chatPanelRef = useRef<ChatPanelHandle | null>(null);
   const panelId = `akilio-chat-panel-${useId().replace(/:/g, '')}`;
-  const { prepare: prepareResponseSound, play: playResponseSound } =
-    useResponseSound(enableResponseSound, responseSoundVolume);
   const typingRef = useRef<{
     id: number;
     reject: (error: AkilioPublicApiError) => void;
@@ -451,7 +455,7 @@ function AkilioWidgetContent({
     busy: false,
     conversationId: null as string | null,
   });
-  const projectConfigStorageKey = `akilio:${projectKey}:config`;
+  const projectConfigStorageKey = `akilio:${projectKey}:${localeOverride || 'default'}:config:v2`;
   const [widgetRoot, setWidgetRoot] = useState<HTMLDivElement | null>(null);
   const effectiveAuth = useMemo(
     () => ({ ...(auth || {}), accessToken: auth?.accessToken || accessToken }),
@@ -462,20 +466,59 @@ function AkilioWidgetContent({
       new AkilioClient({
         apiBaseUrl,
         auth: effectiveAuth,
-        mode,
-        locale,
+        fetchImpl,
+        mode: modeOverride ?? 'floating',
+        locale: localeOverride ?? '',
         integration,
       }),
-    [apiBaseUrl, effectiveAuth, integration, mode, locale]
+    [
+      apiBaseUrl,
+      effectiveAuth,
+      fetchImpl,
+      integration,
+      modeOverride,
+      localeOverride,
+    ]
   );
   const isDesktop = useIsDesktop();
   const [projectConfig, setProjectConfig] =
     useState<AkilioProjectConfig | null>(
       safeJsonParse<AkilioProjectConfig | null>(
-        readLocalValue(projectConfigStorageKey),
+        cacheProjectConfig ? readLocalValue(projectConfigStorageKey) : null,
         null
       )
     );
+  const locale = localeOverride || projectConfig?.default_language || 'en';
+  const publishedTheme = projectConfig?.theme_config;
+  const mode = modeOverride ?? publishedTheme?.widget_mode ?? 'floating';
+  const allowColorModeToggle =
+    allowColorModeToggleOverride ??
+    publishedTheme?.allow_color_mode_toggle ??
+    true;
+  const enableResponseSound =
+    enableResponseSoundOverride ??
+    publishedTheme?.enable_response_sound ??
+    false;
+  const responseSoundVolume =
+    responseSoundVolumeOverride ??
+    publishedTheme?.response_sound_volume ??
+    0.22;
+  const launcherExperience =
+    launcherExperienceOverride ??
+    publishedTheme?.launcher_experience ??
+    'adaptive';
+  const enableTour = enableTourOverride ?? publishedTheme?.enable_tour ?? true;
+  const tourDelayMs =
+    tourDelayMsOverride ?? publishedTheme?.tour_delay_ms ?? 3000;
+  const contextualPrompt = contextualPromptOverride ?? {
+    enabled: publishedTheme?.contextual_prompt_enabled ?? false,
+    trigger: 'near-page-end' as const,
+    threshold: publishedTheme?.contextual_prompt_threshold,
+    placeholder: publishedTheme?.contextual_prompt_placeholder,
+    dismissible: publishedTheme?.contextual_prompt_dismissible,
+  };
+  const { prepare: prepareResponseSound, play: playResponseSound } =
+    useResponseSound(enableResponseSound, responseSoundVolume);
   const [identityRequirement, setIdentityRequirement] = useState<
     import('./types').AkilioIdentityRequirement | null
   >(null);
@@ -926,7 +969,8 @@ function AkilioWidgetContent({
       .getProjectConfig(projectKey)
       .then((config) => {
         if (!cancelled) {
-          writeLocalValue(projectConfigStorageKey, JSON.stringify(config));
+          if (cacheProjectConfig)
+            writeLocalValue(projectConfigStorageKey, JSON.stringify(config));
           setProjectConfig(config);
           setConfigError(null);
         }
@@ -940,7 +984,13 @@ function AkilioWidgetContent({
     return () => {
       cancelled = true;
     };
-  }, [client, onError, projectKey]);
+  }, [
+    cacheProjectConfig,
+    client,
+    onError,
+    projectConfigStorageKey,
+    projectKey,
+  ]);
 
   useEffect(() => {
     client
@@ -1236,15 +1286,18 @@ function AkilioWidgetContent({
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
         if (
-          response.identity_verification_required?.methods.some(method => ['email', 'phone'].includes(method))
+          response.identity_verification_required?.methods.some((method) =>
+            ['email', 'phone'].includes(method)
+          )
         ) {
           setIdentityRequirement(response.identity_verification_required);
-          const externalResumeToken = response.external_operation_resume?.token || (
-            typeof response.agent_tool?.resume_token === 'string'
+          const externalResumeToken =
+            response.external_operation_resume?.token ||
+            (typeof response.agent_tool?.resume_token === 'string'
               ? response.agent_tool.resume_token
-              : undefined
-          );
-          const externalQuestion = response.external_operation_resume?.question || trimmed;
+              : undefined);
+          const externalQuestion =
+            response.external_operation_resume?.question || trimmed;
           identityResumeRef.current = () =>
             identitySubmitRef.current!(
               externalQuestion,
@@ -1262,6 +1315,9 @@ function AkilioWidgetContent({
 
         if (
           capabilityConfirmationId &&
+          !normalizeAgentTool(response.agent_tool)?.tool_id.startsWith(
+            'openapi.operation.'
+          ) &&
           !normalizeAgentTool(response.agent_tool)?.result?.escalation_id
         ) {
           throw new Error('The human-help request was not completed');
@@ -1277,6 +1333,7 @@ function AkilioWidgetContent({
           [...current, assistantMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
         onMessage?.(assistantMessage);
+        onResponse?.(response);
         dispatchAkilioEvent('answer-complete', { response });
         playResponseSound();
         if (!publicStateRef.current.open) setAnswerReady(true);
@@ -1338,6 +1395,7 @@ function AkilioWidgetContent({
       locale,
       onError,
       onMessage,
+      onResponse,
       pageContext,
       rateLimitedUntil,
       playResponseSound,
@@ -1929,6 +1987,39 @@ function AkilioWidgetContent({
     ]
   );
 
+  const confirmExternalOperation = useCallback(
+    async (
+      message: AkilioChatMessage,
+      tool: import('./types').AkilioAgentTool
+    ) => {
+      if (
+        !tool.confirmation_id ||
+        !tool.question ||
+        !message.conversationId ||
+        message.conversationId !== conversationId
+      )
+        throw new Error('This request is no longer available');
+      if (tool.expires_at && Date.parse(tool.expires_at) <= Date.now())
+        throw new Error('This confirmation has expired');
+      await client.confirmCapability(
+        projectKey,
+        widgetSubject,
+        tool.confirmation_id
+      );
+      const response = await submit(
+        tool.question,
+        undefined,
+        tool.confirmation_id,
+        true,
+        undefined,
+        tool.entry_context?.origin ? tool.entry_context : undefined
+      );
+      if (normalizeAgentTool(response.agent_tool)?.error)
+        throw new Error('The operation could not complete');
+    },
+    [client, projectKey, widgetSubject, conversationId, submit]
+  );
+
   const confirmHumanRequest = useCallback(
     async (
       message: AkilioChatMessage,
@@ -2294,7 +2385,9 @@ function AkilioWidgetContent({
                   conversationId={conversationId}
                   copy={copy}
                   requirement={identityRequirement}
-                  availableMethods={projectConfig?.identity_verification_methods}
+                  availableMethods={
+                    projectConfig?.identity_verification_methods
+                  }
                   onCancel={() => {
                     setIdentityRequirement(null);
                     identityResumeRef.current = null;
@@ -2315,6 +2408,7 @@ function AkilioWidgetContent({
               projectConfig?.capabilities?.chat?.contact_request
             }
             onContactRequest={sendContactRequest}
+            onConfirmExternalOperation={confirmExternalOperation}
             onConfirmHumanRequest={confirmHumanRequest}
             onClarificationSubmit={async (message, values, submission) => {
               if (!message.backendMessageId)

@@ -104,26 +104,32 @@ export function parseScriptOptions(
   const dataset = script.dataset;
   const apiBaseUrl =
     dataset.apiBaseUrl || dataset.apiUrl || 'https://api.akilio-ai.com';
-  const projectKey = dataset.projectKey;
+  const projectKey = dataset.widgetKey || dataset.projectKey;
 
   if (!apiBaseUrl) {
     throw new Error('Missing data-api-base-url on Akilio script tag');
   }
 
   if (!projectKey) {
-    throw new Error('Missing data-project-key on Akilio script tag');
+    throw new Error('Missing data-widget-key on Akilio script tag');
   }
 
   return {
     apiBaseUrl,
     projectKey,
-    locale: dataset.locale || document.documentElement.lang || 'en',
-    mode: (dataset.mode as AkilioMode | undefined) || 'floating',
-    colorMode: (dataset.colorMode as AkilioColorMode | undefined) || 'system',
-    allowColorModeToggle: parseBoolean(dataset.allowColorModeToggle, true),
+    locale: dataset.locale || document.documentElement.lang || undefined,
+    mode: dataset.mode as AkilioMode | undefined,
+    colorMode: dataset.colorMode as AkilioColorMode | undefined,
+    allowColorModeToggle:
+      dataset.allowColorModeToggle === undefined
+        ? undefined
+        : parseBoolean(dataset.allowColorModeToggle, true),
     showAkilioBranding: parseBoolean(dataset.showAkilioBranding, true),
     streaming: parseBoolean(dataset.streaming, true),
-    enableResponseSound: parseBoolean(dataset.enableResponseSound, false),
+    enableResponseSound:
+      dataset.enableResponseSound === undefined
+        ? undefined
+        : parseBoolean(dataset.enableResponseSound, false),
     responseSoundVolume: dataset.responseSoundVolume
       ? Math.min(1, Math.max(0, Number(dataset.responseSoundVolume) || 0))
       : undefined,
@@ -133,10 +139,13 @@ export function parseScriptOptions(
     defaultOpen: parseBoolean(dataset.defaultOpen),
     launcher: dataset.launcher === 'hidden' ? 'hidden' : 'default',
     launcherPosition:
-      (dataset.launcherPosition as AkilioWidgetProps['launcherPosition']) ||
-      'bottom-right',
+      dataset.launcherPosition as AkilioWidgetProps['launcherPosition'],
     launcherExperience:
-      dataset.launcherExperience === 'static' ? 'static' : 'adaptive',
+      dataset.launcherExperience === undefined
+        ? undefined
+        : dataset.launcherExperience === 'static'
+          ? 'static'
+          : 'adaptive',
     contextualPrompt:
       dataset.contextualPrompt !== undefined
         ? {
@@ -156,7 +165,10 @@ export function parseScriptOptions(
           }
         : undefined,
     persistOpenState: parseBoolean(dataset.persistOpenState, true),
-    enableTour: parseBoolean(dataset.enableTour, true),
+    enableTour:
+      dataset.enableTour === undefined
+        ? undefined
+        : parseBoolean(dataset.enableTour, true),
     tourDelayMs: dataset.tourDelayMs
       ? Math.max(0, Number(dataset.tourDelayMs) || 0)
       : undefined,

@@ -46,6 +46,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       feedbackPending,
       contactRequestCapability,
       onContactRequest,
+      onConfirmExternalOperation,
       onConfirmHumanRequest,
       onClarificationSubmit,
       streamingMessage,
@@ -246,6 +247,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               feedbackPending={feedbackPending}
               contactRequestCapability={contactRequestCapability}
               onContactRequest={onContactRequest}
+              onConfirmExternalOperation={onConfirmExternalOperation}
               onConfirmHumanRequest={onConfirmHumanRequest}
               onClarificationSubmit={onClarificationSubmit}
               cart={cart}
@@ -266,6 +268,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               feedbackPending={feedbackPending[streamingMessage.id]}
               contactRequestCapability={contactRequestCapability}
               onContactRequest={onContactRequest}
+              onConfirmExternalOperation={onConfirmExternalOperation}
               onConfirmHumanRequest={onConfirmHumanRequest}
               onClarificationSubmit={onClarificationSubmit}
               cart={cart}

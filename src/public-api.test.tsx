@@ -49,6 +49,8 @@ function installFetch(
     capabilities?: AkilioProjectConfig['capabilities'];
     starterQuestions?: string[];
     welcomeMessage?: string;
+    theme?: AkilioProjectConfig['theme_config'];
+    defaultLanguage?: string;
     finalOverrides?: Record<string, unknown>;
   } = {}
 ) {
@@ -103,8 +105,8 @@ function installFetch(
           placeholder: 'Ask a question',
           starter_questions: options.starterQuestions || [],
           welcome_message: options.welcomeMessage,
-          theme_config: {},
-          default_language: 'en',
+          theme_config: options.theme || {},
+          default_language: options.defaultLanguage || 'en',
           supported_languages: ['en'],
           widget_policy: options.widgetPolicy,
           capabilities: options.capabilities,
@@ -274,6 +276,58 @@ describe('Akilio public API', () => {
       );
     }
   );
+
+  it('isolates cached customer copy by widget language', async () => {
+    const base = {
+      project_key: 'localized-key',
+      name: 'Help',
+      slug: 'help',
+      title: 'Help',
+      placeholder: 'Ask',
+      starter_questions: [],
+      theme_config: {},
+      default_language: 'en',
+      supported_languages: ['en', 'fr'],
+    };
+    window.localStorage.setItem(
+      'akilio:localized-key:en:config:v2',
+      JSON.stringify({ ...base, welcome_message: 'English welcome' })
+    );
+    window.localStorage.setItem(
+      'akilio:localized-key:fr:config:v2',
+      JSON.stringify({ ...base, welcome_message: 'Bienvenue en français' })
+    );
+    const fetchImpl = vi.fn(() => new Promise<Response>(() => {}));
+    const french = render(
+      <AkilioWidget
+        projectKey='localized-key'
+        locale='fr'
+        styleIsolation='scoped'
+        enableTour={false}
+        fetchImpl={fetchImpl}
+      />
+    );
+    expect(french.container.querySelector('.akilio-empty p')?.textContent).toBe(
+      'Bienvenue en français'
+    );
+    expect(french.container.textContent).not.toContain('English welcome');
+    french.unmount();
+    const english = render(
+      <AkilioWidget
+        projectKey='localized-key'
+        locale='en'
+        styleIsolation='scoped'
+        enableTour={false}
+        fetchImpl={fetchImpl}
+      />
+    );
+    expect(
+      english.container.querySelector('.akilio-empty p')?.textContent
+    ).toBe('English welcome');
+    expect(english.container.textContent).not.toContain(
+      'Bienvenue en français'
+    );
+  });
 
   it('renders the welcome message returned by the public configuration', async () => {
     installFetch({ welcomeMessage: 'Welcome from the workspace.' });
@@ -1448,7 +1502,9 @@ it('opens a phone-only identity requirement and resumes after WhatsApp verificat
     target: { value: '001234' },
   });
   fireEvent.click(view.getByRole('button', { name: 'Verify' }));
-  await waitFor(() => expect(view.getByText(/Phone number verified/)).toBeTruthy());
+  await waitFor(() =>
+    expect(view.getByText(/Phone number verified/)).toBeTruthy()
+  );
   const chatCalls = fetchMock.mock.calls.filter(([url]) =>
     String(url).includes('/chat/stream/')
   );
@@ -1459,29 +1515,229 @@ it('opens a phone-only identity requirement and resumes after WhatsApp verificat
   expect(JSON.stringify(chatCalls)).not.toContain('001234');
 });
 
-
 it('uses the public operation resume field to send the original question after verification', async () => {
   const original = 'Quel est le status de mon application?';
   const { fetchMock } = installFetch({
     identityRequired: true,
-    finalOverrides: { external_operation_resume: {
-      token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', question: original,
-    } },
+    finalOverrides: {
+      external_operation_resume: {
+        token: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        question: original,
+      },
+    },
   });
   const view = await mountWidget();
   await act(() => window.AkilioWidget!.open());
   await act(() => window.AkilioWidget!.ask('clé: PRIVATE-APPLICATION-KEY'));
-  fireEvent.change(view.getByLabelText('Email address'), { target: { value: 'alice@example.com' } });
+  fireEvent.change(view.getByLabelText('Email address'), {
+    target: { value: 'alice@example.com' },
+  });
   fireEvent.click(view.getByRole('button', { name: 'Send code' }));
-  await waitFor(() => expect(view.getByLabelText('Verification code')).toBeTruthy());
-  fireEvent.change(view.getByLabelText('Verification code'), { target: { value: '001234' } });
+  await waitFor(() =>
+    expect(view.getByLabelText('Verification code')).toBeTruthy()
+  );
+  fireEvent.change(view.getByLabelText('Verification code'), {
+    target: { value: '001234' },
+  });
   fireEvent.click(view.getByRole('button', { name: 'Verify' }));
-  await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/chat/stream/'))).toHaveLength(2));
-  const chats = fetchMock.mock.calls.filter(([url]) => String(url).includes('/chat/stream/'));
+  await waitFor(() =>
+    expect(
+      fetchMock.mock.calls.filter(([url]) =>
+        String(url).includes('/chat/stream/')
+      )
+    ).toHaveLength(2)
+  );
+  const chats = fetchMock.mock.calls.filter(([url]) =>
+    String(url).includes('/chat/stream/')
+  );
   const replay = JSON.parse(chats[1][1]?.body as string);
   expect(replay.message).toBe(original);
-  expect(replay.external_resume_token).toBe('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  expect(replay.external_resume_token).toBe(
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  );
   expect(replay.clarification_response).toBeUndefined();
   expect(JSON.stringify(replay)).not.toContain('PRIVATE-APPLICATION-KEY');
   expect(JSON.stringify(replay)).not.toContain('001234');
+});
+
+it('approves and resumes an external operation through chat without a human escalation id', async () => {
+  const { fetchMock } = installFetch();
+  const original = fetchMock.getMockImplementation()!;
+  let chatCount = 0;
+  fetchMock.mockImplementation(async (input, init) => {
+    const url = String(input);
+    if (url.includes('/capabilities/confirmations/approval-id/confirm/'))
+      return json({
+        id: 'approval-id',
+        capability_id: 'openapi.operation.order',
+      });
+    if (url.includes('/chat/stream/')) {
+      chatCount++;
+      if (chatCount === 1)
+        return streamResponse('Please confirm cancellation', {
+          agent_tool: {
+            tool_id: 'openapi.operation.order',
+            requires_confirmation: true,
+            confirmation_id: 'approval-id',
+            question: 'Cancel my order',
+            expires_at: new Date(Date.now() + 60000).toISOString(),
+          },
+        });
+      expect(JSON.parse(String(init?.body))).toMatchObject({
+        message: 'Cancel my order',
+        capability_confirmation_id: 'approval-id',
+        conversation_id: 'conversation-1',
+      });
+      return streamResponse('Your order was cancelled', {
+        agent_tool: {
+          tool_id: 'openapi.operation.order',
+          result: { status_code: 200, data: { status: 'cancelled' } },
+        },
+      });
+    }
+    return original(input, init);
+  });
+  const view = await mountWidget();
+  await act(() => window.AkilioWidget!.ask('Cancel my order'));
+  const button = Array.from(view.container.querySelectorAll('button')).find(
+    (b) => b.textContent === 'Confirm'
+  )!;
+  expect(button).toBeTruthy();
+  fireEvent.click(button);
+  await waitFor(() =>
+    expect(view.container.textContent).toContain('Your order was cancelled')
+  );
+  await waitFor(() =>
+    expect(view.container.textContent).toContain('Confirmation sent.')
+  );
+  expect(chatCount).toBe(2);
+  expect(
+    fetchMock.mock.calls.filter(([url]) =>
+      String(url).includes('/capabilities/confirmations/approval-id/confirm/')
+    )
+  ).toHaveLength(1);
+  expect(view.container.textContent).not.toContain(
+    'The human-help request was not completed'
+  );
+});
+
+it('uses the installation key for bootstrap when widgetKey is supplied', async () => {
+  const { fetchMock } = installFetch();
+  render(
+    <AkilioWidget
+      widgetKey='installation-key'
+      projectKey='legacy-key'
+      apiBaseUrl='https://api.example.test'
+      styleIsolation='scoped'
+      enableTour={false}
+      enableLocalHistory={false}
+      enableServerHistorySync={false}
+    />
+  );
+  await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
+  const urls = fetchMock.mock.calls.map(([input]) => String(input));
+  expect(urls.some((url) => url.includes('/installation-key/config/'))).toBe(
+    true
+  );
+  expect(urls.some((url) => url.includes('/legacy-key/'))).toBe(false);
+});
+
+it('loads managed presentation from public configuration without host overrides', async () => {
+  installFetch({
+    theme: {
+      widget_mode: 'inline',
+      color_mode: 'dark',
+      launcher_experience: 'static',
+      allow_color_mode_toggle: false,
+      enable_tour: false,
+      radius: '31px',
+    },
+    welcomeMessage: 'Published greeting',
+  });
+  const view = render(
+    <AkilioWidget
+      widgetKey='managed-settings'
+      styleIsolation='scoped'
+      cacheProjectConfig={false}
+      enableLocalHistory={false}
+      enableServerHistorySync={false}
+    />
+  );
+  await waitFor(() =>
+    expect(
+      view.container
+        .querySelector('[data-akilio-mode]')
+        ?.getAttribute('data-akilio-mode')
+    ).toBe('inline')
+  );
+  const root = view.container.querySelector('[data-akilio-mode]')!;
+  expect(root.getAttribute('data-akilio-color-mode')).toBe('dark');
+  expect(root.getAttribute('data-akilio-launcher-experience')).toBe('static');
+  expect((root as HTMLElement).style.getPropertyValue('--akilio-radius')).toBe(
+    '31px'
+  );
+  expect(view.queryByRole('button', { name: /switch to.*mode/i })).toBeNull();
+  expect(view.getByText('Published greeting')).toBeTruthy();
+});
+
+it('preserves explicit host presentation overrides over published settings', async () => {
+  installFetch({
+    theme: {
+      widget_mode: 'inline',
+      color_mode: 'dark',
+      launcher_experience: 'static',
+      allow_color_mode_toggle: false,
+      enable_tour: true,
+    },
+  });
+  const view = render(
+    <AkilioWidget
+      widgetKey='overridden-settings'
+      styleIsolation='scoped'
+      mode='floating'
+      colorMode='light'
+      launcherExperience='adaptive'
+      allowColorModeToggle={true}
+      enableTour={false}
+      defaultOpen
+      cacheProjectConfig={false}
+      enableLocalHistory={false}
+      enableServerHistorySync={false}
+    />
+  );
+  await waitFor(() =>
+    expect(
+      view.getByRole('heading', { name: 'Ask Akilio', level: 2 })
+    ).toBeTruthy()
+  );
+  const root = view.container.querySelector('[data-akilio-mode]')!;
+  expect(root.getAttribute('data-akilio-mode')).toBe('floating');
+  expect(root.getAttribute('data-akilio-color-mode')).toBe('light');
+  expect(root.getAttribute('data-akilio-launcher-experience')).toBe('adaptive');
+  expect(view.getByRole('button', { name: /switch to.*mode/i })).toBeTruthy();
+});
+
+it('uses the published Agent default language when an embed omits locale', async () => {
+  const { fetchMock } = installFetch({
+    defaultLanguage: 'fr',
+    theme: { widget_mode: 'inline' },
+  });
+  const view = render(
+    <AkilioWidget
+      widgetKey='managed-language'
+      styleIsolation='scoped'
+      cacheProjectConfig={false}
+      enableLocalHistory={false}
+      enableServerHistorySync={false}
+    />
+  );
+  await waitFor(() =>
+    expect(
+      view.getByRole('button', { name: 'Passer au thème sombre' })
+    ).toBeTruthy()
+  );
+  const configCall = fetchMock.mock.calls.find(([url]) =>
+    String(url).includes('/config/')
+  );
+  expect(JSON.parse(String(configCall?.[1]?.body)).widget.locale).toBe('');
 });

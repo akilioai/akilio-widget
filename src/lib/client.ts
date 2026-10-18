@@ -370,26 +370,33 @@ export class AkilioClient {
 
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
     const integration = this.integration || detectIntegration();
-    return this.publicRequest(
-      `/workspaces/${encodeURIComponent(projectKey)}/config/`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          widget: {
-            version: pkg.version,
-            mode: this.mode,
-            locale: this.locale,
-            integration: integration,
-          },
-          browser: {
-            screen_width: window.innerWidth,
-            viewport_width: window.innerWidth,
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            referrer: document.referrer || undefined,
-          },
-        }),
-      }
-    );
+    const request = this.hasHostManagedToken()
+      ? (path: string, init: RequestInit) =>
+          this.authenticatedRequest<AkilioProjectConfig>(
+            projectKey,
+            undefined,
+            path,
+            init
+          )
+      : (path: string, init: RequestInit) =>
+          this.publicRequest<AkilioProjectConfig>(path, init);
+    return request(`/workspaces/${encodeURIComponent(projectKey)}/config/`, {
+      method: 'POST',
+      body: JSON.stringify({
+        widget: {
+          version: pkg.version,
+          mode: this.mode,
+          locale: this.locale,
+          integration: integration,
+        },
+        browser: {
+          screen_width: window.innerWidth,
+          viewport_width: window.innerWidth,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          referrer: document.referrer || undefined,
+        },
+      }),
+    });
   }
 
   async prepareWidgetToken(projectKey: string): Promise<void> {

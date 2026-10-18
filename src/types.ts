@@ -109,7 +109,19 @@ export interface AkilioThemeConfig {
 export type AkilioWidgetThemeConfig = Omit<
   AkilioThemeConfig,
   'primary_color' | 'accent_color' | 'logo_url' | 'brand_name'
->;
+> & {
+  widget_mode?: AkilioMode;
+  launcher_experience?: 'adaptive' | 'static';
+  enable_tour?: boolean;
+  tour_delay_ms?: number;
+  allow_color_mode_toggle?: boolean;
+  enable_response_sound?: boolean;
+  response_sound_volume?: number;
+  contextual_prompt_enabled?: boolean;
+  contextual_prompt_threshold?: number;
+  contextual_prompt_placeholder?: string;
+  contextual_prompt_dismissible?: boolean;
+};
 
 export interface AkilioPublicBusinessBrand {
   display_name: string;
@@ -643,6 +655,11 @@ export interface AkilioAgentTool {
   resume_token?: string;
   tool_id: string;
   requires_confirmation?: boolean;
+  confirmation_id?: string;
+  error?: string;
+  expires_at?: string;
+  question?: string;
+  entry_context?: AkilioEntryContext;
   action?: 'confirm_human_request' | 'start_contact_request' | string;
   payload?: Record<string, unknown>;
   result?: { escalation_id?: string; [key: string]: unknown };
@@ -1087,7 +1104,10 @@ export interface AkilioWidgetProps {
   /** Initial prompts. An empty list hides prompts; capability actions remain available. */
   starterPrompts?: string[];
   apiBaseUrl?: string;
-  projectKey: string;
+  /** Installation public key. */
+  widgetKey?: string;
+  /** @deprecated Use widgetKey; existing installations remain supported. */
+  projectKey?: string;
   locale?: AkilioLocale;
   /** Per-widget language dictionaries, also accepted by Akilio.mount(). */
   translations?: AkilioTranslations;
@@ -1153,6 +1173,12 @@ export interface AkilioWidgetProps {
   className?: string;
   onOpenChange?: (open: boolean) => void;
   onMessage?: (message: AkilioChatMessage) => void;
+  /** Final canonical response for host diagnostics; never changes widget rendering. */
+  onResponse?: (response: AkilioChatResponse) => void;
+  /** Disable cached configuration in authenticated previews that switch versions. */
+  cacheProjectConfig?: boolean;
+  /** Optional host transport; defaults to the browser fetch implementation. */
+  fetchImpl?: typeof fetch;
   onProductClick?: (
     product: AkilioProduct,
     variant?: AkilioProductVariant
@@ -1201,6 +1227,10 @@ export interface ChatPanelProps {
     request: AkilioContactRequest,
     actionType: AkilioCustomerActionType
   ) => Promise<AkilioContactRequestResponse>;
+  onConfirmExternalOperation?: (
+    message: AkilioChatMessage,
+    tool: AkilioAgentTool
+  ) => Promise<void>;
   onConfirmHumanRequest: (
     message: AkilioChatMessage,
     tool: AkilioAgentTool,
