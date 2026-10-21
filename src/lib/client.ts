@@ -45,6 +45,7 @@ export class AkilioHttpError extends Error {
   status: number;
   payload: unknown;
   retryAfterSeconds?: number;
+  errorCode?: string;
 
   constructor(
     message: string,
@@ -56,7 +57,54 @@ export class AkilioHttpError extends Error {
     this.name = 'AkilioHttpError';
     this.status = status;
     this.payload = payload;
+    if (
+      payload &&
+      typeof payload === 'object' &&
+      'error_code' in payload &&
+      typeof payload.error_code === 'string'
+    )
+      this.errorCode = payload.error_code;
     this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export class AkilioStreamError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+    public errorCode?: string
+  ) {
+    super(message);
+    this.name = 'AkilioStreamError';
+  }
+}
+
+/** Retry only a rejected stale conversation, never ambiguous network/tool failures. */
+export async function recoverMissingConversation<T>(
+  request: AkilioChatRequest,
+  send: (request: AkilioChatRequest) => Promise<T>,
+  reset: () => void
+): Promise<T> {
+  try {
+    return await send(request);
+  } catch (error) {
+    const missing =
+      (error instanceof AkilioStreamError &&
+        error.errorCode === 'conversation_not_found') ||
+      (error instanceof AkilioHttpError &&
+        error.status === 404 &&
+        error.errorCode === 'conversation_not_found');
+    if (!request.conversation_id || !missing) throw error;
+    reset();
+    // Conversation-bound actions must be initiated again in the fresh session.
+    if (
+      request.capability_confirmation_id ||
+      request.clarification_response ||
+      request.external_resume_token
+    )
+      throw error;
+    const { conversation_id, context_id, ...freshRequest } = request;
+    return send(freshRequest);
   }
 }
 
@@ -735,26 +783,34 @@ export class AkilioClient {
       } else if (eventName === 'final') {
         finalPayload = data as unknown as AkilioChatResponse;
       } else if (eventName === 'error') {
-        throw new Error(
+        throw new AkilioStreamError(
+          String(data.code || 'stream_failed'),
           String(
             data.detail ||
               data.error ||
               data.message ||
               'Streaming request failed'
-          )
+          ),
+          typeof data.error_code === 'string' ? data.error_code : undefined
         );
       }
     };
 
-    while (true) {
-      const { value, done } = await reader.read();
-      buffer += decoder.decode(value, { stream: !done });
-      const blocks = buffer.split(/\r?\n\r?\n/);
-      buffer = blocks.pop() || '';
-      for (const block of blocks) dispatch(block);
-      if (done) break;
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        buffer += decoder.decode(value, { stream: !done });
+        const blocks = buffer.split(/\r?\n\r?\n/);
+        buffer = blocks.pop() || '';
+        for (const block of blocks) dispatch(block);
+        if (done) break;
+      }
+      if (buffer.trim()) dispatch(buffer);
+    } finally {
+      // Release a rejected SSE response before opening the recovery request.
+      await reader.cancel().catch(() => undefined);
+      reader.releaseLock();
     }
-    if (buffer.trim()) dispatch(buffer);
     if (!finalPayload)
       throw new Error('The stream ended before a final response was received');
     return finalPayload;

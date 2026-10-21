@@ -31,7 +31,11 @@ import {
   writeLocalValue,
 } from './hooks/storage';
 import { CartCapabilitiesContext } from './lib/cart-capabilities';
-import { AkilioClient, AkilioHttpError } from './lib/client';
+import {
+  AkilioClient,
+  AkilioHttpError,
+  recoverMissingConversation,
+} from './lib/client';
 import { resolveCopy } from './lib/copy';
 import { addToStorefrontCart } from './lib/storefront-cart';
 import { resolveLanguagePack } from './locales';
@@ -1254,34 +1258,53 @@ function AkilioWidgetContent({
           },
         };
         let streamedContent = '';
-        const response = streaming
-          ? await client.sendMessageStream(projectKey, widgetSubject, request, {
-              onStatus: (stage, data) => {
-                const suppliedMessage = data.message || data.label;
-                setStreamActivity({
-                  stage,
-                  message:
-                    typeof suppliedMessage === 'string' ? suppliedMessage : '',
-                });
-              },
-              onConversation: (id) => {
-                publicStateRef.current.conversationId = id;
-                setConversationId(id);
-              },
-              onDelta: (delta) => {
-                streamedContent += delta;
-                dispatchAkilioEvent('answer-delta', { delta });
-                setStreamingMessage({
-                  id: streamingMessageId,
-                  role: 'assistant',
-                  content: streamedContent,
-                  conversationId: conversationId || undefined,
-                  createdAt: nowIso(),
-                  streaming: true,
-                });
-              },
-            })
-          : await client.sendMessage(projectKey, widgetSubject, request);
+        const response = await recoverMissingConversation(
+          request,
+          (nextRequest) =>
+            streaming
+              ? client.sendMessageStream(
+                  projectKey,
+                  widgetSubject,
+                  nextRequest,
+                  {
+                    onStatus: (stage, data) => {
+                      const suppliedMessage = data.message || data.label;
+                      setStreamActivity({
+                        stage,
+                        message:
+                          typeof suppliedMessage === 'string'
+                            ? suppliedMessage
+                            : '',
+                      });
+                    },
+                    onConversation: (id) => {
+                      publicStateRef.current.conversationId = id;
+                      setConversationId(id);
+                    },
+                    onDelta: (delta) => {
+                      streamedContent += delta;
+                      dispatchAkilioEvent('answer-delta', { delta });
+                      setStreamingMessage({
+                        id: streamingMessageId,
+                        role: 'assistant',
+                        content: streamedContent,
+                        conversationId: conversationId || undefined,
+                        createdAt: nowIso(),
+                        streaming: true,
+                      });
+                    },
+                  }
+                )
+              : client.sendMessage(projectKey, widgetSubject, nextRequest),
+          () => {
+            publicStateRef.current.conversationId = '';
+            setConversationId('');
+            setContextId('');
+            setIdentityRequirement(null);
+            identityResumeRef.current = null;
+            setStreamingMessage(null);
+          }
+        );
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
