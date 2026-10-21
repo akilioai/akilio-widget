@@ -184,6 +184,9 @@ export class AkilioClient {
   private fetchImpl: typeof fetch;
   private auth?: AkilioAuthConfig;
   private widgetToken: CachedWidgetToken | null = null;
+  // Shared storage can change in another tab. An active chat must not adopt
+  // another anonymous identity when its short-lived access token expires.
+  private continuations = new Map<string, string>();
   private voiceRequestIds = new WeakMap<Blob, string>();
   private widgetTokenPromise: Promise<CachedWidgetToken> | null = null;
   private widgetTokenPromiseKey: string | null = null;
@@ -233,6 +236,7 @@ export class AkilioClient {
     this.clearWidgetToken();
     this.widgetTokenPromise = null;
     this.widgetTokenPromiseKey = null;
+    this.continuations.delete(projectKey);
     writeContinuation(
       continuationStorageKey(this.apiBaseUrl, projectKey),
       null
@@ -243,7 +247,9 @@ export class AkilioClient {
     projectKey: string
   ): Promise<CachedWidgetToken> {
     const continuationKey = continuationStorageKey(this.apiBaseUrl, projectKey);
-    const continuation = readContinuation(continuationKey);
+    const storedContinuation = readContinuation(continuationKey);
+    const continuation =
+      this.continuations.get(projectKey) || storedContinuation;
     const response = await this.publicRequest<AkilioWidgetTokenResponse>(
       `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
       {
@@ -258,7 +264,13 @@ export class AkilioClient {
     if (!response.continuation_token) {
       throw new Error('Anonymous session continuation credential is missing');
     }
-    writeContinuation(continuationKey, response.continuation_token);
+    this.continuations.set(projectKey, response.continuation_token);
+    // Do not overwrite a different identity installed by another active client.
+    // The backend's signed continuation credentials remain valid after renewal.
+    const latestStored = readContinuation(continuationKey);
+    if (!latestStored || latestStored === continuation) {
+      writeContinuation(continuationKey, response.continuation_token);
+    }
     const expiresIn = Math.max(1, Number(response.expires_in) || 1);
     const token: CachedWidgetToken = {
       token: response.token,
