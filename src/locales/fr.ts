@@ -3,6 +3,29 @@ import type { AkilioLanguagePack } from '../types';
 export const fr = {
   direction: 'ltr',
   messages: {
+    nativeReconnect: 'Reconnecter',
+    nativeRequest: 'Parler à une personne',
+    nativeWaiting:
+      'Votre demande a été reçue. Vous attendez un membre de l’équipe. Vous pouvez laisser un autre message ici.',
+    nativeHuman:
+      'Un membre de l’équipe prend cette conversation en charge. Vos messages lui sont transmis ici.',
+    nativeResolved:
+      'L’équipe a marqué cette conversation comme résolue. Envoyez un message ici si vous avez encore besoin d’aide.',
+    nativeReturned: 'L’assistant gère à nouveau cette conversation.',
+    nativeWithdraw: 'Annuler ma demande',
+    nativeOffline:
+      'Reconnexion en cours. Vos messages restent dans cette conversation. Nous ne pouvons pas confirmer quand l’équipe répondra.',
+    nativeLost:
+      'Cette conversation n’est plus accessible avec cette session. Votre message non envoyé est conservé. Commencez une nouvelle conversation uniquement si vous souhaitez repartir de zéro.',
+    nativeFailed:
+      'Nous n’avons pas pu confirmer cette action. Votre message est conservé ; réessayez le même message pour éviter un doublon.',
+    nativeBusy: 'Envoi…',
+    nativeTeam: 'Membre de l’équipe',
+    nativeOlder: 'Messages précédents',
+    nativeChecking: 'Récupération de votre conversation…',
+    nativeTitle: 'Assistance dans la conversation',
+    nativeNew: 'Commencer une nouvelle conversation',
+
     identityGenericTitle: 'Vérifiez votre identité',
     identityPhone: 'Numéro de téléphone',
     identityPhoneHint:

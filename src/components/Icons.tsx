@@ -160,3 +160,17 @@ export function StopIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function UserIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox='0 0 20 20' fill='none' aria-hidden='true' {...props}>
+      <circle cx='10' cy='6' r='3' stroke='currentColor' strokeWidth='1.5' />
+      <path
+        d='M4 17v-2a6 6 0 0 1 12 0v2'
+        stroke='currentColor'
+        strokeWidth='1.5'
+        strokeLinecap='round'
+      />
+    </svg>
+  );
+}

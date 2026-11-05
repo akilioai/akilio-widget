@@ -4066,3 +4066,41 @@
 .akilio-identity-methods { display: flex; gap: 4px; padding: 4px; margin-top: 14px; border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); }
 .akilio-identity-methods button { flex: 1; padding: 8px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: inherit; font-size: 12px; }
 .akilio-identity-methods button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--akilio-primary) 40%, transparent); background: color-mix(in srgb, var(--akilio-primary) 10%, transparent); }
+
+.akilio-native-support {
+  flex-shrink: 0;
+  padding: 12px 18px;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--akilio-primary, #0f766e) 6%,
+    transparent
+  );
+  font-size: 13px;
+  line-height: 1.5;
+}
+.akilio-native-support p {
+  margin: 0 0 8px;
+}
+.akilio-native-support-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.akilio-native-support button {
+  font: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 12px;
+  padding: 7px 11px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.akilio-native-support button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.akilio-native-support button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}

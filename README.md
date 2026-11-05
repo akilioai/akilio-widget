@@ -824,3 +824,7 @@ The actual verification provider remains a backend integration. Until that provi
 Create installations in Portal → Widget. Each has its own public key, assigned Agent, appearance and allowed domains. Use `widgetKey` with the React component or `data-widget-key` on the script tag. The existing `projectKey` / `data-project-key` spelling remains supported. Keys identify installations; the workspace remains the tenant boundary. New conversations use the assigned Agent, while existing conversations retain their original Agent.
 
 Managed installations: omit host text/theme and presentation props to follow published Agent text and widget appearance. Public configuration supplies layout, launcher, tour, sound and contextual-prompt options; explicit host props still take precedence. Existing embeds with inline overrides must remove those overrides or replace their snippet once to follow portal publications.
+
+## Native handover transport
+
+The SDK provides secure history, replay subscriptions and native session lifecycle methods. See [Native handover SDK transport](docs/native-handover.md). AkilioWidget now includes the native handover interface. See [Phase 5 widget experience](docs/native-handover-phase-5.md) for compatibility and deployment prerequisites.

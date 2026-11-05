@@ -18,7 +18,7 @@ import type {
 } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { ContactActions } from './ContactActions';
-import { ThumbsDownIcon, ThumbsUpIcon } from './Icons';
+import { ThumbsDownIcon, ThumbsUpIcon, UserIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
 import { ProductCards } from './ProductCards';
 
@@ -226,13 +226,20 @@ export const MessageBubble = memo(function MessageBubble({
       >
         {!isUser && !message.error && (
           <div className='akilio-bubble-meta'>
-            <BrandLogo
-              showAkilio={showBranding}
-              style={{ width: '20px', height: '20px' }}
-              primaryColor={primaryColor}
-            />
-            {/*<SparklesIcon className='akilio-mini-icon' />*/}
-            <span>{copy.title}</span>
+            {message.authorKind !== 'human' ? (
+              <BrandLogo
+                showAkilio={showBranding}
+                style={{ width: '20px', height: '20px' }}
+                primaryColor={primaryColor}
+              />
+            ) : (
+              <UserIcon style={{ width: 20, height: 20 }} />
+            )}
+            <span>
+              {message.authorKind === 'human'
+                ? message.authorLabel || copy.nativeTeam
+                : copy.title}
+            </span>
             {/*{confidence && (*/}
             {/*  <span className='akilio-confidence'>{confidence}</span>*/}
             {/*)}*/}
@@ -458,8 +465,8 @@ export const MessageBubble = memo(function MessageBubble({
         )}
 
         <div className={clsx('akilio-answer', isUser && 'akilio-answer--user')}>
-          {isUser ? (
-            <p>{message.content}</p>
+          {isUser || message.authorKind === 'human' ? (
+            <p style={{ whiteSpace: 'pre-wrap' }}>{message.content}</p>
           ) : (
             <MarkdownAnswer content={message.content} />
           )}
@@ -657,54 +664,57 @@ export const MessageBubble = memo(function MessageBubble({
           </details>
         )}
 
-        {!isUser && !message.error && message.backendMessageId && (
-          <div
-            className='akilio-feedback'
-            aria-busy={feedbackPending ? 'true' : undefined}
-          >
-            <span>
-              {feedbackPending
-                ? copy.feedbackSending
-                : message.feedback
-                  ? copy.feedbackThanks
-                  : copy.feedbackQuestion}
-            </span>
-            <button
-              type='button'
-              className={clsx(
-                message.feedback === 'up' && 'akilio-feedback-active',
-                feedbackPending === 'up' && 'akilio-feedback-pending'
-              )}
-              onClick={() => onFeedback?.(message, 'up')}
-              aria-label={copy.voteUp}
-              aria-pressed={message.feedback === 'up'}
-              disabled={Boolean(feedbackPending)}
+        {!isUser &&
+          message.authorKind !== 'human' &&
+          !message.error &&
+          message.backendMessageId && (
+            <div
+              className='akilio-feedback'
+              aria-busy={feedbackPending ? 'true' : undefined}
             >
-              {feedbackPending === 'up' ? (
-                <i className='akilio-feedback-spinner' aria-hidden='true' />
-              ) : (
-                <ThumbsUpIcon />
-              )}
-            </button>
-            <button
-              type='button'
-              className={clsx(
-                message.feedback === 'down' && 'akilio-feedback-active',
-                feedbackPending === 'down' && 'akilio-feedback-pending'
-              )}
-              onClick={() => onFeedback?.(message, 'down')}
-              aria-label={copy.voteDown}
-              aria-pressed={message.feedback === 'down'}
-              disabled={Boolean(feedbackPending)}
-            >
-              {feedbackPending === 'down' ? (
-                <i className='akilio-feedback-spinner' aria-hidden='true' />
-              ) : (
-                <ThumbsDownIcon />
-              )}
-            </button>
-          </div>
-        )}
+              <span>
+                {feedbackPending
+                  ? copy.feedbackSending
+                  : message.feedback
+                    ? copy.feedbackThanks
+                    : copy.feedbackQuestion}
+              </span>
+              <button
+                type='button'
+                className={clsx(
+                  message.feedback === 'up' && 'akilio-feedback-active',
+                  feedbackPending === 'up' && 'akilio-feedback-pending'
+                )}
+                onClick={() => onFeedback?.(message, 'up')}
+                aria-label={copy.voteUp}
+                aria-pressed={message.feedback === 'up'}
+                disabled={Boolean(feedbackPending)}
+              >
+                {feedbackPending === 'up' ? (
+                  <i className='akilio-feedback-spinner' aria-hidden='true' />
+                ) : (
+                  <ThumbsUpIcon />
+                )}
+              </button>
+              <button
+                type='button'
+                className={clsx(
+                  message.feedback === 'down' && 'akilio-feedback-active',
+                  feedbackPending === 'down' && 'akilio-feedback-pending'
+                )}
+                onClick={() => onFeedback?.(message, 'down')}
+                aria-label={copy.voteDown}
+                aria-pressed={message.feedback === 'down'}
+                disabled={Boolean(feedbackPending)}
+              >
+                {feedbackPending === 'down' ? (
+                  <i className='akilio-feedback-spinner' aria-hidden='true' />
+                ) : (
+                  <ThumbsDownIcon />
+                )}
+              </button>
+            </div>
+          )}
       </div>
     </div>
   );

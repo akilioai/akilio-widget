@@ -17,6 +17,7 @@ import { ContextualPrompt } from './components/ContextualPrompt';
 import { IdentityVerification } from './components/IdentityVerification';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
+import { NativeHandoverPanel } from './components/NativeHandoverPanel';
 import { useCurrentCart } from './hooks/current-cart';
 import { useNearPageEnd } from './hooks/page-end';
 import { useProactiveSummaryScore } from './hooks/proactive-summary';
@@ -30,6 +31,7 @@ import {
   useLocalString,
   writeLocalValue,
 } from './hooks/storage';
+import { useNativeHandover } from './hooks/use-native-handover';
 import { CartCapabilitiesContext } from './lib/cart-capabilities';
 import {
   AkilioClient,
@@ -560,14 +562,42 @@ function AkilioWidgetContent({
   const [feedbackPending, setFeedbackPending] = useState<
     Record<string, AkilioFeedbackRating | undefined>
   >({});
-  const [messages, setMessages] = useLocalMessages({
+  const nativeConversationKey = `akilio:${projectKey}:native-conversation-id:v1`;
+  const nativeStorage = useMemo(
+    () =>
+      projectConfig?.native_handover?.protocol_version === 1 &&
+      (projectConfig.native_handover.enabled ||
+        (enableLocalHistory && !!readLocalValue(nativeConversationKey))),
+    [projectConfig?.native_handover, enableLocalHistory, nativeConversationKey]
+  );
+  const [messages, setMessages, , historyReady] = useLocalMessages({
     enabled: enableLocalHistory,
     projectKey,
-    locale,
+    locale: nativeStorage ? 'native-v1' : locale,
   });
   const [conversationId, setConversationId] = useLocalString({
     enabled: enableLocalHistory,
-    key: `akilio:${projectKey}:${locale}:conversation-id:v2`,
+    key: nativeStorage
+      ? nativeConversationKey
+      : `akilio:${projectKey}:${locale}:conversation-id:v2`,
+    initialValue:
+      nativeStorage && enableLocalHistory
+        ? readLocalValue(`akilio:${projectKey}:${locale}:conversation-id:v2`) ||
+          ''
+        : undefined,
+  });
+  const nativeProtocol = projectConfig?.native_handover?.protocol_version === 1;
+  const native = useNativeHandover({
+    client,
+    project: projectKey,
+    conversation: conversationId,
+    protocol: nativeProtocol && historyReady,
+    persist: enableLocalHistory,
+    setMessages,
+    onHumanReply: () => {
+      playResponseSound();
+      if (!publicStateRef.current.open) setAnswerReady(true);
+    },
   });
   const identityConversationRef = useRef(conversationId);
   useEffect(() => {
@@ -749,12 +779,33 @@ function AkilioWidgetContent({
   const showPoweredBy = widgetPolicy?.branding === 'akilio_required';
   const displayedMessages = useMemo(
     () =>
-      commerceEnabled
-        ? messages
-        : messages.map((message) =>
-            message.commerce ? { ...message, commerce: null } : message
-          ),
-    [commerceEnabled, messages]
+      messages.map((message) => {
+        let next =
+          !commerceEnabled && message.commerce
+            ? { ...message, commerce: null }
+            : message;
+        if (
+          (projectConfig?.native_handover?.enabled && !native.unsupported) ||
+          native.isHuman
+        ) {
+          next = {
+            ...next,
+            actions: next.actions?.filter(
+              (a) => a.type !== 'start_human_handoff'
+            ),
+          };
+          if (next.agentTool?.action === 'confirm_human_request')
+            next = { ...next, agentTool: null };
+        }
+        return next;
+      }),
+    [
+      commerceEnabled,
+      messages,
+      projectConfig?.native_handover?.enabled,
+      native.isHuman,
+      native.unsupported,
+    ]
   );
   const styleVars = useMemo(
     () => resolveTheme(projectConfig, theme),
@@ -1048,7 +1099,12 @@ function AkilioWidgetContent({
     };
   }, [client, onError, projectKey, widgetSubject]);
   useEffect(() => {
-    if (!enableServerHistorySync || !conversationId || messages.length > 0)
+    if (
+      (nativeProtocol && !native.unsupported) ||
+      !enableServerHistorySync ||
+      !conversationId ||
+      messages.length > 0
+    )
       return;
     let cancelled = false;
     client
@@ -1119,7 +1175,9 @@ function AkilioWidgetContent({
             .slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
       })
-      .catch(() => setConversationId(''));
+      .catch(() => {
+        if (!nativeProtocol) setConversationId('');
+      });
     return () => {
       cancelled = true;
     };
@@ -1128,6 +1186,8 @@ function AkilioWidgetContent({
     commerceEnabled,
     conversationId,
     enableServerHistorySync,
+    nativeProtocol,
+    native.unsupported,
     messages.length,
     projectKey,
     setConversationId,
@@ -1164,6 +1224,8 @@ function AkilioWidgetContent({
           'This widget is not currently available'
         );
       }
+      if (native.blocked || (nativeProtocol && !historyReady))
+        throw publicApiError('BUSY', copy.nativeChecking);
       if (loading || (voicePendingRef.current && !voiceTranscriptionId))
         throw publicApiError('BUSY', 'An answer is already in progress');
       if (Date.now() < rateLimitedUntil) {
@@ -1215,7 +1277,7 @@ function AkilioWidgetContent({
         createdAt: nowIso(),
         conversationId: conversationId || undefined,
       };
-      if (!replay) {
+      if (!replay && !native.isHuman) {
         setMessages((current) =>
           [...current, userMessage].slice(-MAX_AKILIO_HISTORY_MESSAGES)
         );
@@ -1258,53 +1320,61 @@ function AkilioWidgetContent({
           },
         };
         let streamedContent = '';
-        const response = await recoverMissingConversation(
-          request,
-          (nextRequest) =>
-            streaming
-              ? client.sendMessageStream(
-                  projectKey,
-                  widgetSubject,
-                  nextRequest,
-                  {
-                    onStatus: (stage, data) => {
-                      const suppliedMessage = data.message || data.label;
-                      setStreamActivity({
-                        stage,
-                        message:
-                          typeof suppliedMessage === 'string'
-                            ? suppliedMessage
-                            : '',
-                      });
-                    },
-                    onConversation: (id) => {
-                      publicStateRef.current.conversationId = id;
-                      setConversationId(id);
-                    },
-                    onDelta: (delta) => {
-                      streamedContent += delta;
-                      dispatchAkilioEvent('answer-delta', { delta });
-                      setStreamingMessage({
-                        id: streamingMessageId,
-                        role: 'assistant',
-                        content: streamedContent,
-                        conversationId: conversationId || undefined,
-                        createdAt: nowIso(),
-                        streaming: true,
-                      });
-                    },
-                  }
-                )
-              : client.sendMessage(projectKey, widgetSubject, nextRequest),
-          () => {
-            publicStateRef.current.conversationId = '';
-            setConversationId('');
-            setContextId('');
-            setIdentityRequirement(null);
-            identityResumeRef.current = null;
-            setStreamingMessage(null);
-          }
-        );
+        const response =
+          native.isHuman && conversationId
+            ? await native.send(trimmed, request)
+            : await recoverMissingConversation(
+                request,
+                (nextRequest) =>
+                  streaming
+                    ? client.sendMessageStream(
+                        projectKey,
+                        widgetSubject,
+                        nextRequest,
+                        {
+                          onStatus: (stage, data) => {
+                            const suppliedMessage = data.message || data.label;
+                            setStreamActivity({
+                              stage,
+                              message:
+                                typeof suppliedMessage === 'string'
+                                  ? suppliedMessage
+                                  : '',
+                            });
+                          },
+                          onConversation: (id) => {
+                            publicStateRef.current.conversationId = id;
+                            setConversationId(id);
+                          },
+                          onDelta: (delta) => {
+                            streamedContent += delta;
+                            dispatchAkilioEvent('answer-delta', { delta });
+                            setStreamingMessage({
+                              id: streamingMessageId,
+                              role: 'assistant',
+                              content: streamedContent,
+                              conversationId: conversationId || undefined,
+                              createdAt: nowIso(),
+                              streaming: true,
+                            });
+                          },
+                        }
+                      )
+                    : client.sendMessage(
+                        projectKey,
+                        widgetSubject,
+                        nextRequest
+                      ),
+                () => {
+                  publicStateRef.current.conversationId = '';
+                  setConversationId('');
+                  setContextId('');
+                  setIdentityRequirement(null);
+                  identityResumeRef.current = null;
+                  setStreamingMessage(null);
+                },
+                !nativeProtocol
+              );
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
@@ -1346,6 +1416,23 @@ function AkilioWidgetContent({
           throw new Error('The human-help request was not completed');
         }
 
+        if (response.accepted || response.response_type === 'human_handover') {
+          setStreamingMessage(null);
+          setMessages((current) =>
+            current
+              .filter((message) => !message.nativeSendFailure)
+              .map((message) =>
+                message.id === userMessage.id
+                  ? {
+                      ...message,
+                      id: response.message_id,
+                      backendMessageId: response.message_id,
+                    }
+                  : message
+              )
+          );
+          return response;
+        }
         const assistantMessage = {
           ...mapBackendMessage(response, commerceEnabled),
           id: streamedContent ? streamingMessageId : createMessageId(),
@@ -1362,6 +1449,13 @@ function AkilioWidgetContent({
         if (!publicStateRef.current.open) setAnswerReady(true);
         return response;
       } catch (error) {
+        if (
+          nativeProtocol &&
+          conversationId &&
+          error instanceof AkilioHttpError &&
+          [401, 403, 404].includes(error.status)
+        )
+          native.loseAccess();
         const retryAfter =
           error instanceof AkilioHttpError && error.status === 429
             ? Math.max(1, error.retryAfterSeconds || 1)
@@ -1374,9 +1468,12 @@ function AkilioWidgetContent({
           role: 'assistant',
           content: retryAfter
             ? copy.rateLimited.replace('{seconds}', String(retryAfter))
-            : err.message || copy.requestFailed,
+            : native.isHuman
+              ? copy.nativeFailed
+              : err.message || copy.requestFailed,
           createdAt: nowIso(),
           error: true,
+          nativeSendFailure: native.isHuman,
         };
         setStreamingMessage(null);
         setMessages((current) =>
@@ -1398,6 +1495,10 @@ function AkilioWidgetContent({
       }
     },
     [
+      native,
+      nativeProtocol,
+      historyReady,
+      copy.nativeChecking,
       anonymousId,
       channel,
       client,
@@ -2322,9 +2423,46 @@ function AkilioWidgetContent({
                 ? `${copy.description} ${copy.configFailed}: ${configError}`
                 : copy.description,
             }}
-            messages={displayedMessages}
+            handoverPanel={
+              nativeProtocol && conversationId ? (
+                <NativeHandoverPanel
+                  control={native}
+                  copy={copy}
+                  canRequest={
+                    !!projectConfig?.native_handover?.enabled &&
+                    widgetAvailable &&
+                    (!effectiveRequireConsent || consentGranted)
+                  }
+                  onNew={
+                    !effectiveAuth.accessToken && !effectiveAuth.getAccessToken
+                      ? () => {
+                          client.forgetAnonymousIdentity(projectKey);
+                          clearHistory();
+                        }
+                      : undefined
+                  }
+                />
+              ) : undefined
+            }
+            humanAgentName={native.state?.staff_label || undefined}
+            humanHandling={native.isHuman}
+            sessionBlocked={native.blocked || (nativeProtocol && !historyReady)}
+            draftKey={
+              nativeProtocol && conversationId && native.verified
+                ? `akilio:native-draft:${projectKey}:${conversationId}`
+                : undefined
+            }
+            messages={
+              nativeProtocol &&
+              conversationId &&
+              (!native.verified || native.status === 'access_lost')
+                ? []
+                : displayedMessages
+            }
             feedbackPending={feedbackPending}
-            streamingMessage={streamingMessage}
+            streamingMessage={
+              native.isHuman || native.blocked ? null : streamingMessage
+            }
             loading={loading || voicePending}
             loadingLabel={
               streamActivity.message ||
@@ -2360,6 +2498,8 @@ function AkilioWidgetContent({
             onClear={clearHistory}
             onSubmit={submit}
             onVoiceSubmit={
+              native.isHuman ||
+              native.blocked ||
               widgetPolicy?.audio_enabled === false
                 ? undefined
                 : async (audio, signal) => {

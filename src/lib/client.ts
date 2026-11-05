@@ -24,6 +24,12 @@ import type {
   IntegrationType,
 } from '../types';
 import { detectIntegration } from './detector';
+import {
+  subscribeNativeConversation,
+  type NativeHandoverState,
+  type NativeHistoryPage,
+  type NativeSubscriptionOptions,
+} from './native-handover';
 
 export interface AkilioClientOptions {
   apiBaseUrl: string;
@@ -83,7 +89,8 @@ export class AkilioStreamError extends Error {
 export async function recoverMissingConversation<T>(
   request: AkilioChatRequest,
   send: (request: AkilioChatRequest) => Promise<T>,
-  reset: () => void
+  reset: () => void,
+  allowReset = true
 ): Promise<T> {
   try {
     return await send(request);
@@ -94,7 +101,7 @@ export async function recoverMissingConversation<T>(
       (error instanceof AkilioHttpError &&
         error.status === 404 &&
         error.errorCode === 'conversation_not_found');
-    if (!request.conversation_id || !missing) throw error;
+    if (!allowReset || !request.conversation_id || !missing) throw error;
     reset();
     // Conversation-bound actions must be initiated again in the fresh session.
     if (
@@ -426,6 +433,161 @@ export class AkilioClient {
     }
     if (!response.ok) await parseJsonResponse(response);
     return response;
+  }
+
+  requestNativeHandover(
+    projectKey: string,
+    conversationId: string,
+    idempotencyKey: string
+  ): Promise<NativeHandoverState> {
+    return this.authenticatedRequest(
+      projectKey,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversationId)}/handover/`,
+      {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({}),
+      }
+    );
+  }
+
+  withdrawNativeHandover(
+    projectKey: string,
+    conversationId: string,
+    episodeId: string,
+    expectedRevision: number,
+    idempotencyKey: string
+  ): Promise<NativeHandoverState> {
+    return this.authenticatedRequest(
+      projectKey,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversationId)}/handover/withdraw/`,
+      {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({
+          episode_id: episodeId,
+          expected_revision: expectedRevision,
+        }),
+      }
+    );
+  }
+
+  sendNativeCustomerMessage(
+    projectKey: string,
+    conversationId: string,
+    content: string,
+    idempotencyKey: string,
+    request?: Partial<AkilioChatRequest>
+  ): Promise<
+    | AkilioChatResponse
+    | {
+        accepted: true;
+        conversation_id: string;
+        message_id: string;
+        context_id: string | null;
+        response_type: 'human_handover';
+      }
+  > {
+    return this.authenticatedRequest(projectKey, undefined, '/chat/', {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey },
+      body: JSON.stringify({
+        ...request,
+        conversation_id: conversationId,
+        message: content,
+      }),
+    });
+  }
+
+  async rotateNativeSession(
+    projectKey: string,
+    conversationId: string,
+    idempotencyKey: string
+  ): Promise<AkilioWidgetTokenResponse> {
+    const oldContinuation = this.continuations.get(projectKey);
+    const response = await this.authenticatedRequest<AkilioWidgetTokenResponse>(
+      projectKey,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversationId)}/session/rotate/`,
+      {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({}),
+      }
+    );
+    const expiresAt =
+      Date.now() + Math.max(1, Number(response.expires_in) || 1) * 1000;
+    this.widgetToken = {
+      projectKey,
+      token: response.token,
+      tokenType: response.token_type || 'Bearer',
+      expiresAt,
+    };
+    if (response.continuation_token) {
+      this.continuations.set(projectKey, response.continuation_token);
+      const storageKey = continuationStorageKey(this.apiBaseUrl, projectKey);
+      const stored = readContinuation(storageKey);
+      if (!stored || stored === oldContinuation)
+        writeContinuation(storageKey, response.continuation_token);
+    }
+    this.auth?.onWidgetToken?.({
+      token: response.token,
+      tokenType: response.token_type || 'Bearer',
+      expiresAt,
+    });
+    return response;
+  }
+
+  revokeNativeSession(
+    projectKey: string,
+    conversationId: string
+  ): Promise<void> {
+    return this.authenticatedRequest(
+      projectKey,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversationId)}/session/`,
+      { method: 'DELETE' }
+    );
+  }
+
+  getNativeHistory(
+    projectKey: string,
+    conversationId: string,
+    options: { cursor?: string; limit?: number; signal?: AbortSignal } = {}
+  ): Promise<NativeHistoryPage> {
+    const query = new URLSearchParams();
+    if (options.cursor) query.set('cursor', options.cursor);
+    if (options.limit) query.set('limit', String(options.limit));
+    const suffix = query.size ? `?${query}` : '';
+    return this.authenticatedRequest(
+      projectKey,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversationId)}/messages/${suffix}`,
+      { signal: options.signal }
+    );
+  }
+
+  watchNativeConversation(
+    projectKey: string,
+    conversationId: string,
+    options: NativeSubscriptionOptions
+  ) {
+    return subscribeNativeConversation(
+      {
+        history: (cursor, signal) =>
+          this.getNativeHistory(projectKey, conversationId, { cursor, signal }),
+        events: (cursor, signal) =>
+          this.authenticatedResponse(
+            projectKey,
+            undefined,
+            `/chat/conversations/${encodeURIComponent(conversationId)}/events/`,
+            { signal, headers: { 'Last-Event-ID': cursor } }
+          ),
+      },
+      options
+    );
   }
 
   getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {

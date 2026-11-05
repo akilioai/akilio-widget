@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useLocalString } from '../hooks/storage';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type { AkilioChatIntent, AkilioChatResponse } from '../types';
 import { SendIcon, SparklesIcon } from './Icons';
@@ -24,6 +25,7 @@ export interface ComposerHandle {
 }
 
 interface ComposerProps {
+  draftKey?: string;
   loading: boolean;
   disabled: boolean;
   copy: AkilioResolvedCopy;
@@ -40,6 +42,7 @@ interface ComposerProps {
 
 const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   {
+    draftKey,
     loading,
     disabled,
     copy,
@@ -55,11 +58,17 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   },
   ref
 ) {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useLocalString({
+    enabled: !!draftKey,
+    key: draftKey || 'akilio:ephemeral-draft',
+  });
   const [voiceBusy, setVoiceBusy] = useState(false);
   const queryRef = useRef('');
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
+  useLayoutEffect(() => {
+    queryRef.current = query;
+  }, [query]);
   useLayoutEffect(() => {
     const textarea = inputRef.current;
     if (!textarea) return;
@@ -74,10 +83,13 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
     if (!trimmed) throw new Error('EMPTY_DRAFT');
     if (loading || voiceBusy) throw new Error('BUSY');
     if (disabled) throw new Error('INVALID_QUESTION');
-    setQuery('');
-    queryRef.current = '';
-    onDraftChange?.('', false);
-    return onSubmit(trimmed);
+    const response = await onSubmit(trimmed);
+    if (queryRef.current.trim() === trimmed) {
+      setQuery('');
+      queryRef.current = '';
+      onDraftChange?.('', false);
+    }
+    return response;
   };
 
   const submit = (event: FormEvent) => {

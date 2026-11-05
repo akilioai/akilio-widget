@@ -1,8 +1,8 @@
 import clsx from 'clsx';
 import {
   forwardRef,
-  useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -104,13 +104,19 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       []
     );
 
-    useEffect(() => {
-      if (!open) return;
-      scrollRef.current?.scrollTo({
-        top: scrollRef.current.scrollHeight,
-        behavior: messages.length > 1 ? 'auto' : 'smooth',
-      });
-    }, [messages.length, streamingMessage?.content, loading, open]);
+    const previousThread = useRef({ first: '', last: '', height: 0 });
+    const follow = useRef(true);
+    useLayoutEffect(() => {
+      const node = scrollRef.current;
+      if (!node) return;
+      const first = messages[0]?.id || '',
+        last = messages[messages.length - 1]?.id || '';
+      const previous = previousThread.current;
+      if (previous.last === last && previous.first && previous.first !== first)
+        node.scrollTop += node.scrollHeight - previous.height;
+      else if (open && follow.current) node.scrollTop = node.scrollHeight;
+      previousThread.current = { first, last, height: node.scrollHeight };
+    }, [messages, open, streamingMessage?.content, loading]);
 
     return (
       <aside
@@ -139,7 +145,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           <div className='akilio-header-content'>
             <div className='akilio-header-topline'>
               <div className='akilio-header-title'>
-                <h2>{copy.title}</h2>
+                <h2>
+                  {props.humanHandling
+                    ? props.humanAgentName || copy.nativeTitle
+                    : copy.title}
+                </h2>
                 {/*<span*/}
                 {/*  className={clsx(*/}
                 {/*    'akilio-online',*/}
@@ -201,10 +211,15 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 )}
               </div>
             </div>
-            <p className='akilio-header-description'>{copy.description}</p>
+            {!props.humanHandling || props.humanAgentName ? (
+              <p className='akilio-header-description'>
+                {props.humanHandling ? copy.nativeTitle : copy.description}
+              </p>
+            ) : null}
           </div>
         </header>
 
+        {props.handoverPanel}
         {cartOpen ? (
           <CartPanel
             cart={cart}
@@ -220,6 +235,12 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
         <div
           ref={scrollRef}
           className='akilio-thread'
+          onScroll={() => {
+            const node = scrollRef.current;
+            if (node)
+              follow.current =
+                node.scrollHeight - node.scrollTop - node.clientHeight < 80;
+          }}
           aria-live='polite'
           aria-relevant='additions'
         >
@@ -274,7 +295,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               cart={cart}
             />
           )}
-          {loading && !streamingMessage && (
+          {loading && !props.humanHandling && !streamingMessage && (
             <StreamActivity
               copy={copy}
               label={loadingLabel}
@@ -321,11 +342,21 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
         )}
         {props.identityVerification}
         <Composer
+          key={props.draftKey || 'ephemeral'}
+          draftKey={props.draftKey}
           ref={composerRef}
           loading={loading}
-          disabled={!widgetAvailable || (requireConsent && !consentGranted)}
+          disabled={
+            props.sessionBlocked ||
+            !widgetAvailable ||
+            (requireConsent && !consentGranted)
+          }
           disabledMessage={
-            !widgetAvailable ? copy.widgetUnavailable : copy.privacyRequired
+            props.sessionBlocked
+              ? copy.nativeLost
+              : !widgetAvailable
+                ? copy.widgetUnavailable
+                : copy.privacyRequired
           }
           showPoweredBy={showPoweredBy}
           copy={copy}

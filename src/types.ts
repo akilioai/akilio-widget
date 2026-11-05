@@ -452,6 +452,7 @@ export interface AkilioCurrentCartResponse {
 }
 
 export interface AkilioProjectConfig {
+  native_handover?: { protocol_version: number; enabled: boolean };
   identity_verification_methods?: ('email' | 'phone')[];
   project_key: string;
   name: string;
@@ -722,6 +723,7 @@ export interface AkilioIdentityRequirement {
 }
 
 export interface AkilioChatResponse {
+  accepted?: boolean;
   external_operation_resume?: { token: string; question: string };
   identity_verification_required?: AkilioIdentityRequirement;
   schema_version?: string;
@@ -853,6 +855,9 @@ export interface AkilioConversationResponse {
 }
 
 export interface AkilioChatMessage {
+  nativeSendFailure?: boolean;
+  authorKind?: 'human';
+  authorLabel?: string;
   id: string;
   role: AkilioMessageRole;
   content: string;
@@ -878,6 +883,23 @@ export interface AkilioChatMessage {
 }
 
 export interface AkilioCopyOverrides {
+  nativeReconnect?: string;
+  nativeRequest?: string;
+  nativeWaiting?: string;
+  nativeHuman?: string;
+  nativeResolved?: string;
+  nativeReturned?: string;
+  nativeWithdraw?: string;
+  nativeOffline?: string;
+  nativeLost?: string;
+  nativeFailed?: string;
+  nativeBusy?: string;
+  nativeTeam?: string;
+  nativeOlder?: string;
+  nativeChecking?: string;
+  nativeTitle?: string;
+  nativeNew?: string;
+
   identityTitle?: string;
   identityEmail?: string;
   identityCode?: string;
@@ -1188,6 +1210,11 @@ export interface AkilioWidgetProps {
 }
 
 export interface ChatPanelProps {
+  handoverPanel?: ReactNode;
+  draftKey?: string;
+  humanHandling?: boolean;
+  humanAgentName?: string;
+  sessionBlocked?: boolean;
   identityVerification?: ReactNode;
   panelId: string;
   open: boolean;

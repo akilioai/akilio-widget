@@ -119,3 +119,22 @@ describe('missing conversation recovery', () => {
     expect(reset).toHaveBeenCalledOnce();
   });
 });
+
+it('does not silently reset a negotiated native conversation', async () => {
+  const send = vi
+    .fn()
+    .mockRejectedValue(
+      new AkilioHttpError('missing', 404, { code: 'conversation_not_found' })
+    );
+  const reset = vi.fn();
+  await expect(
+    recoverMissingConversation(
+      { project_key: 'widget', conversation_id: 'native', message: 'Hello' },
+      send,
+      reset,
+      false
+    )
+  ).rejects.toThrow('missing');
+  expect(reset).not.toHaveBeenCalled();
+  expect(send).toHaveBeenCalledTimes(1);
+});

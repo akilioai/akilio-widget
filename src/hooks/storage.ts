@@ -119,6 +119,7 @@ export function useLocalMessages(options: {
   AkilioChatMessage[],
   Dispatch<SetStateAction<AkilioChatMessage[]>>,
   string,
+  boolean,
 ] {
   const storageKey = useMemo(
     () =>
@@ -201,7 +202,12 @@ export function useLocalMessages(options: {
     }
   }, [messages, options.enabled, storageKey, loaded, storageMode]);
 
-  return [messages, setMessages, storageKey];
+  return [
+    messages,
+    setMessages,
+    storageKey,
+    !options.enabled || loaded === storageKey,
+  ];
 }
 
 export function useLocalString(options: {

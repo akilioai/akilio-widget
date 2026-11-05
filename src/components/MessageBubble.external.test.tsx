@@ -104,3 +104,22 @@ it('does not show generic approval for human handoff', () => {
   });
   expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
 });
+
+it('renders human support replies without executable markup or links', () => {
+  const { container } = render(
+    <MessageBubble
+      message={{
+        id: 'staff-reply',
+        createdAt: new Date().toISOString(),
+        role: 'assistant',
+        authorKind: 'human',
+        content: '<img src=x onerror=alert(1)>\n\n[Open](javascript:alert%281%29)',
+      }}
+      copy={resolveCopy({ locale: 'en' })}
+      locale='en'
+    />,
+  );
+  expect(container.querySelector('[onerror]')).toBeNull();
+  expect(container.querySelector('img[src="x"]')).toBeNull();
+  expect(container.querySelector('a[href^="javascript:"]')).toBeNull();
+});

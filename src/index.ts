@@ -8,3 +8,16 @@ export { AkilioClient } from './lib/client';
 export type * from './types';
 
 export { resolveLanguagePack } from './locales';
+
+export {
+  NativeProtocolError,
+  subscribeNativeConversation,
+} from './lib/native-handover';
+export type {
+  NativeConnectionStatus,
+  NativeConversationMessage,
+  NativeHandoverState,
+  NativeHistoryPage,
+  NativeSubscription,
+  NativeSubscriptionOptions,
+} from './lib/native-handover';
