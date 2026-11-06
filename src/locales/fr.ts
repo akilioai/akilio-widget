@@ -5,6 +5,11 @@ export const fr = {
   messages: {
     nativeReconnect: 'Reconnecter',
     nativeRequest: 'Parler à une personne',
+    nativeRequestSupport: 'Demander de l’aide',
+    nativeFollowUpEmail: 'Adresse courriel (facultative)',
+    nativeFollowUpHelp:
+      'Si vous indiquez une adresse courriel, l’équipe pourra l’utiliser pour faire le suivi de cette demande.',
+    nativeCancelContact: 'Annuler',
     nativeWaiting:
       'Votre demande a été reçue. Vous attendez un membre de l’équipe. Vous pouvez laisser un autre message ici.',
     nativeHuman:

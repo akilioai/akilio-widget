@@ -886,6 +886,10 @@ export interface AkilioChatMessage {
 export interface AkilioCopyOverrides {
   nativeReconnect?: string;
   nativeRequest?: string;
+  nativeRequestSupport?: string;
+  nativeFollowUpEmail?: string;
+  nativeFollowUpHelp?: string;
+  nativeCancelContact?: string;
   nativeWaiting?: string;
   nativeHuman?: string;
   nativeResolved?: string;

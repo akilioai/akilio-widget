@@ -2435,6 +2435,7 @@ function AkilioWidgetContent({
             handoverPanel={
               nativeProtocol && conversationId ? (
                 <NativeHandoverPanel
+                  key={conversationId}
                   control={native}
                   copy={copy}
                   canRequest={

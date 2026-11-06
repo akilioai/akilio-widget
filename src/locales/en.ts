@@ -5,6 +5,11 @@ export const en = {
   messages: {
     nativeReconnect: 'Reconnect',
     nativeRequest: 'Talk to a person',
+    nativeRequestSupport: 'Request support',
+    nativeFollowUpEmail: 'Email address (optional)',
+    nativeFollowUpHelp:
+      'If you share an email address, the team can use it to follow up on this request.',
+    nativeCancelContact: 'Cancel',
     nativeWaiting:
       'Your request was received. You’re waiting for a team member. You can leave another message here.',
     nativeHuman:

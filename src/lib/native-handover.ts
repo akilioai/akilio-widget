@@ -5,6 +5,11 @@ export interface NativeHandoverState {
   episode_id: string | null;
   revision: number;
   staff_label: string | null;
+  customer_name_known?: boolean;
+}
+export interface NativeHandoverContact {
+  name: string;
+  email?: string;
 }
 export interface NativeConversationMessage {
   id: string;
@@ -95,6 +100,9 @@ function state(value: unknown): NativeHandoverState {
     revision: s.revision as number,
     episode_id: typeof s.episode_id === 'string' ? s.episode_id : null,
     staff_label: typeof s.staff_label === 'string' ? s.staff_label : null,
+    ...(typeof s.customer_name_known === 'boolean'
+      ? { customer_name_known: s.customer_name_known }
+      : {}),
   };
 }
 function wait(milliseconds: number, signal: AbortSignal): Promise<void> {

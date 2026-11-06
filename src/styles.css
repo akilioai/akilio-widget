@@ -4361,6 +4361,15 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.akilio-native-contact-form {
+  margin-top: 8px;
+}
+
+.akilio-native-contact-form p {
+  margin: 0;
+  font-size: 12px;
+}
+
 .akilio-native-support button {
   font: inherit;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);

@@ -126,6 +126,42 @@ it('requests a person without a contact form, then renders waiting and human sta
     screen.queryByRole('button', { name: copy.nativeWithdraw })
   ).toBeNull();
 });
+it('asks an unnamed visitor for a name before requesting support', async () => {
+  const f = fixture();
+  act(() => f.listeners[0].onState?.({ ...state, customer_name_known: false }));
+  const request = vi
+    .spyOn(f.client, 'requestNativeHandover')
+    .mockResolvedValue({
+      ...state,
+      customer_name_known: true,
+      episode_id: 'episode',
+      handling_state: 'waiting_for_human',
+      revision: 1,
+    });
+  render(
+    <NativeHandoverPanel
+      control={f.hook.result.current}
+      copy={copy}
+      canRequest
+    />
+  );
+  fireEvent.click(screen.getByRole('button', { name: copy.nativeRequest }));
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText(copy.contactName), {
+    target: { value: 'Marie' },
+  });
+  fireEvent.click(
+    screen.getByRole('button', { name: copy.nativeRequestSupport })
+  );
+  await waitFor(() =>
+    expect(request).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(String),
+      expect.any(String),
+      { name: 'Marie' }
+    )
+  );
+});
 it('retries an uncertain customer send with the original key and deduplicates receipt/replay', async () => {
   const f = fixture();
   act(() => {

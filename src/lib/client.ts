@@ -26,6 +26,7 @@ import type {
 import { detectIntegration } from './detector';
 import {
   subscribeNativeConversation,
+  type NativeHandoverContact,
   type NativeHandoverState,
   type NativeHistoryPage,
   type NativeSubscriptionOptions,
@@ -438,7 +439,8 @@ export class AkilioClient {
   requestNativeHandover(
     projectKey: string,
     conversationId: string,
-    idempotencyKey: string
+    idempotencyKey: string,
+    contact?: NativeHandoverContact
   ): Promise<NativeHandoverState> {
     return this.authenticatedRequest(
       projectKey,
@@ -447,7 +449,7 @@ export class AkilioClient {
       {
         method: 'POST',
         headers: { 'Idempotency-Key': idempotencyKey },
-        body: JSON.stringify({}),
+        body: JSON.stringify(contact ?? {}),
       }
     );
   }

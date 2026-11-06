@@ -4,6 +4,7 @@ import { AkilioClient, AkilioHttpError } from '../lib/client';
 import type {
   NativeConnectionStatus,
   NativeConversationMessage,
+  NativeHandoverContact,
   NativeHandoverState,
 } from '../lib/native-handover';
 import type {
@@ -89,7 +90,7 @@ export function useNativeHandover({
   const generation = useRef(0);
   const lock = useRef(false);
   const sendAttempt = useRef<{ content: string; key: string } | null>(null);
-  const requestKey = useRef<string | null>(null);
+  const requestAttempt = useRef<{ payload: string; key: string } | null>(null);
   const withdrawal = useRef<{
     episode: string;
     revision: number;
@@ -120,7 +121,7 @@ export function useNativeHandover({
     setOlder(null);
     setBusy(false);
     lock.current = false;
-    requestKey.current = null;
+    requestAttempt.current = null;
     withdrawal.current = null;
     sendAttempt.current = null;
     if (!protocol || !conversation)
@@ -194,7 +195,10 @@ export function useNativeHandover({
     acceptState,
     retry,
   ]);
-  const act = async (kind: 'request' | 'withdraw') => {
+  const act = async (
+    kind: 'request' | 'withdraw',
+    contact?: NativeHandoverContact
+  ) => {
     if (!conversation || lock.current) return;
     const version = generation.current;
     lock.current = true;
@@ -203,11 +207,15 @@ export function useNativeHandover({
     try {
       let result;
       if (kind === 'request') {
-        requestKey.current ||= crypto.randomUUID();
+        const payload = JSON.stringify(contact ?? {});
+        if (requestAttempt.current?.payload !== payload) {
+          requestAttempt.current = { payload, key: crypto.randomUUID() };
+        }
         result = await client.requestNativeHandover(
           project,
           conversation,
-          requestKey.current
+          requestAttempt.current.key,
+          contact
         );
       } else {
         const current = stateRef.current;
@@ -231,7 +239,7 @@ export function useNativeHandover({
       }
       if (version !== generation.current) return;
       acceptState(result);
-      requestKey.current = null;
+      requestAttempt.current = null;
       withdrawal.current = null;
     } catch (cause) {
       if (version === generation.current) {
@@ -244,7 +252,7 @@ export function useNativeHandover({
           setMessages([]);
         }
         if (cause instanceof AkilioHttpError && cause.status === 409) {
-          requestKey.current = null;
+          requestAttempt.current = null;
           withdrawal.current = null;
           const page = await client
             .getNativeHistory(project, conversation)
@@ -366,7 +374,7 @@ export function useNativeHandover({
     older,
     loadingOlder,
     loadOlder,
-    request: () => act('request'),
+    request: (contact?: NativeHandoverContact) => act('request', contact),
     withdraw: () => act('withdraw'),
     send,
     isHuman: proofMatches && !!state && state.handling_state !== 'akilio',
