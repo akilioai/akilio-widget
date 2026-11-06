@@ -598,6 +598,7 @@ export interface AkilioWidgetPolicy {
 }
 
 export interface AkilioChatRequest {
+  native_handover_protocol?: 1;
   external_resume_token?: string;
   voice_transcription_id?: string;
   project_key: string;

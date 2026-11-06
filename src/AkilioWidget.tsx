@@ -257,7 +257,10 @@ function mapBackendMessage(
     agentTool: clarification ? null : normalizeAgentTool(response.agent_tool),
     clarification,
     suggestions: normalizeSuggestions(response.suggestions),
-    intentDecision: response.intent_decision,
+    intentDecision:
+      response.response_type === 'native_handoff_offer'
+        ? undefined
+        : response.intent_decision,
     proactiveActions: Array.isArray(response.proactive_actions)
       ? response.proactive_actions
       : [],
@@ -790,6 +793,10 @@ function AkilioWidgetContent({
         ) {
           next = {
             ...next,
+            intentDecision:
+              next.intentDecision?.intent_id === 'human_request'
+                ? undefined
+                : next.intentDecision,
             actions: next.actions?.filter(
               (a) => a.type !== 'start_human_handoff'
             ),
@@ -1291,7 +1298,7 @@ function AkilioWidgetContent({
       setStreamingMessage(null);
       const streamingMessageId = createMessageId();
       try {
-        const request = {
+        const request: AkilioChatRequest = {
           project_key: projectKey,
           conversation_id: conversationId || undefined,
           context_id: contextId || undefined,
@@ -1299,6 +1306,12 @@ function AkilioWidgetContent({
           clarification_response: clarificationResponse,
           external_resume_token: externalResumeToken,
           voice_transcription_id: voiceTranscriptionId,
+          native_handover_protocol:
+            nativeProtocol &&
+            projectConfig?.native_handover?.enabled &&
+            !native.unsupported
+              ? 1
+              : undefined,
           message: trimmed,
           intent,
           locale,
@@ -1497,6 +1510,7 @@ function AkilioWidgetContent({
     [
       native,
       nativeProtocol,
+      projectConfig?.native_handover?.enabled,
       historyReady,
       copy.nativeChecking,
       anonymousId,
