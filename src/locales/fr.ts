@@ -4,6 +4,15 @@ export const fr = {
   direction: 'ltr',
   messages: {
     nativeReconnect: 'Reconnecter',
+    nativePushBlocked: 'Notifications du navigateur bloquées',
+    nativePushBlockedHelp:
+      'Autorisez les notifications dans les paramètres de ce site dans votre navigateur, puis réessayez.',
+    nativePushStartChat:
+      'Envoyez d’abord un message pour activer les notifications de réponse dans cette conversation.',
+    nativePushOn: 'Me prévenir à la prochaine réponse',
+    nativePushOff: 'Désactiver les notifications de réponse',
+    nativePushUnavailable:
+      'Impossible de mettre à jour les notifications du navigateur.',
     nativeRequest: 'Parler à une personne',
     nativeContactTitle: 'Vos coordonnées',
     nativeRequestSupport: 'Demander de l’aide',

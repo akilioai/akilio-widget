@@ -126,6 +126,7 @@ export function parseScriptOptions(
         : parseBoolean(dataset.allowColorModeToggle, true),
     showAkilioBranding: parseBoolean(dataset.showAkilioBranding, true),
     streaming: parseBoolean(dataset.streaming, true),
+    webPushServiceWorker: dataset.webPushServiceWorker || undefined,
     enableResponseSound:
       dataset.enableResponseSound === undefined
         ? undefined

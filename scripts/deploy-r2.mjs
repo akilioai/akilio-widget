@@ -109,6 +109,12 @@ upload(
   revalidate
 );
 upload(
+  'dist/akilio-support-push.js',
+  'akilio-support-push.js',
+  'text/javascript; charset=utf-8',
+  revalidate
+);
+upload(
   'dist/widget-manifest.json',
   'widget-manifest.json',
   'application/json; charset=utf-8',

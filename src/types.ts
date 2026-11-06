@@ -452,7 +452,11 @@ export interface AkilioCurrentCartResponse {
 }
 
 export interface AkilioProjectConfig {
-  native_handover?: { protocol_version: number; enabled: boolean };
+  native_handover?: {
+    protocol_version: number;
+    enabled: boolean;
+    web_push_public_key?: string;
+  };
   identity_verification_methods?: ('email' | 'phone')[];
   project_key: string;
   name: string;
@@ -887,6 +891,12 @@ export interface AkilioChatMessage {
 export interface AkilioCopyOverrides {
   nativeReconnect?: string;
   nativeRequest?: string;
+  nativePushOn?: string;
+  nativePushBlocked?: string;
+  nativePushBlockedHelp?: string;
+  nativePushStartChat?: string;
+  nativePushOff?: string;
+  nativePushUnavailable?: string;
   nativeRequestSupport?: string;
   nativeContactTitle?: string;
   nativeFollowUpEmail?: string;
@@ -1153,6 +1163,7 @@ export interface AkilioWidgetProps {
   streaming?: boolean;
   /** Play a short notification chime after a successful final response. */
   enableResponseSound?: boolean;
+  webPushServiceWorker?: string;
   /** Notification volume from 0 to 1. Defaults to 0.22. */
   responseSoundVolume?: number;
   /** Isolate widget CSS from the host page. Shadow DOM is the safest default. */
@@ -1218,6 +1229,7 @@ export interface AkilioWidgetProps {
 
 export interface ChatPanelProps {
   handoverPanel?: ReactNode;
+  pushControl?: ReactNode;
   handoverRequest?: ReactNode;
   draftKey?: string;
   humanHandling?: boolean;

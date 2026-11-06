@@ -56,6 +56,35 @@ prepared when the visitor sends a question to comply with browser autoplay
 rules, plays only for successful final responses, downloads no audio file, and
 never blocks message delivery if audio is unavailable or denied.
 
+## Browser notifications for chat replies
+
+Copy the built `dist/akilio-support-push.js` to the root of your HTTPS site as
+`/akilio-support-push.js`. The widget discovers this path by default when the
+backend advertises its Web Push public key. No embed option is required for the
+default path. To use a different same-origin path, set `webPushServiceWorker`
+on the React widget or `data-web-push-service-worker` on the standalone script.
+
+If the site already has a service worker, import the helper from that worker
+with `importScripts('/akilio-support-push.js')` for a classic worker, or
+`import './akilio-support-push.js'` for a module worker. Configure the widget
+with the existing worker's URL. The widget will not replace a different worker
+or take over a browser subscription created with a different VAPID key.
+
+Keep widget local history enabled. After the first message, visitors can choose
+**Notify me about replies** for both Akilio and human responses. The setting is
+per conversation and expires after seven days unless the visitor turns it off
+sooner. Tapping an alert reopens the chat in the same browser session. On iOS
+and iPadOS the website must be installed as a Home Screen web app.
+
+The widget reports when the conversation is open in the focused tab so the
+backend can skip browser alerts. Closing the chat or switching tabs resumes
+alerts. To verify delivery, enable the bell, send a message, then switch tabs
+before the reply arrives. For a human reply, have an operator send it from the
+portal with the chat closed. In Chrome DevTools, record **Push Messaging** and
+**Notifications** under **Application → Background services** to check receipt
+and display separately. The backend's `apps.chat.widget_push` worker logs
+distinguish provider acceptance, foreground suppression, and provider errors.
+
 ## Launcher position
 
 The built-in launcher defaults to the bottom-right corner. It can also be

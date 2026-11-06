@@ -161,6 +161,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 {/*</span>*/}
               </div>
               <div className='akilio-header-actions'>
+                {props.pushControl}
                 {allowColorModeToggle && (
                   <button
                     type='button'

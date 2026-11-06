@@ -4,6 +4,14 @@ export const en = {
   direction: 'ltr',
   messages: {
     nativeReconnect: 'Reconnect',
+    nativePushBlocked: 'Browser notifications blocked',
+    nativePushBlockedHelp:
+      'Allow notifications in your browser’s site settings, then try again.',
+    nativePushStartChat:
+      'Send a message first to enable reply notifications for this chat.',
+    nativePushOn: 'Notify me about replies',
+    nativePushOff: 'Turn off reply notifications',
+    nativePushUnavailable: 'Browser notifications could not be updated.',
     nativeRequest: 'Talk to a person',
     nativeContactTitle: 'Your contact details',
     nativeRequestSupport: 'Request support',

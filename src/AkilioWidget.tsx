@@ -21,6 +21,7 @@ import {
   NativeHandoverPanel,
   NativeHandoverRequest,
 } from './components/NativeHandoverPanel';
+import { NativePushControl } from './components/NativePushControl';
 import { useCurrentCart } from './hooks/current-cart';
 import { useNearPageEnd } from './hooks/page-end';
 import { useProactiveSummaryScore } from './hooks/proactive-summary';
@@ -407,6 +408,7 @@ function AkilioWidgetContent({
   showAkilioBranding = true,
   streaming = true,
   enableResponseSound: enableResponseSoundOverride,
+  webPushServiceWorker = '/akilio-support-push.js',
   responseSoundVolume: responseSoundVolumeOverride,
   defaultOpen = false,
   open: controlledOpen,
@@ -882,6 +884,42 @@ function AkilioWidgetContent({
       widgetSubject,
     ]
   );
+
+  useEffect(() => {
+    if (
+      !webPushServiceWorker ||
+      !projectConfig?.native_handover?.web_push_public_key ||
+      !enableLocalHistory ||
+      !historyReady
+    )
+      return;
+    const url = new URL(window.location.href);
+    const requested = url.searchParams.get('akilio_support');
+    if (
+      url.searchParams.get('akilio_widget') !== projectKey ||
+      !requested ||
+      !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested)
+    )
+      return;
+    if (requested !== conversationId) {
+      setMessages([]);
+      setConversationId(requested);
+    }
+    setOpen(true);
+    url.searchParams.delete('akilio_support');
+    url.searchParams.delete('akilio_widget');
+    window.history.replaceState(window.history.state, '', url);
+  }, [
+    webPushServiceWorker,
+    projectConfig?.native_handover?.web_push_public_key,
+    enableLocalHistory,
+    historyReady,
+    projectKey,
+    conversationId,
+    setMessages,
+    setConversationId,
+    setOpen,
+  ]);
 
   const {
     cart,
@@ -2436,6 +2474,26 @@ function AkilioWidgetContent({
                 ? `${copy.description} ${copy.configFailed}: ${configError}`
                 : copy.description,
             }}
+            pushControl={
+              webPushServiceWorker &&
+              projectConfig?.native_handover?.web_push_public_key &&
+              enableLocalHistory &&
+              historyReady &&
+              widgetAvailable &&
+              native.status !== 'access_lost' &&
+              (!effectiveRequireConsent || consentGranted) ? (
+                <NativePushControl
+                  key={conversationId || projectKey}
+                  client={client}
+                  project={projectKey}
+                  conversation={conversationId || null}
+                  open={panelOpen}
+                  workerPath={webPushServiceWorker}
+                  publicKey={projectConfig.native_handover.web_push_public_key}
+                  copy={copy}
+                />
+              ) : undefined
+            }
             handoverPanel={
               nativeProtocol && conversationId ? (
                 <NativeHandoverPanel

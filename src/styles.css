@@ -4467,3 +4467,41 @@
   button.akilio-native-contact-submit:hover:not(:disabled) {
   background: var(--akilio-primary-hover, var(--akilio-primary));
 }
+
+.akilio-native-push {
+  position: relative;
+  flex: none;
+}
+
+.akilio-native-push button[data-push-state='subscribed'] {
+  background: color-mix(in srgb, var(--akilio-primary) 12%, transparent);
+  color: var(--akilio-primary);
+}
+
+.akilio-native-push button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.akilio-panel-header:has(.akilio-native-push p) {
+  z-index: 2;
+}
+
+.akilio-native-push p {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(13rem, 48vw);
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  border-radius: 10px;
+  background: var(--akilio-surface, #fff);
+  color: var(--akilio-text, #27272a);
+  box-shadow: 0 8px 20px rgb(15 23 42 / 12%);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+}

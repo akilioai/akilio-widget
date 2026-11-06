@@ -454,6 +454,55 @@ export class AkilioClient {
     );
   }
 
+  saveNativePush(
+    project: string,
+    conversation: string,
+    subscription: {
+      endpoint: string;
+      keys: Record<string, string>;
+      return_path: string;
+    }
+  ): Promise<void> {
+    return this.authenticatedRequest(
+      project,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversation)}/push-subscription/`,
+      { method: 'POST', body: JSON.stringify(subscription) }
+    );
+  }
+
+  updateNativePushPresence(
+    project: string,
+    conversation: string,
+    endpoint: string,
+    tabId: string,
+    foreground: boolean
+  ): Promise<void> {
+    return this.authenticatedRequest(
+      project,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversation)}/push-subscription/`,
+      {
+        method: 'PATCH',
+        keepalive: !foreground,
+        body: JSON.stringify({ endpoint, tab_id: tabId, foreground }),
+      }
+    );
+  }
+
+  removeNativePush(
+    project: string,
+    conversation: string,
+    endpoint: string
+  ): Promise<void> {
+    return this.authenticatedRequest(
+      project,
+      undefined,
+      `/chat/conversations/${encodeURIComponent(conversation)}/push-subscription/`,
+      { method: 'DELETE', body: JSON.stringify({ endpoint }) }
+    );
+  }
+
   withdrawNativeHandover(
     projectKey: string,
     conversationId: string,
