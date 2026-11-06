@@ -1306,12 +1306,8 @@ function AkilioWidgetContent({
           clarification_response: clarificationResponse,
           external_resume_token: externalResumeToken,
           voice_transcription_id: voiceTranscriptionId,
-          native_handover_protocol:
-            nativeProtocol &&
-            projectConfig?.native_handover?.enabled &&
-            !native.unsupported
-              ? 1
-              : undefined,
+          // Declare client support independently of cached workspace settings.
+          native_handover_protocol: 1,
           message: trimmed,
           intent,
           locale,
@@ -1510,7 +1506,6 @@ function AkilioWidgetContent({
     [
       native,
       nativeProtocol,
-      projectConfig?.native_handover?.enabled,
       historyReady,
       copy.nativeChecking,
       anonymousId,

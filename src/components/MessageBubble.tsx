@@ -30,6 +30,10 @@ function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
 
 interface MessageBubbleProps {
   message: AkilioChatMessage;
+  embedded?: boolean;
+  groupedWithPrevious?: boolean;
+  timestamp?: string;
+  timestampTitle?: string;
   copy: AkilioResolvedCopy;
   locale: string;
   onFeedback?: (
@@ -74,6 +78,10 @@ interface MessageBubbleProps {
 
 export const MessageBubble = memo(function MessageBubble({
   message,
+  embedded,
+  groupedWithPrevious,
+  timestamp,
+  timestampTitle,
   copy,
   locale,
   onFeedback,
@@ -214,17 +222,18 @@ export const MessageBubble = memo(function MessageBubble({
     <div
       className={clsx(
         'akilio-message-row',
+        groupedWithPrevious && 'akilio-message-row--continuation',
         isUser ? 'akilio-message-row--user' : 'akilio-message-row--assistant'
       )}
     >
       <div
         className={clsx(
-          'akilio-bubble',
-          isUser && 'akilio-bubble--user',
+          embedded ? 'akilio-message-part' : 'akilio-bubble',
+          !embedded && isUser && 'akilio-bubble--user',
           message.error && 'akilio-bubble--error'
         )}
       >
-        {!isUser && !message.error && (
+        {!isUser && !message.error && !groupedWithPrevious && (
           <div className='akilio-bubble-meta'>
             {message.authorKind !== 'human' ? (
               <BrandLogo
@@ -716,6 +725,15 @@ export const MessageBubble = memo(function MessageBubble({
             </div>
           )}
       </div>
+      {timestamp && (
+        <time
+          className='akilio-message-time'
+          dateTime={message.createdAt}
+          title={timestampTitle}
+        >
+          {timestamp}
+        </time>
+      )}
     </div>
   );
 });

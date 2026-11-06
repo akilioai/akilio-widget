@@ -528,6 +528,25 @@ describe('Akilio public API', () => {
     await waitFor(() => expect(textarea.style.height).toBe('120px'));
   });
 
+  it('clears the composer on Send and keeps a new draft while the reply streams', async () => {
+    const network = installFetch({ delayed: true });
+    const view = await mountWidget();
+    const api = window.AkilioWidget!;
+    const textarea = view.container.querySelector('textarea')!;
+    const sendButton = view.container.querySelector('.akilio-composer-submit')!;
+
+    fireEvent.change(textarea, { target: { value: 'What do you offer?' } });
+    fireEvent.click(sendButton);
+    expect(api.getState().busy).toBe(true);
+    expect(textarea.value).toBe('');
+    expect(api.getState().draft).toBe('');
+
+    fireEvent.change(textarea, { target: { value: 'My next question' } });
+    network.release();
+    await waitFor(() => expect(api.getState().busy).toBe(false));
+    expect(textarea.value).toBe('My next question');
+  });
+
   it('submits through SSE, returns the final payload, rejects BUSY, and resets', async () => {
     const network = installFetch({ delayed: true });
     await mountWidget();
@@ -557,6 +576,12 @@ describe('Akilio public API', () => {
     await expect(responsePromise).resolves.toMatchObject({
       conversation_id: 'conversation-1',
       content: { markdown: 'Streamed answer' },
+    });
+    const chatCall = network.fetchMock.mock.calls.find(([input]) =>
+      String(input).endsWith('/chat/stream/')
+    );
+    expect(JSON.parse(String(chatCall?.[1]?.body))).toMatchObject({
+      native_handover_protocol: 1,
     });
     expect(api.getState().conversationId).toBe('conversation-1');
     await act(() => api.reset());

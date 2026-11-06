@@ -79,17 +79,25 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   }, [query]);
 
   const submitDraft = async (): Promise<AkilioChatResponse> => {
-    const trimmed = queryRef.current.trim();
+    const draft = queryRef.current;
+    const trimmed = draft.trim();
     if (!trimmed) throw new Error('EMPTY_DRAFT');
     if (loading || voiceBusy) throw new Error('BUSY');
     if (disabled) throw new Error('INVALID_QUESTION');
-    const response = await onSubmit(trimmed);
-    if (queryRef.current.trim() === trimmed) {
-      setQuery('');
-      queryRef.current = '';
-      onDraftChange?.('', false);
+
+    queryRef.current = '';
+    setQuery('');
+    onDraftChange?.('', false);
+    try {
+      return await onSubmit(trimmed);
+    } catch (error) {
+      if (!queryRef.current) {
+        queryRef.current = draft;
+        setQuery(draft);
+        onDraftChange?.(draft, false);
+      }
+      throw error;
     }
-    return response;
   };
 
   const submit = (event: FormEvent) => {
