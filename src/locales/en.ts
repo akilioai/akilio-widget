@@ -5,6 +5,7 @@ export const en = {
   messages: {
     nativeReconnect: 'Reconnect',
     nativeRequest: 'Talk to a person',
+    nativeContactTitle: 'Your contact details',
     nativeRequestSupport: 'Request support',
     nativeFollowUpEmail: 'Email address (optional)',
     nativeFollowUpHelp:

@@ -857,6 +857,7 @@ export interface AkilioConversationResponse {
 
 export interface AkilioChatMessage {
   nativeSendFailure?: boolean;
+  nativeHandoffOffer?: boolean;
   authorKind?: 'human';
   authorLabel?: string;
   id: string;
@@ -887,6 +888,7 @@ export interface AkilioCopyOverrides {
   nativeReconnect?: string;
   nativeRequest?: string;
   nativeRequestSupport?: string;
+  nativeContactTitle?: string;
   nativeFollowUpEmail?: string;
   nativeFollowUpHelp?: string;
   nativeCancelContact?: string;
@@ -1216,6 +1218,7 @@ export interface AkilioWidgetProps {
 
 export interface ChatPanelProps {
   handoverPanel?: ReactNode;
+  handoverRequest?: ReactNode;
   draftKey?: string;
   humanHandling?: boolean;
   humanAgentName?: string;

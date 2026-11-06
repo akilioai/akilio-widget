@@ -1,36 +1,24 @@
-import { useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { useNativeHandover } from '../hooks/use-native-handover';
 import type { AkilioResolvedCopy } from '../lib/copy';
+import { SendIcon, UserIcon } from './Icons';
 export function NativeHandoverPanel({
   control,
   copy,
-  canRequest,
   onNew,
 }: {
   control: ReturnType<typeof useNativeHandover>;
   copy: AkilioResolvedCopy;
-  canRequest: boolean;
   onNew?: () => void;
 }) {
   const { state, status } = control;
-  const [collectingContact, setCollectingContact] = useState(false);
-  const canStart =
-    canRequest &&
-    control.verified &&
-    (!state || state.handling_state === 'akilio') &&
-    status !== 'access_lost';
-  const showForm =
-    canStart && collectingContact && state?.customer_name_known === false;
-
   const text =
     status === 'access_lost'
       ? copy.nativeLost
       : !control.verified
         ? copy.nativeChecking
         : state?.handling_state === 'akilio'
-          ? state.revision > 0
-            ? copy.nativeReturned
-            : ''
+          ? ''
           : state?.resolution === 'resolved'
             ? copy.nativeResolved
             : state?.handling_state === 'human'
@@ -39,6 +27,8 @@ export function NativeHandoverPanel({
                 ? copy.nativeWaiting
                 : '';
   if (control.unsupported && !state) return null;
+  if (!text && status !== 'reconnecting' && !control.failed && !control.older)
+    return null;
   return (
     <section className='akilio-native-support' aria-label={copy.nativeTitle}>
       {text ? (
@@ -59,21 +49,6 @@ export function NativeHandoverPanel({
         {control.failed && !control.unsupported && status !== 'access_lost' ? (
           <button type='button' onClick={control.reconnect}>
             {copy.nativeReconnect}
-          </button>
-        ) : null}
-        {canStart && !showForm ? (
-          <button
-            type='button'
-            disabled={control.busy}
-            onClick={() => {
-              if (state?.customer_name_known === false) {
-                setCollectingContact(true);
-              } else {
-                void control.request();
-              }
-            }}
-          >
-            {control.busy ? copy.nativeBusy : copy.nativeRequest}
           </button>
         ) : null}
         {state?.handling_state === 'waiting_for_human' &&
@@ -101,10 +76,69 @@ export function NativeHandoverPanel({
           </button>
         ) : null}
       </div>
+    </section>
+  );
+}
+
+export function NativeHandoverRequest({
+  control,
+  copy,
+  canRequest,
+}: {
+  control: ReturnType<typeof useNativeHandover>;
+  copy: AkilioResolvedCopy;
+  canRequest: boolean;
+}) {
+  const { state, status } = control;
+  const [collectingContact, setCollectingContact] = useState(false);
+  const canStart =
+    canRequest &&
+    control.verified &&
+    (!state || state.handling_state === 'akilio') &&
+    status !== 'access_lost';
+  const showForm =
+    canStart && collectingContact && state?.customer_name_known === false;
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const formTitleId = useId();
+  const emailHelpId = useId();
+  useLayoutEffect(() => {
+    if (showForm) formRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [showForm]);
+
+  if (!canStart || control.unsupported) return null;
+  return (
+    <div
+      className={
+        showForm
+          ? 'akilio-native-request akilio-native-request--collecting'
+          : 'akilio-native-request'
+      }
+      aria-label={copy.nativeTitle}
+    >
+      {state?.handling_state === 'akilio' && state.revision > 0 ? (
+        <p role='status'>{copy.nativeReturned}</p>
+      ) : null}
+      {canStart && !showForm ? (
+        <button
+          type='button'
+          disabled={control.busy}
+          onClick={() => {
+            if (state?.customer_name_known === false) {
+              setCollectingContact(true);
+            } else {
+              void control.request();
+            }
+          }}
+        >
+          {control.busy ? copy.nativeBusy : copy.nativeRequest}
+        </button>
+      ) : null}
       {showForm && (
         <form
+          ref={formRef}
           className='akilio-contact-form akilio-native-contact-form'
-          aria-label={copy.nativeRequestSupport}
+          aria-labelledby={formTitleId}
           onSubmit={(event) => {
             event.preventDefault();
             const fields = new FormData(event.currentTarget);
@@ -114,6 +148,12 @@ export function NativeHandoverPanel({
               void control.request({ name, ...(email ? { email } : {}) });
           }}
         >
+          <div className='akilio-native-contact-heading'>
+            <span className='akilio-native-contact-icon' aria-hidden='true'>
+              <UserIcon />
+            </span>
+            <strong id={formTitleId}>{copy.nativeContactTitle}</strong>
+          </div>
           <label>
             <span>{copy.contactName}</span>
             <input
@@ -130,15 +170,15 @@ export function NativeHandoverPanel({
               name='email'
               type='email'
               autoComplete='email'
+              aria-describedby={emailHelpId}
               maxLength={254}
               disabled={control.busy}
             />
           </label>
-          <p>{copy.nativeFollowUpHelp}</p>
-          <div className='akilio-native-support-actions'>
-            <button type='submit' disabled={control.busy}>
-              {control.busy ? copy.nativeBusy : copy.nativeRequestSupport}
-            </button>
+          <p id={emailHelpId} className='akilio-native-contact-help'>
+            {copy.nativeFollowUpHelp}
+          </p>
+          <div className='akilio-native-contact-actions'>
             <button
               type='button'
               disabled={control.busy}
@@ -146,9 +186,17 @@ export function NativeHandoverPanel({
             >
               {copy.nativeCancelContact}
             </button>
+            <button
+              className='akilio-native-contact-submit'
+              type='submit'
+              disabled={control.busy}
+            >
+              <SendIcon aria-hidden='true' />
+              {control.busy ? copy.nativeBusy : copy.nativeRequestSupport}
+            </button>
           </div>
         </form>
       )}
-    </section>
+    </div>
   );
 }

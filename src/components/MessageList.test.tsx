@@ -29,21 +29,21 @@ it('groups adjacent messages and shows the time at the end of each group', () =>
     {
       id: 'd',
       role: 'assistant',
+      nativeHandoffOffer: true,
       content: 'After midnight',
       createdAt: new Date(2026, 5, 2, 0, 0).toISOString(),
     },
     {
       id: 'e',
-      role: 'assistant',
-      authorKind: 'human',
-      authorLabel: 'Alex',
-      content: 'A person replies',
+      role: 'user',
+      content: 'A customer follows up',
       createdAt: new Date(2026, 5, 2, 0, 1).toISOString(),
     },
   ];
   const { container } = render(
     <MessageList
       messages={rows}
+      handoverRequest={<button type='button'>Talk to a person</button>}
       copy={resolveCopy({ locale: 'fr' })}
       locale='fr'
       feedbackPending={{}}
@@ -59,6 +59,12 @@ it('groups adjacent messages and shows the time at the end of each group', () =>
       onClarificationSubmit={vi.fn()}
     />
   );
+  const action = Array.from(container.querySelectorAll('button')).find(
+    (button) => button.textContent === 'Talk to a person'
+  );
+  expect(action?.previousElementSibling?.textContent).toContain(
+    'After midnight'
+  );
   const group = container.querySelector('.akilio-message-group');
   expect(group?.querySelectorAll('.akilio-message-part')).toHaveLength(2);
   expect(group?.querySelectorAll('.akilio-bubble')).toHaveLength(0);
@@ -66,7 +72,7 @@ it('groups adjacent messages and shows the time at the end of each group', () =>
   expect(
     container.querySelectorAll('.akilio-message-row--continuation')
   ).toHaveLength(1);
-  expect(container.querySelectorAll('.akilio-bubble-meta')).toHaveLength(4);
+  expect(container.querySelectorAll('.akilio-bubble-meta')).toHaveLength(3);
   expect(container.querySelectorAll('.akilio-message-date time')).toHaveLength(
     2
   );

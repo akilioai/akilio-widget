@@ -38,6 +38,7 @@ export function mergeNativeMessage(
     role: message.role === 'agent' ? 'assistant' : message.role,
     authorKind: message.role === 'agent' ? 'human' : undefined,
     authorLabel: message.author_label || undefined,
+    nativeHandoffOffer: old?.nativeHandoffOffer || message.native_handoff_offer,
     content: old?.content || message.content,
     conversationId: conversation,
     createdAt: message.created_at,

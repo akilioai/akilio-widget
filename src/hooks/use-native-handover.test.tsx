@@ -11,7 +11,10 @@ import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import Composer from '../components/Composer';
 import { MessageBubble } from '../components/MessageBubble';
-import { NativeHandoverPanel } from '../components/NativeHandoverPanel';
+import {
+  NativeHandoverPanel,
+  NativeHandoverRequest,
+} from '../components/NativeHandoverPanel';
 import { AkilioClient, AkilioHttpError } from '../lib/client';
 import { resolveCopy } from '../lib/copy';
 import type {
@@ -94,11 +97,7 @@ it('requests a person without a contact form, then renders waiting and human sta
   });
   await act(() => f.hook.result.current.request());
   const view = render(
-    <NativeHandoverPanel
-      control={f.hook.result.current}
-      copy={copy}
-      canRequest
-    />
+    <NativeHandoverPanel control={f.hook.result.current} copy={copy} />
   );
   expect(screen.getByText(copy.nativeWaiting)).toBeTruthy();
   expect(screen.queryByRole('textbox')).toBeNull();
@@ -115,11 +114,7 @@ it('requests a person without a contact form, then renders waiting and human sta
     });
   });
   view.rerender(
-    <NativeHandoverPanel
-      control={f.hook.result.current}
-      copy={copy}
-      canRequest
-    />
+    <NativeHandoverPanel control={f.hook.result.current} copy={copy} />
   );
   expect(screen.getByText('Taylor')).toBeTruthy();
   expect(
@@ -139,7 +134,7 @@ it('asks an unnamed visitor for a name before requesting support', async () => {
       revision: 1,
     });
   render(
-    <NativeHandoverPanel
+    <NativeHandoverRequest
       control={f.hook.result.current}
       copy={copy}
       canRequest
@@ -389,7 +384,7 @@ it('announces return to the assistant even after the episode ID has been cleared
     f.listeners[0].onState?.({ ...state, revision: 4, episode_id: null });
   });
   render(
-    <NativeHandoverPanel
+    <NativeHandoverRequest
       control={f.hook.result.current}
       copy={copy}
       canRequest

@@ -17,6 +17,7 @@ export interface NativeConversationMessage {
   content: string;
   format: 'plain_text';
   author_label: string | null;
+  native_handoff_offer?: boolean;
   created_at: string;
 }
 export interface NativeHistoryPage {
@@ -81,6 +82,7 @@ function message(value: unknown): NativeConversationMessage {
     content: m.content,
     format: 'plain_text',
     created_at: m.created_at,
+    ...(m.native_handoff_offer === true ? { native_handoff_offer: true } : {}),
     author_label: typeof m.author_label === 'string' ? m.author_label : null,
   };
 }

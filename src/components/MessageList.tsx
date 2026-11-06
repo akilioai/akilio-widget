@@ -6,6 +6,8 @@ function sharesGroup(first?: AkilioChatMessage, second?: AkilioChatMessage) {
   if (
     !first ||
     !second ||
+    first.nativeHandoffOffer ||
+    second.nativeHandoffOffer ||
     first.error ||
     second.error ||
     first.streaming ||
@@ -28,6 +30,7 @@ function sharesGroup(first?: AkilioChatMessage, second?: AkilioChatMessage) {
 
 const MessageList = memo(function MessageList({
   messages,
+  handoverRequest,
   copy,
   locale,
   onFeedback,
@@ -47,6 +50,7 @@ const MessageList = memo(function MessageList({
 }: Pick<
   ChatPanelProps,
   | 'messages'
+  | 'handoverRequest'
   | 'copy'
   | 'locale'
   | 'onFeedback'
@@ -87,6 +91,12 @@ const MessageList = memo(function MessageList({
       groups.push([message]);
     }
   });
+
+  const latestReply = messages.reduce<AkilioChatMessage | undefined>(
+    (latest, message) => (message.role === 'assistant' ? message : latest),
+    undefined
+  );
+  const offer = latestReply?.nativeHandoffOffer ? latestReply : undefined;
 
   return (
     <>
@@ -154,9 +164,11 @@ const MessageList = memo(function MessageList({
             ) : (
               bubbles
             )}
+            {offer && group.includes(offer) ? handoverRequest : null}
           </Fragment>
         );
       })}
+      {!offer ? handoverRequest : null}
     </>
   );
 });

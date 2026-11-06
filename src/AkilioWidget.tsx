@@ -17,7 +17,10 @@ import { ContextualPrompt } from './components/ContextualPrompt';
 import { IdentityVerification } from './components/IdentityVerification';
 import { Launcher } from './components/Launcher';
 import { LauncherCoachmark } from './components/LauncherCoachmark';
-import { NativeHandoverPanel } from './components/NativeHandoverPanel';
+import {
+  NativeHandoverPanel,
+  NativeHandoverRequest,
+} from './components/NativeHandoverPanel';
 import { useCurrentCart } from './hooks/current-cart';
 import { useNearPageEnd } from './hooks/page-end';
 import { useProactiveSummaryScore } from './hooks/proactive-summary';
@@ -247,6 +250,7 @@ function mapBackendMessage(
   return {
     id: createMessageId(),
     role: 'assistant',
+    nativeHandoffOffer: response.response_type === 'native_handoff_offer',
     content: responseAnswer(response),
     backendMessageId: response.message_id,
     conversationId: response.conversation_id,
@@ -2438,11 +2442,6 @@ function AkilioWidgetContent({
                   key={conversationId}
                   control={native}
                   copy={copy}
-                  canRequest={
-                    !!projectConfig?.native_handover?.enabled &&
-                    widgetAvailable &&
-                    (!effectiveRequireConsent || consentGranted)
-                  }
                   onNew={
                     !effectiveAuth.accessToken && !effectiveAuth.getAccessToken
                       ? () => {
@@ -2450,6 +2449,20 @@ function AkilioWidgetContent({
                           clearHistory();
                         }
                       : undefined
+                  }
+                />
+              ) : undefined
+            }
+            handoverRequest={
+              nativeProtocol && conversationId ? (
+                <NativeHandoverRequest
+                  key={conversationId}
+                  control={native}
+                  copy={copy}
+                  canRequest={
+                    !!projectConfig?.native_handover?.enabled &&
+                    widgetAvailable &&
+                    (!effectiveRequireConsent || consentGranted)
                   }
                 />
               ) : undefined

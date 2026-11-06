@@ -257,6 +257,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             <MessageList
               showBranding={showBranding}
               messages={messages}
+              handoverRequest={props.handoverRequest}
               copy={copy}
               locale={locale}
               onFeedback={onFeedback}

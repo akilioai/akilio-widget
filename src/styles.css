@@ -4343,7 +4343,7 @@
 
 .akilio-native-support {
   flex-shrink: 0;
-  padding: 12px 18px;
+  padding: 8px 18px;
   border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
   background: color-mix(
     in srgb,
@@ -4361,16 +4361,74 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.akilio-native-contact-form {
-  margin-top: 8px;
+.akilio-native-request {
+  align-self: flex-start;
+  max-width: 100%;
+  flex-shrink: 0;
 }
 
-.akilio-native-contact-form p {
-  margin: 0;
+.akilio-native-request--collecting {
+  width: min(100%, 340px);
+}
+
+.akilio-native-request .akilio-native-contact-form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+}
+
+.akilio-native-contact-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.akilio-native-contact-icon {
+  display: grid;
+  flex: 0 0 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--akilio-primary) 12%, transparent);
+  color: var(--akilio-primary);
+}
+
+.akilio-native-contact-icon svg,
+.akilio-native-contact-submit svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.akilio-native-contact-form label > span {
+  white-space: normal;
   font-size: 12px;
 }
 
-.akilio-native-support button {
+.akilio-native-contact-form input:not([type='checkbox']) {
+  min-height: 42px;
+  font-size: 16px;
+}
+
+.akilio-native-contact-help {
+  margin: -6px 0 0;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.akilio-native-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+:is(.akilio-native-support, .akilio-native-request) button {
   font: inherit;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
   border-radius: 12px;
@@ -4379,11 +4437,33 @@
   background: transparent;
   cursor: pointer;
 }
-.akilio-native-support button:focus-visible {
+:is(.akilio-native-support, .akilio-native-request) button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
-.akilio-native-support button:disabled {
+:is(.akilio-native-support, .akilio-native-request) button:disabled {
   opacity: 0.55;
   cursor: wait;
+}
+
+.akilio-native-request .akilio-native-contact-actions button {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.akilio-native-request button.akilio-native-contact-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-color: transparent;
+  background: var(--akilio-primary);
+  color: var(--akilio-primary-foreground, #fff);
+  font-weight: 700;
+}
+
+.akilio-native-request
+  button.akilio-native-contact-submit:hover:not(:disabled) {
+  background: var(--akilio-primary-hover, var(--akilio-primary));
 }
