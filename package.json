@@ -1,6 +1,6 @@
 {
   "name": "@hachther/akilio-widget",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Embeddable React AI assistant widget for Akilio backend.",
   "license": "UNLICENSED",
   "type": "module",
@@ -25,7 +25,8 @@
     "test": "vitest run",
     "lint": "eslint src --ext .ts,.tsx",
     "format": "prettier --check --ignore-path .gitignore .",
-    "format:fix": "prettier --write --ignore-path .gitignore ."
+    "format:fix": "prettier --write --ignore-path .gitignore .",
+    "validate:release": "node scripts/validate-release.mjs"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",
@@ -45,6 +46,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
     "eslint-config-prettier": "^9.1.0",
+    "fake-indexeddb": "^6.2.7",
     "jsdom": "^29.1.1",
     "prettier": "^3.9.0",
     "prettier-plugin-organize-imports": "^3.2.4",

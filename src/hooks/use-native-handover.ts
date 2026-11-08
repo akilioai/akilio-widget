@@ -56,8 +56,10 @@ export function useNativeHandover({
   persist,
   setMessages,
   onHumanReply,
+  onAnalyticsFacts,
 }: {
   onHumanReply?: (message: NativeConversationMessage) => void;
+  onAnalyticsFacts?: (facts: unknown, conversation: string) => void;
   client: AkilioClient;
   project: string;
   conversation: string | null;
@@ -83,6 +85,10 @@ export function useNativeHandover({
   const [older, setOlder] = useState<string | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const humanCallback = useRef(onHumanReply);
+  const analyticsCallback = useRef(onAnalyticsFacts);
+  useEffect(() => {
+    analyticsCallback.current = onAnalyticsFacts;
+  }, [onAnalyticsFacts]);
   useEffect(() => {
     humanCallback.current = onHumanReply;
   }, [onHumanReply]);
@@ -133,6 +139,14 @@ export function useNativeHandover({
     let seeded = false;
     const seen = new Set<string>();
     const subscription = client.watchNativeConversation(project, conversation, {
+      onLiveMessage: (message) => {
+        if (active && message.role !== 'agent')
+          analyticsCallback.current?.(message.analytics_facts, conversation);
+      },
+      onLiveState: (next) => {
+        if (active)
+          analyticsCallback.current?.(next.analytics_facts, conversation);
+      },
       onMessage: (message) => {
         if (active) {
           if (message.role === 'agent' && seeded && !seen.has(message.id))
@@ -240,6 +254,8 @@ export function useNativeHandover({
       }
       if (version !== generation.current) return;
       acceptState(result);
+      if (kind === 'request')
+        analyticsCallback.current?.(result.analytics_facts, conversation);
       requestAttempt.current = null;
       withdrawal.current = null;
     } catch (cause) {

@@ -13,6 +13,7 @@ import type {
   AkilioProjectConfig,
   AkilioPublicApiError,
   AkilioWidgetPolicy,
+  AkilioWidgetProps,
 } from './types';
 
 function json(data: unknown, status = 200) {
@@ -52,6 +53,8 @@ function installFetch(
     theme?: AkilioProjectConfig['theme_config'];
     defaultLanguage?: string;
     finalOverrides?: Record<string, unknown>;
+    analytics?: AkilioProjectConfig['analytics'];
+    widgetId?: string;
   } = {}
 ) {
   let identityConfirmed = false;
@@ -99,6 +102,8 @@ function installFetch(
       if (url.includes('/config/')) {
         return json({
           project_key: 'public-key',
+          widget_id: options.widgetId,
+          analytics: options.analytics,
           name: 'Akilio',
           slug: 'akilio',
           title: 'Ask Akilio',
@@ -202,7 +207,7 @@ function installFetch(
   };
 }
 
-async function mountWidget() {
+async function mountWidget(options: Partial<AkilioWidgetProps> = {}) {
   const view = render(
     <AkilioWidget
       apiBaseUrl='https://api.example.test'
@@ -211,6 +216,7 @@ async function mountWidget() {
       enableTour={false}
       enableLocalHistory={false}
       enableServerHistorySync={false}
+      {...options}
     />
   );
   await waitFor(() => expect(window.AkilioWidget?.getState().ready).toBe(true));
@@ -233,6 +239,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('Akilio public API', () => {
@@ -1765,4 +1772,126 @@ it('uses the published Agent default language when an embed omits locale', async
     String(url).includes('/config/')
   );
   expect(JSON.parse(String(configCall?.[1]?.body)).widget.locale).toBe('');
+});
+
+it('keeps Google analytics consent separate from chat consent and does not backfill old chat actions', async () => {
+  vi.stubEnv('DEV', false);
+  const rows: Record<string, unknown>[] = [];
+  vi.stubGlobal('dataLayer', rows);
+  const conversation = '00000000-0000-4000-8000-000000000001';
+  const finalOverrides: Record<string, unknown> = {
+    conversation_id: conversation,
+    message_id: '00000000-0000-4000-8000-000000000002',
+    analytics_facts: {
+      schema_version: '1.0',
+      customer_message_id: '00000000-0000-4000-8000-000000000003',
+      conversation_started: true,
+      assistant_message_id: '00000000-0000-4000-8000-000000000002',
+      response_kind: 'answer',
+    },
+  };
+  installFetch({
+    widgetId: crypto.randomUUID(),
+    analytics: {
+      schema_version: '1.0',
+      enabled: true,
+      mode: 'gtm',
+      measurement_id: '',
+      data_layer_name: 'dataLayer',
+      events: [
+        'akilio_chat_opened',
+        'akilio_conversation_started',
+        'akilio_answer_received',
+      ],
+    },
+    starterQuestions: ['Tracking fixture ready'],
+    finalOverrides,
+  });
+  const view = await mountWidget({ defaultOpen: true, initialConsent: true });
+  await waitFor(() =>
+    expect(
+      view.getByRole('button', { name: 'Tracking fixture ready' })
+    ).toBeTruthy()
+  );
+  await act(async () => {
+    await window.AkilioWidget!.ask('Hello');
+  });
+  expect(rows).toEqual([]);
+  act(() => window.AkilioWidget!.setAnalyticsConsent('granted'));
+  expect(rows).toEqual([]);
+  finalOverrides.analytics_facts = {
+    schema_version: '1.0',
+    assistant_message_id: '00000000-0000-4000-8000-000000000004',
+    response_kind: 'answer',
+  };
+  await act(async () => {
+    await window.AkilioWidget!.ask('Another question');
+  });
+  await waitFor(() => expect(rows).toHaveLength(1));
+  expect(rows[0].event).toBe('akilio_answer_received');
+  expect(
+    window
+      .AkilioWidget!.getAnalyticsDiagnostics()
+      .some((row) => row.status === 'consent_required')
+  ).toBe(true);
+});
+
+it('applies standalone consent updates and counts controlled openings once', async () => {
+  vi.stubEnv('DEV', false);
+  const rows: Record<string, unknown>[] = [];
+  vi.stubGlobal('dataLayer', rows);
+  installFetch({
+    widgetId: crypto.randomUUID(),
+    analytics: {
+      schema_version: '1.0',
+      enabled: true,
+      mode: 'gtm',
+      measurement_id: '',
+      data_layer_name: 'dataLayer',
+      events: ['akilio_chat_opened'],
+    },
+    starterQuestions: ['Standalone tracking ready'],
+  });
+  const { mount } = await import('./vanilla');
+  let instance!: ReturnType<typeof mount>;
+  await act(async () => {
+    instance = mount({
+      widgetKey: 'public-key',
+      apiBaseUrl: 'https://api.example.test',
+      defaultOpen: true,
+      styleIsolation: 'scoped',
+      enableLocalHistory: false,
+      enableServerHistorySync: false,
+      enableTour: false,
+    });
+  });
+  try {
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('Standalone tracking ready')
+    );
+    expect(rows).toEqual([]);
+    await act(async () => {
+      instance.setAnalyticsConsent('granted');
+      instance.close();
+    });
+    await act(async () => {
+      instance.open();
+    });
+    await waitFor(() => expect(rows).toHaveLength(1));
+    await act(async () => {
+      instance.open();
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      event: 'akilio_chat_opened',
+      akilio_open_method: 'host_api',
+    });
+    expect(
+      instance
+        .getAnalyticsDiagnostics()
+        .some((row) => row.status === 'dispatched')
+    ).toBe(true);
+  } finally {
+    await act(async () => instance.destroy());
+  }
 });

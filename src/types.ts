@@ -451,7 +451,53 @@ export interface AkilioCurrentCartResponse {
   cart: AkilioCart | null;
 }
 
+export type AkilioAnalyticsConsent = 'unknown' | 'denied' | 'granted';
+export type AkilioAnalyticsEventName =
+  | 'akilio_chat_opened'
+  | 'akilio_conversation_started'
+  | 'akilio_answer_received'
+  | 'akilio_handoff_requested'
+  | 'akilio_lead_submitted';
+
+export interface AkilioAnalyticsConfig {
+  schema_version: '1.0';
+  enabled: boolean;
+  mode: 'gtm' | 'ga4';
+  measurement_id: string;
+  data_layer_name: string;
+  events: AkilioAnalyticsEventName[];
+}
+
+/** Backend acknowledgements for local deduplication. Never forward these IDs. */
+export interface AkilioAnalyticsFacts {
+  schema_version: '1.0';
+  customer_message_id?: string;
+  conversation_started?: boolean;
+  assistant_message_id?: string;
+  response_kind?: 'answer' | 'clarification' | 'refusal' | 'no_answer';
+  handoff_id?: string;
+  handoff_mode?: 'native' | 'external';
+  contact_submission_id?: string;
+  lead_source?: 'contact_request' | 'native_handoff' | 'external_handoff';
+}
+
+export interface AkilioAnalyticsDiagnostic {
+  status:
+    | 'disabled'
+    | 'consent_required'
+    | 'event_disabled'
+    | 'duplicate'
+    | 'invalid_payload'
+    | 'dispatched'
+    | 'adapter_unavailable';
+  event?: AkilioAnalyticsEventName;
+  parameters?: Readonly<Record<string, string>>;
+  storage?: 'indexeddb' | 'memory';
+}
+
 export interface AkilioProjectConfig {
+  widget_id?: string;
+  analytics?: AkilioAnalyticsConfig;
   native_handover?: {
     protocol_version: number;
     enabled: boolean;
@@ -568,6 +614,7 @@ export interface AkilioContactRequest {
 }
 
 export interface AkilioContactRequestResponse {
+  analytics_facts?: AkilioAnalyticsFacts;
   id: string;
   status?: string;
   created_at: string;
@@ -728,6 +775,7 @@ export interface AkilioIdentityRequirement {
 }
 
 export interface AkilioChatResponse {
+  analytics_facts?: AkilioAnalyticsFacts;
   accepted?: boolean;
   external_operation_resume?: { token: string; question: string };
   identity_verification_required?: AkilioIdentityRequirement;
@@ -820,6 +868,8 @@ export interface AkilioPublicApi {
   ): Promise<AkilioChatResponse>;
   reset(): Promise<void>;
   getState(): AkilioPublicState;
+  setAnalyticsConsent(consent: AkilioAnalyticsConsent): void;
+  getAnalyticsDiagnostics(): AkilioAnalyticsDiagnostic[];
 }
 
 declare global {
@@ -1136,6 +1186,10 @@ export interface AkilioLanguagePackOverrides {
 export type AkilioTranslations = Record<string, AkilioLanguagePackOverrides>;
 
 export interface AkilioWidgetProps {
+  /** Host CMP decision. Separate from chat consent; defaults to unknown. */
+  analyticsConsent?: AkilioAnalyticsConsent;
+  /** Local, allowlisted diagnostics. A dispatch does not prove Google receipt. */
+  onAnalyticsDiagnostic?: (diagnostic: AkilioAnalyticsDiagnostic) => void;
   /** Business display name; copy.title takes precedence. */
   agentName?: string;
   /** Introductory text shown before the first message. */

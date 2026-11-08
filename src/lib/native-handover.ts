@@ -1,5 +1,9 @@
+import type { AkilioAnalyticsFacts } from '../types';
+import { parseAnalyticsFacts } from './website-analytics';
+
 /** Secure native handover transport. UI rendering is intentionally separate. */
 export interface NativeHandoverState {
+  analytics_facts?: AkilioAnalyticsFacts;
   handling_state: 'akilio' | 'waiting_for_human' | 'human';
   resolution: 'unresolved' | 'resolved' | 'escalated';
   episode_id: string | null;
@@ -12,6 +16,7 @@ export interface NativeHandoverContact {
   email?: string;
 }
 export interface NativeConversationMessage {
+  analytics_facts?: AkilioAnalyticsFacts;
   id: string;
   role: 'user' | 'assistant' | 'agent';
   content: string;
@@ -36,6 +41,8 @@ export interface NativeSubscriptionOptions {
   signal?: AbortSignal;
   onMessage: (message: NativeConversationMessage) => void | Promise<void>;
   onState?: (state: NativeHandoverState) => void | Promise<void>;
+  onLiveMessage?: (message: NativeConversationMessage) => void | Promise<void>;
+  onLiveState?: (state: NativeHandoverState) => void | Promise<void>;
   onCursor?: (cursor: string) => void | Promise<void>;
   onHistoryInfo?: (info: {
     olderCursor: string | null;
@@ -76,8 +83,10 @@ function message(value: unknown): NativeConversationMessage {
     m.format !== 'plain_text'
   )
     throw new NativeProtocolError('Invalid native message');
+  const facts = parseAnalyticsFacts(m.analytics_facts);
   return {
     id: m.id,
+    ...(facts ? { analytics_facts: facts } : {}),
     role: m.role as NativeConversationMessage['role'],
     content: m.content,
     format: 'plain_text',
@@ -96,7 +105,9 @@ function state(value: unknown): NativeHandoverState {
     !Number.isSafeInteger(s.revision)
   )
     throw new NativeProtocolError('Invalid native state');
+  const facts = parseAnalyticsFacts(s.analytics_facts);
   return {
+    ...(facts ? { analytics_facts: facts } : {}),
     handling_state: s.handling_state as NativeHandoverState['handling_state'],
     resolution: s.resolution as NativeHandoverState['resolution'],
     revision: s.revision as number,
@@ -150,20 +161,26 @@ export function subscribeNativeConversation(
       throw new HandlerError(String(error));
     }
   };
-  const applyMessage = async (value: unknown) => {
+  const applyMessage = async (value: unknown, live = false) => {
     const m = message(value);
     const signature = JSON.stringify(m);
     if (seen.get(m.id) === signature) return;
+    const fresh = !seen.has(m.id);
     await invoke(() => options.onMessage(m));
+    if (live && fresh && options.onLiveMessage)
+      await invoke(() => options.onLiveMessage!(m));
     if (signal.aborted) return;
     seen.delete(m.id);
     seen.set(m.id, signature);
     if (seen.size > 2000) seen.delete(seen.keys().next().value as string);
   };
-  const applyState = async (value: unknown) => {
+  const applyState = async (value: unknown, live = false) => {
     const s = state(value);
     if (s.revision < revision) return;
+    const fresh = s.revision > revision;
     await invoke(options.onState ? () => options.onState!(s) : undefined);
+    if (live && fresh && options.onLiveState)
+      await invoke(() => options.onLiveState!(s));
     revision = s.revision;
   };
   const advance = async (value: unknown) => {
@@ -236,11 +253,11 @@ export function subscribeNativeConversation(
       if (['message', 'handover', 'checkpoint'].includes(event) && !id)
         throw new NativeProtocolError('Native event cursor is missing');
       if (event === 'message') {
-        await applyMessage(data.message);
-        if (data.state) await applyState(data.state);
+        await applyMessage(data.message, true);
+        if (data.state) await applyState(data.state, true);
         failures = resets = 0;
       } else if (event === 'handover') {
-        await applyState(data.state);
+        await applyState(data.state, true);
         failures = resets = 0;
       } else if (event === 'reset') {
         if (++resets > 2)

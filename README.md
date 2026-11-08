@@ -857,3 +857,23 @@ Managed installations: omit host text/theme and presentation props to follow pub
 ## Native handover transport
 
 The SDK provides secure history, replay subscriptions and native session lifecycle methods. See [Native handover SDK transport](docs/native-handover.md). AkilioWidget now includes the native handover interface. See [Phase 5 widget experience](docs/native-handover-phase-5.md) for compatibility and deployment prerequisites.
+
+## Google Analytics and Google Tag Manager
+
+Configure tracking per website widget in the portal under **Integrations → Google
+Analytics**, then save and publish the settings. The widget requires an explicit
+analytics consent decision from the host website. Chat consent and notification
+permission have separate purposes.
+
+React embeds accept `analyticsConsent="unknown" | "denied" | "granted"` and an
+optional `onAnalyticsDiagnostic` callback. Standalone installs expose
+`window.Akilio.setAnalyticsConsent(value)` for all widgets and
+`instance.setAnalyticsConsent(value)` for a manually mounted widget. Connect these
+to your website's consent manager. Unknown and denied decisions discard events.
+Granting consent enables future events without backfilling earlier interactions.
+
+The shared dispatcher supports GTM data-layer events and direct GA4, canonical
+acknowledgement facts, duplicate prevention between tabs, and bounded local
+diagnostics. Development, localhost and preview/demo contexts are excluded.
+See [website analytics](docs/website-analytics.md) for setup, parameters, storage,
+consent propagation, diagnostics, and delivery verification.

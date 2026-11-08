@@ -421,3 +421,37 @@ it('does not retry an invalid replay cursor forever', async () => {
   await expect(sub.done).rejects.toMatchObject({ status: 400 });
   expect(events).toHaveBeenCalledTimes(1);
 });
+
+it('exposes analytics only for new live messages, excluding history and replay', async () => {
+  const controller = new AbortController();
+  const facts = {
+    schema_version: '1.0' as const,
+    assistant_message_id: '00000000-0000-4000-8000-000000000002',
+    response_kind: 'answer' as const,
+  };
+  const old = {
+    ...message('old'),
+    role: 'assistant' as const,
+    analytics_facts: facts,
+  };
+  const fresh = { ...old, id: 'fresh' };
+  const live = vi.fn();
+  const subscription = subscribeNativeConversation(
+    {
+      history: async () => ({ ...page(), messages: [old] }),
+      events: async () =>
+        response(
+          frame('message', { message: old }, 'old-cursor') +
+            frame('message', { message: fresh }, 'fresh-cursor') +
+            frame('message', { message: fresh }, 'replayed-cursor')
+        ),
+      wait: async () => {
+        controller.abort();
+      },
+    },
+    { signal: controller.signal, onMessage: vi.fn(), onLiveMessage: live }
+  );
+  await subscription.done;
+  expect(live).toHaveBeenCalledOnce();
+  expect(live).toHaveBeenCalledWith(fresh);
+});

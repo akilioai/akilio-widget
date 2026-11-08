@@ -48,6 +48,7 @@ import { resolveLanguagePack } from './locales';
 import widgetCss from './styles.css?inline';
 import {
   AkilioAgentTool,
+  AkilioAnalyticsConsent,
   AkilioCapability,
   AkilioCartAction,
   AkilioCartLine,
@@ -74,6 +75,8 @@ import {
   AkilioWidgetProps,
   StreamEventType,
 } from './types';
+
+import { useWebsiteAnalytics } from './hooks/use-website-analytics';
 
 function dispatchAkilioEvent(
   name: StreamEventType,
@@ -438,6 +441,8 @@ function AkilioWidgetContent({
   consentNoticeVersion = 'v1',
   initialConsent = false,
   onConsentChange,
+  analyticsConsent,
+  onAnalyticsDiagnostic,
   agentName,
   welcomeMessage,
   starterPrompts,
@@ -558,6 +563,17 @@ function AkilioWidgetContent({
     identityResumeRef.current = null;
   }, [projectKey, locale]);
   const [configError, setConfigError] = useState<string | null>(null);
+  const [configVerified, setConfigVerified] = useState(false);
+  const analytics = useWebsiteAnalytics({
+    project: projectKey,
+    config: projectConfig,
+    verified: configVerified,
+    consent: analyticsConsent,
+    locale,
+    channel,
+    persist: enableLocalHistory,
+    onDiagnostic: onAnalyticsDiagnostic,
+  });
   const [loading, setLoading] = useState(false);
   const [voicePending, setVoicePending] = useState(false);
   const voicePendingRef = useRef(false);
@@ -603,6 +619,8 @@ function AkilioWidgetContent({
     protocol: nativeProtocol && historyReady,
     persist: enableLocalHistory,
     setMessages,
+    onAnalyticsFacts: (facts, conversation) =>
+      analytics.facts(facts, conversation),
     onHumanReply: () => {
       playResponseSound();
       if (!publicStateRef.current.open) setAnswerReady(true);
@@ -837,12 +855,27 @@ function AkilioWidgetContent({
         ? 'rejected'
         : 'pending';
   const consentGranted = consentDecision === 'accepted';
+  useEffect(() => {
+    if (native.status === 'access_lost')
+      void analytics.forget(conversationId || undefined);
+  }, [analytics, conversationId, native.status]);
   // Anonymous identity belongs to the backend and is resumed with its rotating
   // continuation credential. `subject` remains only for client compatibility.
   const widgetSubject = undefined;
 
+  const controlledAnalytics = useRef<{
+    value: boolean;
+    method?: 'launcher' | 'contextual_prompt' | 'proactive_prompt' | 'host_api';
+  }>({ value: controlledOpen ?? false });
   const setOpen = useCallback(
-    (value: boolean) => {
+    (
+      value: boolean,
+      method:
+        | 'launcher'
+        | 'contextual_prompt'
+        | 'proactive_prompt'
+        | 'host_api' = 'host_api'
+    ) => {
       if (inline) return;
       const changed = publicStateRef.current.open !== value;
       publicStateRef.current.open = value;
@@ -853,6 +886,10 @@ function AkilioWidgetContent({
       onOpenChange?.(value);
       if (changed) {
         dispatchAkilioEvent(value ? 'open' : 'close');
+        if (value) {
+          if (controlledOpen === undefined) analytics.opened(method);
+          else controlledAnalytics.current.method = method;
+        }
         const page = getCurrentPageContext(pageContext);
         void client
           .sendWidgetEvent(projectKey, widgetSubject, {
@@ -873,6 +910,7 @@ function AkilioWidgetContent({
     [
       activeEntryContext?.origin.surface,
       activeEntryContext?.origin.trigger,
+      analytics,
       client,
       controlledOpen,
       inline,
@@ -932,12 +970,20 @@ function AkilioWidgetContent({
     enabled: commerceEnabled,
     open: panelOpen,
   });
+  useEffect(() => {
+    if (controlledOpen === undefined || inline) return;
+    const previous = controlledAnalytics.current;
+    if (controlledOpen && !previous.value)
+      analytics.opened(previous.method || 'host_api');
+    controlledAnalytics.current = { value: controlledOpen };
+  }, [analytics, controlledOpen, inline]);
+
   const launcherControls = useMemo(
     () => ({
       open: panelOpen,
-      openChat: () => setOpen(true),
+      openChat: () => setOpen(true, 'launcher'),
       closeChat: () => setOpen(false),
-      toggleChat: () => setOpen(!panelOpen),
+      toggleChat: () => setOpen(!panelOpen, 'launcher'),
     }),
     [panelOpen, setOpen]
   );
@@ -947,7 +993,7 @@ function AkilioWidgetContent({
   }, [setTourSeen]);
   const openFromCoachmark = useCallback(() => {
     dismissCoachmark();
-    setOpen(true);
+    setOpen(true, 'launcher');
   }, [dismissCoachmark, setOpen]);
   const setConsentDecision = useCallback(
     (decision: 'pending' | 'accepted' | 'rejected') => {
@@ -1069,6 +1115,7 @@ function AkilioWidgetContent({
 
   useEffect(() => {
     let cancelled = false;
+    setConfigVerified(false);
     client
       .getProjectConfig(projectKey)
       .then((config) => {
@@ -1076,6 +1123,7 @@ function AkilioWidgetContent({
           if (cacheProjectConfig)
             writeLocalValue(projectConfigStorageKey, JSON.stringify(config));
           setProjectConfig(config);
+          setConfigVerified(true);
           setConfigError(null);
         }
       })
@@ -1245,6 +1293,7 @@ function AkilioWidgetContent({
   ]);
 
   const clearHistory = useCallback(() => {
+    void analytics.forget(publicStateRef.current.conversationId || undefined);
     setIdentityRequirement(null);
     identityResumeRef.current = null;
     setMessages([]);
@@ -1253,7 +1302,7 @@ function AkilioWidgetContent({
     setStoredEntryContext('');
     feedbackRequestsRef.current.clear();
     setFeedbackPending({});
-  }, [setContextId, setConversationId, setMessages]);
+  }, [analytics, setContextId, setConversationId, setMessages]);
   const submit = useCallback(
     async (
       trimmed: string,
@@ -1383,6 +1432,17 @@ function AkilioWidgetContent({
                         widgetSubject,
                         nextRequest,
                         {
+                          onEvent: (event) => {
+                            if (
+                              event.event === 'conversation' &&
+                              typeof event.data.conversation_id === 'string'
+                            ) {
+                              analytics.facts(
+                                event.data.analytics_facts,
+                                event.data.conversation_id
+                              );
+                            }
+                          },
                           onStatus: (stage, data) => {
                             const suppliedMessage = data.message || data.label;
                             setStreamActivity({
@@ -1417,6 +1477,9 @@ function AkilioWidgetContent({
                         nextRequest
                       ),
                 () => {
+                  void analytics.forget(
+                    publicStateRef.current.conversationId || undefined
+                  );
                   publicStateRef.current.conversationId = '';
                   setConversationId('');
                   setContextId('');
@@ -1426,6 +1489,7 @@ function AkilioWidgetContent({
                 },
                 !nativeProtocol
               );
+        analytics.facts(response.analytics_facts, response.conversation_id);
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
         setContextId(response.context_id || '');
@@ -1554,6 +1618,7 @@ function AkilioWidgetContent({
       channel,
       client,
       commerceEnabled,
+      analytics,
       consentGranted,
       consentNoticeVersion,
       conversationId,
@@ -1755,6 +1820,9 @@ function AkilioWidgetContent({
           );
         }
       },
+      setAnalyticsConsent: (consent: AkilioAnalyticsConsent) =>
+        analytics.setConsent(consent),
+      getAnalyticsDiagnostics: () => analytics.diagnostics(),
       getState: () => ({
         ready: Boolean(chatPanelRef.current),
         open: publicStateRef.current.open,
@@ -1770,7 +1838,7 @@ function AkilioWidgetContent({
       cancelTyping();
       if (window.AkilioWidget === api) delete window.AkilioWidget;
     };
-  }, [cancelTyping, clearHistory, client, projectKey, setOpen]);
+  }, [analytics, cancelTyping, clearHistory, client, projectKey, setOpen]);
 
   const handleProductClick = useCallback(
     async (
@@ -2149,13 +2217,16 @@ function AkilioWidgetContent({
       if (!projectConfig?.capabilities?.chat?.contact_request?.enabled) {
         throw new Error(copy.contactFailed);
       }
-      return actionType === 'start_human_handoff'
+      const response = await (actionType === 'start_human_handoff'
         ? client.sendHumanHandoff(projectKey, widgetSubject, request)
-        : client.sendContactRequest(projectKey, widgetSubject, request);
+        : client.sendContactRequest(projectKey, widgetSubject, request));
+      analytics.facts(response.analytics_facts, request.conversation_id);
+      return response;
     },
     [
       client,
       copy.contactFailed,
+      analytics,
       projectKey,
       projectConfig?.capabilities?.chat?.contact_request?.enabled,
       widgetSubject,
@@ -2316,7 +2387,7 @@ function AkilioWidgetContent({
     async (question: string) => {
       setContextualPromptDismissed(true);
       dismissCoachmark();
-      setOpen(true);
+      setOpen(true, 'contextual_prompt');
       await submit(question);
     },
     [dismissCoachmark, setOpen, submit]
@@ -2325,7 +2396,7 @@ function AkilioWidgetContent({
   const submitProactiveSummary = useCallback(async () => {
     setProactiveSummarySeen('selected');
     dismissCoachmark();
-    setOpen(true);
+    setOpen(true, 'proactive_prompt');
     await submit(copy.summarizePage, 'summarize_page');
   }, [
     copy.summarizePage,

@@ -3,6 +3,8 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { AkilioWidget } from './AkilioWidget';
 import type {
+  AkilioAnalyticsConsent,
+  AkilioAnalyticsDiagnostic,
   AkilioAssistantMode,
   AkilioColorMode,
   AkilioMode,
@@ -29,6 +31,8 @@ export interface AkilioVanillaInstance {
   close: () => void;
   toggle: () => void;
   destroy: () => void;
+  setAnalyticsConsent: (consent: AkilioAnalyticsConsent) => void;
+  getAnalyticsDiagnostics: () => AkilioAnalyticsDiagnostic[];
 }
 
 export interface AkilioVanillaApi {
@@ -36,6 +40,7 @@ export interface AkilioVanillaApi {
   init: (options: AkilioVanillaOptions) => AkilioVanillaInstance;
   destroy: (id: string) => void;
   destroyAll: () => void;
+  setAnalyticsConsent: (consent: AkilioAnalyticsConsent, id?: string) => void;
 }
 
 declare global {
@@ -46,6 +51,12 @@ declare global {
 }
 
 const instances = new Map<string, AkilioVanillaInstance>();
+let hostAnalyticsConsent: AkilioAnalyticsConsent = 'unknown';
+function validAnalyticsConsent(
+  value: unknown
+): value is AkilioAnalyticsConsent {
+  return value === 'unknown' || value === 'denied' || value === 'granted';
+}
 
 function createId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -189,6 +200,9 @@ export function parseScriptOptions(
     privacyNoticeUrl: dataset.privacyNoticeUrl,
     requireConsent: parseBoolean(dataset.requireConsent),
     consentNoticeVersion: dataset.consentNoticeVersion || 'v1',
+    analyticsConsent: validAnalyticsConsent(dataset.analyticsConsent)
+      ? dataset.analyticsConsent
+      : undefined,
     channel: dataset.channel || 'website',
     productArea: dataset.productArea,
     assistantMode: dataset.assistantMode as AkilioAssistantMode | undefined,
@@ -225,6 +239,8 @@ function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
   const root = createRoot(element);
   const { target: _target, ...props } = options;
   let controlledOpen = options.open;
+  let analyticsConsent = options.analyticsConsent ?? hostAnalyticsConsent;
+  const analyticsDiagnostics: AkilioAnalyticsDiagnostic[] = [];
   let observedOpen = options.open ?? options.defaultOpen ?? false;
 
   const render = () => {
@@ -232,6 +248,12 @@ function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
       <AkilioWidget
         {...props}
         open={controlledOpen}
+        analyticsConsent={analyticsConsent}
+        onAnalyticsDiagnostic={(diagnostic) => {
+          analyticsDiagnostics.push(diagnostic);
+          if (analyticsDiagnostics.length > 50) analyticsDiagnostics.shift();
+          options.onAnalyticsDiagnostic?.(diagnostic);
+        }}
         onOpenChange={(open) => {
           observedOpen = open;
           options.onOpenChange?.(open);
@@ -259,6 +281,16 @@ function mount(options: AkilioVanillaOptions): AkilioVanillaInstance {
     open: () => setOpen(true),
     close: () => setOpen(false),
     toggle: () => setOpen(!observedOpen),
+    setAnalyticsConsent: (consent) => {
+      if (!validAnalyticsConsent(consent)) return;
+      analyticsConsent = consent;
+      render();
+    },
+    getAnalyticsDiagnostics: () =>
+      analyticsDiagnostics.map((row) => ({
+        ...row,
+        ...(row.parameters ? { parameters: { ...row.parameters } } : {}),
+      })),
     destroy: () => {
       root.unmount();
       instances.delete(id);
@@ -287,6 +319,16 @@ const api: AkilioVanillaApi = {
   init: mount,
   destroy,
   destroyAll,
+  setAnalyticsConsent: (consent, id) => {
+    if (!validAnalyticsConsent(consent)) return;
+    if (id) {
+      instances.get(id)?.setAnalyticsConsent(consent);
+      return;
+    }
+    hostAnalyticsConsent = consent;
+    for (const instance of instances.values())
+      instance.setAnalyticsConsent(consent);
+  },
 };
 
 if (typeof window !== 'undefined') {
