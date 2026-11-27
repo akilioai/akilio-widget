@@ -34,6 +34,8 @@ function IdentityIcon({ checked = false }: { checked?: boolean }) {
   );
 }
 
+const CODE_LENGTH = 6;
+
 export function IdentityVerification({
   client,
   widgetKey,
@@ -69,6 +71,7 @@ export function IdentityVerification({
   const [challenge, setChallenge] = useState<AkilioIdentityVerification | null>(
     null
   );
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [busyLabel, setBusyLabel] = useState(copy.identityBusy);
   const [error, setError] = useState('');
@@ -115,8 +118,10 @@ export function IdentityVerification({
       generation.current++;
       abort.abort();
       controller.current?.abort();
-      if (codeRef.current) codeRef.current.value = '';
     };
+  }, [client, widgetKey, subject, conversationId]);
+  useEffect(() => {
+    setCode('');
   }, [client, widgetKey, subject, conversationId]);
   useEffect(() => {
     if (
@@ -128,7 +133,7 @@ export function IdentityVerification({
       setBusy(false);
       setChallenge(null);
       setError('');
-      if (codeRef.current) codeRef.current.value = '';
+      setCode('');
       if (emailRef.current) emailRef.current.value = '';
       interacted.current = true;
       setOpen(true);
@@ -157,13 +162,13 @@ export function IdentityVerification({
     setOpen(false);
     setChallenge(null);
     setError('');
-    if (codeRef.current) codeRef.current.value = '';
+    setCode('');
     if (emailRef.current) emailRef.current.value = '';
     onCancel();
   };
   const expired = Boolean(challenge && Date.parse(challenge.expires_at) <= now);
   useEffect(() => {
-    if (expired && codeRef.current) codeRef.current.value = '';
+    if (expired) setCode('');
   }, [expired]);
   const run = async (
     operation: (signal: AbortSignal) => Promise<void>,
@@ -225,7 +230,7 @@ export function IdentityVerification({
       Date.parse(value.expires_at) <= Date.now()
     )
       throw new Error('Invalid challenge');
-    if (codeRef.current) codeRef.current.value = '';
+    setCode('');
     setChallenge(value);
     setRetryAt(Date.now() + 60000);
     if (emailRef.current) emailRef.current.value = '';
@@ -332,9 +337,8 @@ export function IdentityVerification({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              const code = codeRef.current?.value || '';
-              if (codeRef.current) codeRef.current.value = '';
-              if (!code.trim() || expired) return;
+              if (code.length !== CODE_LENGTH || expired || busy) return;
+              setCode('');
               void run(async (signal) => {
                 const result = await client.confirmIdentityVerification(
                   widgetKey,
@@ -378,29 +382,48 @@ export function IdentityVerification({
             }}
           >
             <label htmlFor={`${id}-code`}>{copy.identityCode}</label>
-            <input
-              ref={codeRef}
-              id={`${id}-code`}
-              name='verification-code'
-              className='akilio-identity-code'
-              aria-describedby={`${id}-code-hint${error ? ` ${id}-error` : ''}`}
-              aria-invalid={Boolean(error)}
-              autoCapitalize='none'
-              spellCheck={false}
-              type='text'
-              inputMode='numeric'
-              autoComplete='one-time-code'
-              maxLength={128}
-              required
-              disabled={busy || expired}
-            />
+            <div className='akilio-identity-otp' dir='ltr'>
+              <div className='akilio-identity-otp-slots' aria-hidden='true'>
+                {Array.from({ length: CODE_LENGTH }, (_, index) => (
+                  <span
+                    key={index}
+                    className='akilio-identity-otp-slot'
+                    data-cursor={index === Math.min(code.length, CODE_LENGTH - 1)}
+                  >
+                    {code[index]}
+                  </span>
+                ))}
+              </div>
+              <input
+                ref={codeRef}
+                id={`${id}-code`}
+                name='verification-code'
+                className='akilio-identity-code'
+                aria-describedby={`${id}-code-hint${error ? ` ${id}-error` : ''}`}
+                aria-invalid={Boolean(error)}
+                autoCapitalize='none'
+                spellCheck={false}
+                type='text'
+                inputMode='numeric'
+                autoComplete='one-time-code'
+                value={code}
+                onChange={(event) =>
+                  setCode(
+                    event.currentTarget.value.replace(/[^0-9]/g, '').slice(0, CODE_LENGTH)
+                  )
+                }
+                pattern={`[0-9]{${CODE_LENGTH}}`}
+                required
+                disabled={busy || expired}
+              />
+            </div>
             <p id={`${id}-code-hint`} className='akilio-identity-hint'>
               {phone ? copy.identityPhoneCodeHint : copy.identityCodeHint}
             </p>
             <button
               className='akilio-identity-primary'
               type='submit'
-              disabled={busy || expired}
+              disabled={busy || expired || code.length !== CODE_LENGTH}
             >
               {busy && (
                 <span className='akilio-identity-spinner' aria-hidden='true' />
@@ -439,6 +462,7 @@ export function IdentityVerification({
               disabled={busy}
               onClick={() => {
                 setChallenge(null);
+                setCode('');
                 setError('');
               }}
             >

@@ -109,6 +109,25 @@ describe('identity verification card', () => {
     expect(screen.getByRole('status').textContent).toContain('Email verified');
     expect(onVerified).toHaveBeenCalledTimes(1);
   });
+  it('shows six OTP slots and only enables verification for a complete numeric code', async () => {
+    const { client, onVerified } = setup();
+    await sendEmail();
+    const input = screen.getByLabelText('Verification code') as HTMLInputElement;
+    const verify = screen.getByRole('button', { name: 'Verify' }) as HTMLButtonElement;
+    const slots = input.parentElement?.querySelectorAll('.akilio-identity-otp-slot');
+    expect(slots).toHaveLength(6);
+    expect(input.autocomplete).toBe('one-time-code');
+    fireEvent.change(input, { target: { value: '00x1' } });
+    expect(input.value).toBe('001');
+    expect(verify.disabled).toBe(true);
+    fireEvent.click(verify);
+    expect(client.confirmIdentityVerification).not.toHaveBeenCalled();
+
+    client.getIdentitySession.mockResolvedValue(session());
+    await confirm('001-234');
+    expect(client.confirmIdentityVerification.mock.calls[0][4]).toBe('001234');
+    expect(onVerified).toHaveBeenCalledOnce();
+  });
   it('rejects a confirmation without a valid authoritative session', async () => {
     const { client, onVerified } = setup();
     await sendEmail();

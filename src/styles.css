@@ -4180,9 +4180,35 @@
   box-shadow: 0 0 0 3px
     color-mix(in srgb, var(--akilio-primary) 15%, transparent);
 }
-.akilio-identity-card input.akilio-identity-code {
+.akilio-identity-otp {
+  position: relative;
+}
+.akilio-identity-otp-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(3px, 1.5vw, 8px);
+}
+.akilio-identity-otp-slot {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  font-size: 20px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.18em;
+}
+.akilio-identity-otp:focus-within .akilio-identity-otp-slot[data-cursor='true'] {
+  border-color: var(--akilio-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--akilio-primary) 25%, transparent);
+}
+.akilio-identity-card input.akilio-identity-code {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: text;
 }
 .akilio-identity-card button {
   cursor: pointer;
