@@ -600,6 +600,25 @@ describe('Akilio public API', () => {
     expect(lifecycle).toEqual(names);
   });
 
+  it('preserves identity across chat reset and clears it on an explicit forget', async () => {
+    const { fetchMock } = installFetch();
+    await mountWidget({ streaming: false });
+    const api = window.AkilioWidget!;
+    await act(() => api.ask('First chat'));
+    await act(() => api.reset());
+    await act(() => api.ask('Second chat'));
+    await act(() => api.forgetIdentity());
+    await act(() => api.ask('Third chat'));
+
+    const requests = fetchMock.mock.calls
+      .filter(([url]) => String(url).endsWith('/chat/'))
+      .map(([, options]) => JSON.parse(String(options?.body)));
+    expect(requests[1].conversation_id).toBeUndefined();
+    expect(requests[1].identity_conversation_id).toBe('sync-1');
+    expect(requests[2].conversation_id).toBeUndefined();
+    expect(requests[2].identity_conversation_id).toBeUndefined();
+  });
+
   it('plays the opt-in notification chime after the final response', async () => {
     const oscillatorStart = vi.fn();
     class MockAudioContext {

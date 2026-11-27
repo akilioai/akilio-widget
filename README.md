@@ -204,7 +204,7 @@ const response = await window.AkilioWidget.submit();
 ```
 
 Available methods are `open`, `close`, `setDraft`, `typeDraft`, `clearDraft`,
-`cancelTyping`, `submit`, `ask`, `reset`, and `getState`. Rejected operations
+`cancelTyping`, `submit`, `ask`, `reset`, `forgetIdentity`, and `getState`. Rejected operations
 include a stable `code` such as `EMPTY_DRAFT`, `BUSY`, `TYPING_CANCELLED`, or
 `STREAM_FAILED`. `getState()` returns only safe UI and conversation state and
 never exposes authentication data.
@@ -855,6 +855,10 @@ Version 2 requires an installation key. Update older embeds to use the installat
 Create installations in Portal → Widget. Each has its own public key, assigned Agent, appearance and allowed domains. Use `widgetKey` with the React component or `data-widget-key` on the script tag. Keys identify installations; the workspace remains the tenant boundary. New conversations use the assigned Agent, while existing conversations retain their original Agent.
 
 Managed installations: omit host text/theme and presentation props to follow published Agent text and widget appearance. Public configuration supplies layout, launcher, tour, sound and contextual-prompt options; explicit host props still take precedence. Existing embeds with inline overrides must remove those overrides or replace their snippet once to follow portal publications.
+
+### Clearing chat history
+
+**Clear chat history** (or `reset()`) starts a new conversation and carries over current verification for the same widget visitor until its original expiry. **Forget my identity** (or `forgetIdentity()`) also clears the browser’s anonymous widget credentials and leaves the new conversation unverified. Host-managed sign-in must be cleared by the host application.
 
 ## Native handover transport
 

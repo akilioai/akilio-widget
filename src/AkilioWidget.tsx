@@ -609,6 +609,10 @@ function AkilioWidgetContent({
           ''
         : undefined,
   });
+  const [identityConversationId, setIdentityConversationId] = useLocalString({
+    enabled: enableLocalHistory,
+    key: `akilio:${widgetKey}:identity-conversation:v1`,
+  });
   const nativeProtocol = projectConfig?.native_handover?.protocol_version === 1;
   const native = useNativeHandover({
     client,
@@ -1290,17 +1294,28 @@ function AkilioWidgetContent({
     widgetSubject,
   ]);
 
-  const clearHistory = useCallback(() => {
-    void analytics.forget(publicStateRef.current.conversationId || undefined);
+  const clearHistory = useCallback((forgetIdentity = false) => {
+    if (publicStateRef.current.busy) return;
+    const previous = publicStateRef.current.conversationId;
+    void analytics.forget(previous || undefined);
+    if (forgetIdentity) {
+      client.forgetAnonymousIdentity(widgetKey);
+      setIdentityConversationId('');
+    } else if (previous) {
+      setIdentityConversationId(previous);
+    }
+    publicStateRef.current.conversationId = null;
     setIdentityRequirement(null);
     identityResumeRef.current = null;
     setMessages([]);
     setConversationId('');
     setContextId('');
     setStoredEntryContext('');
+    setStreamingMessage(null);
+    chatPanelRef.current?.clearDraft();
     feedbackRequestsRef.current.clear();
     setFeedbackPending({});
-  }, [analytics, setContextId, setConversationId, setMessages]);
+  }, [analytics, client, widgetKey, setIdentityConversationId, setContextId, setConversationId, setStoredEntryContext, setMessages]);
   const submit = useCallback(
     async (
       trimmed: string,
@@ -1390,6 +1405,7 @@ function AkilioWidgetContent({
         const request: AkilioChatRequest = {
           workspace_key: widgetKey,
           conversation_id: conversationId || undefined,
+          identity_conversation_id: !conversationId && identityConversationId ? identityConversationId : undefined,
           context_id: contextId || undefined,
           capability_confirmation_id: capabilityConfirmationId,
           clarification_response: clarificationResponse,
@@ -1490,6 +1506,7 @@ function AkilioWidgetContent({
         analytics.facts(response.analytics_facts, response.conversation_id);
         publicStateRef.current.conversationId = response.conversation_id;
         setConversationId(response.conversation_id);
+        if (identityConversationId) setIdentityConversationId('');
         setContextId(response.context_id || '');
         if (
           response.identity_verification_required?.methods.some((method) =>
@@ -1621,6 +1638,8 @@ function AkilioWidgetContent({
       consentNoticeVersion,
       conversationId,
       contextId,
+      identityConversationId,
+      setIdentityConversationId,
       copy.requestFailed,
       copy.rateLimited,
       effectiveRequireConsent,
@@ -1805,10 +1824,6 @@ function AkilioWidgetContent({
           if (publicStateRef.current.busy)
             throw publicApiError('BUSY', 'An answer is already in progress');
           clearHistory();
-          client.forgetAnonymousIdentity(widgetKey);
-          publicStateRef.current.conversationId = null;
-          requirePanel().clearDraft();
-          setStreamingMessage(null);
           dispatchAkilioEvent('reset');
         } catch (error) {
           if (error instanceof AkilioPublicApiError) throw error;
@@ -1817,6 +1832,13 @@ function AkilioWidgetContent({
             'The conversation could not be reset'
           );
         }
+      },
+      forgetIdentity: async () => {
+        if (publicStateRef.current.busy)
+          throw publicApiError('BUSY', 'An answer is already in progress');
+        cancelTyping();
+        clearHistory(true);
+        dispatchAkilioEvent('reset');
       },
       setAnalyticsConsent: (consent: AkilioAnalyticsConsent) =>
         analytics.setConsent(consent),
@@ -1836,7 +1858,7 @@ function AkilioWidgetContent({
       cancelTyping();
       if (window.AkilioWidget === api) delete window.AkilioWidget;
     };
-  }, [analytics, cancelTyping, clearHistory, client, widgetKey, setOpen]);
+  }, [analytics, cancelTyping, clearHistory, setOpen]);
 
   const handleProductClick = useCallback(
     async (
@@ -2572,8 +2594,7 @@ function AkilioWidgetContent({
                   onNew={
                     !effectiveAuth.accessToken && !effectiveAuth.getAccessToken
                       ? () => {
-                          client.forgetAnonymousIdentity(widgetKey);
-                          clearHistory();
+                          clearHistory(true);
                         }
                       : undefined
                   }
@@ -2645,7 +2666,10 @@ function AkilioWidgetContent({
             onConsentDecision={setConsentDecision}
             onClose={() => setOpen(false)}
             onToggleColorMode={toggleColorMode}
-            onClear={clearHistory}
+            onClear={() => clearHistory()}
+            onForgetIdentity={
+              conversationId || identityConversationId ? () => clearHistory(true) : undefined
+            }
             onSubmit={submit}
             onVoiceSubmit={
               native.isHuman ||

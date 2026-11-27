@@ -11,7 +11,7 @@ import { BrandLogo } from './BrandLogo';
 import { CartPanel } from './CartPanel';
 import Composer, { ComposerHandle } from './Composer';
 import EmptyState from './EmptyState';
-import { CartIcon, CloseIcon, MoonIcon, SunIcon, TrashIcon } from './Icons';
+import { CartIcon, CloseIcon, MoonIcon, SunIcon, TrashIcon, UserIcon } from './Icons';
 import { MessageBubble } from './MessageBubble';
 import MessageList from './MessageList';
 import StreamActivity from './StreamActivity';
@@ -195,11 +195,23 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 <button
                   type='button'
                   onClick={onClear}
+                  disabled={loading}
                   title={copy.clearHistory}
                   aria-label={copy.clearHistory}
                 >
                   <TrashIcon />
                 </button>
+                {props.onForgetIdentity && (
+                  <button
+                    type='button'
+                    onClick={props.onForgetIdentity}
+                    disabled={loading}
+                    title={copy.forgetIdentity}
+                    aria-label={copy.forgetIdentity}
+                  >
+                    <UserIcon aria-hidden='true' />
+                  </button>
+                )}
                 {!inline && (
                   <button
                     type='button'

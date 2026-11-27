@@ -198,6 +198,7 @@ export class AkilioClient {
   private voiceRequestIds = new WeakMap<Blob, string>();
   private widgetTokenPromise: Promise<CachedWidgetToken> | null = null;
   private widgetTokenPromiseKey: string | null = null;
+  private anonymousIdentityGeneration = 0;
   private mode: AkilioMode;
   private locale: string;
   private integration?: IntegrationType;
@@ -241,6 +242,7 @@ export class AkilioClient {
   }
 
   private clearAnonymousIdentity(widgetKey: string): void {
+    this.anonymousIdentityGeneration++;
     this.clearWidgetToken();
     this.widgetTokenPromise = null;
     this.widgetTokenPromiseKey = null;
@@ -254,6 +256,7 @@ export class AkilioClient {
   private async issueWidgetToken(
     widgetKey: string
   ): Promise<CachedWidgetToken> {
+    const generation = this.anonymousIdentityGeneration;
     const continuationKey = continuationStorageKey(this.apiBaseUrl, widgetKey);
     const storedContinuation = readContinuation(continuationKey);
     const continuation =
@@ -269,6 +272,9 @@ export class AkilioClient {
         ),
       }
     );
+    if (generation !== this.anonymousIdentityGeneration) {
+      throw new Error('Widget identity was reset before the token was issued');
+    }
     if (!response.continuation_token) {
       throw new Error('Anonymous session continuation credential is missing');
     }
@@ -311,14 +317,15 @@ export class AkilioClient {
     const requestKey = widgetKey;
     if (!this.widgetTokenPromise || this.widgetTokenPromiseKey !== requestKey) {
       this.widgetTokenPromiseKey = requestKey;
-      this.widgetTokenPromise = this.issueWidgetToken(widgetKey).finally(
+      const pending = this.issueWidgetToken(widgetKey).finally(
         () => {
-          if (this.widgetTokenPromiseKey === requestKey) {
+          if (this.widgetTokenPromise === pending) {
             this.widgetTokenPromise = null;
             this.widgetTokenPromiseKey = null;
           }
         }
       );
+      this.widgetTokenPromise = pending;
     }
     return this.widgetTokenPromise;
   }

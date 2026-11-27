@@ -654,6 +654,7 @@ export interface AkilioChatRequest {
   voice_transcription_id?: string;
   workspace_key: string;
   conversation_id?: string;
+  identity_conversation_id?: string;
   context_id?: string;
   reset_context?: boolean;
   capability_confirmation_id?: string;
@@ -867,6 +868,7 @@ export interface AkilioPublicApi {
     entryContext: AkilioEntryContext
   ): Promise<AkilioChatResponse>;
   reset(): Promise<void>;
+  forgetIdentity(): Promise<void>;
   getState(): AkilioPublicState;
   setAnalyticsConsent(consent: AkilioAnalyticsConsent): void;
   getAnalyticsDiagnostics(): AkilioAnalyticsDiagnostic[];
@@ -1010,6 +1012,7 @@ export interface AkilioCopyOverrides {
   sources?: string;
   confidence?: string;
   clearHistory?: string;
+  forgetIdentity?: string;
   close?: string;
   online?: string;
   feedbackQuestion?: string;
@@ -1314,6 +1317,7 @@ export interface ChatPanelProps {
   onClose: () => void;
   onToggleColorMode: () => void;
   onClear: () => void;
+  onForgetIdentity?: () => void;
   onSubmit: (query: string) => Promise<AkilioChatResponse>;
   onVoiceSubmit?: (audio: Blob, signal: AbortSignal) => Promise<void>;
   onDraftChange?: (draft: string, manual: boolean) => void;
