@@ -69,7 +69,7 @@ it('resolves branding precedence and treats empty prompts and welcome text as in
 it('parses standalone branding attributes and ignores invalid prompt JSON', () => {
   const script = document.createElement('script');
   Object.assign(script.dataset, {
-    projectKey: 'key',
+    widgetKey: 'key',
     agentName: 'Alex',
     welcomeMessage: 'Welcome!',
     starterPrompts: '[]',

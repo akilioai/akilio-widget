@@ -129,7 +129,7 @@ it('does not silently reset a negotiated native conversation', async () => {
   const reset = vi.fn();
   await expect(
     recoverMissingConversation(
-      { project_key: 'widget', conversation_id: 'native', message: 'Hello' },
+      { workspace_key: 'widget', conversation_id: 'native', message: 'Hello' },
       send,
       reset,
       false

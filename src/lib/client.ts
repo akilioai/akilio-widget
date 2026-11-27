@@ -45,7 +45,7 @@ interface CachedWidgetToken {
   token: string;
   tokenType: string;
   expiresAt: number;
-  projectKey: string;
+  widgetKey: string;
 }
 
 export class AkilioHttpError extends Error {
@@ -157,9 +157,9 @@ async function parseJsonResponse<T>(response: Response): Promise<T> {
 
 function continuationStorageKey(
   apiBaseUrl: string,
-  projectKey: string
+  widgetKey: string
 ): string {
-  const scope = `${apiBaseUrl.replace(/\/$/, '')}|${projectKey}`;
+  const scope = `${apiBaseUrl.replace(/\/$/, '')}|${widgetKey}`;
   let hash = 2166136261;
   for (let index = 0; index < scope.length; index += 1) {
     hash ^= scope.charCodeAt(index);
@@ -225,13 +225,13 @@ export class AkilioClient {
     return token || null;
   }
 
-  private tokenIsUsable(token: CachedWidgetToken, projectKey: string): boolean {
+  private tokenIsUsable(token: CachedWidgetToken, widgetKey: string): boolean {
     const leewaySeconds = Math.max(
       0,
       this.auth?.tokenRefreshLeewaySeconds ?? 30
     );
     return (
-      token.projectKey === projectKey &&
+      token.widgetKey === widgetKey &&
       token.expiresAt > Date.now() + leewaySeconds * 1000
     );
   }
@@ -240,26 +240,26 @@ export class AkilioClient {
     this.widgetToken = null;
   }
 
-  private clearAnonymousIdentity(projectKey: string): void {
+  private clearAnonymousIdentity(widgetKey: string): void {
     this.clearWidgetToken();
     this.widgetTokenPromise = null;
     this.widgetTokenPromiseKey = null;
-    this.continuations.delete(projectKey);
+    this.continuations.delete(widgetKey);
     writeContinuation(
-      continuationStorageKey(this.apiBaseUrl, projectKey),
+      continuationStorageKey(this.apiBaseUrl, widgetKey),
       null
     );
   }
 
   private async issueWidgetToken(
-    projectKey: string
+    widgetKey: string
   ): Promise<CachedWidgetToken> {
-    const continuationKey = continuationStorageKey(this.apiBaseUrl, projectKey);
+    const continuationKey = continuationStorageKey(this.apiBaseUrl, widgetKey);
     const storedContinuation = readContinuation(continuationKey);
     const continuation =
-      this.continuations.get(projectKey) || storedContinuation;
+      this.continuations.get(widgetKey) || storedContinuation;
     const response = await this.publicRequest<AkilioWidgetTokenResponse>(
-      `/workspaces/${encodeURIComponent(projectKey)}/widget-token/`,
+      `/workspaces/${encodeURIComponent(widgetKey)}/widget-token/`,
       {
         method: 'POST',
         body: JSON.stringify(
@@ -272,7 +272,7 @@ export class AkilioClient {
     if (!response.continuation_token) {
       throw new Error('Anonymous session continuation credential is missing');
     }
-    this.continuations.set(projectKey, response.continuation_token);
+    this.continuations.set(widgetKey, response.continuation_token);
     // Do not overwrite a different identity installed by another active client.
     // The backend's signed continuation credentials remain valid after renewal.
     const latestStored = readContinuation(continuationKey);
@@ -284,7 +284,7 @@ export class AkilioClient {
       token: response.token,
       tokenType: response.token_type || 'Bearer',
       expiresAt: Date.now() + expiresIn * 1000,
-      projectKey,
+      widgetKey,
     };
     this.widgetToken = token;
     this.auth?.onWidgetToken?.({
@@ -296,22 +296,22 @@ export class AkilioClient {
   }
 
   private async ensureWidgetToken(
-    projectKey: string,
+    widgetKey: string,
     forceRefresh = false
   ): Promise<CachedWidgetToken> {
     if (
       !forceRefresh &&
       this.widgetToken &&
-      this.tokenIsUsable(this.widgetToken, projectKey)
+      this.tokenIsUsable(this.widgetToken, widgetKey)
     ) {
       return this.widgetToken;
     }
 
     if (forceRefresh) this.clearWidgetToken();
-    const requestKey = projectKey;
+    const requestKey = widgetKey;
     if (!this.widgetTokenPromise || this.widgetTokenPromiseKey !== requestKey) {
       this.widgetTokenPromiseKey = requestKey;
-      this.widgetTokenPromise = this.issueWidgetToken(projectKey).finally(
+      this.widgetTokenPromise = this.issueWidgetToken(widgetKey).finally(
         () => {
           if (this.widgetTokenPromiseKey === requestKey) {
             this.widgetTokenPromise = null;
@@ -361,7 +361,7 @@ export class AkilioClient {
   }
 
   private async authenticatedRequest<T>(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     path: string,
     init: RequestInit = {}
@@ -386,7 +386,7 @@ export class AkilioClient {
       throw new Error('No widget authentication token is available');
     }
 
-    let widgetToken = await this.ensureWidgetToken(projectKey);
+    let widgetToken = await this.ensureWidgetToken(widgetKey);
     headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
 
     try {
@@ -394,14 +394,14 @@ export class AkilioClient {
     } catch (error) {
       if (!(error instanceof AkilioHttpError) || error.status !== 401)
         throw error;
-      widgetToken = await this.ensureWidgetToken(projectKey, true);
+      widgetToken = await this.ensureWidgetToken(widgetKey, true);
       headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
       return this.execute<T>(path, init, headers);
     }
   }
 
   private async authenticatedResponse(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     path: string,
     init: RequestInit = {}
@@ -415,7 +415,7 @@ export class AkilioClient {
       if (this.auth?.autoIssueWidgetToken === false) {
         throw new Error('No widget authentication token is available');
       }
-      const widgetToken = await this.ensureWidgetToken(projectKey);
+      const widgetToken = await this.ensureWidgetToken(widgetKey);
       headers.Authorization = `${widgetToken.tokenType} ${widgetToken.token}`;
     }
 
@@ -428,7 +428,7 @@ export class AkilioClient {
     let response = await request();
     if (response.status === 401 && !hostToken) {
       await response.body?.cancel().catch(() => undefined);
-      const refreshed = await this.ensureWidgetToken(projectKey, true);
+      const refreshed = await this.ensureWidgetToken(widgetKey, true);
       headers.Authorization = `${refreshed.tokenType} ${refreshed.token}`;
       response = await request();
     }
@@ -437,13 +437,13 @@ export class AkilioClient {
   }
 
   requestNativeHandover(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string,
     idempotencyKey: string,
     contact?: NativeHandoverContact
   ): Promise<NativeHandoverState> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       undefined,
       `/chat/conversations/${encodeURIComponent(conversationId)}/handover/`,
       {
@@ -504,14 +504,14 @@ export class AkilioClient {
   }
 
   withdrawNativeHandover(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string,
     episodeId: string,
     expectedRevision: number,
     idempotencyKey: string
   ): Promise<NativeHandoverState> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       undefined,
       `/chat/conversations/${encodeURIComponent(conversationId)}/handover/withdraw/`,
       {
@@ -526,7 +526,7 @@ export class AkilioClient {
   }
 
   sendNativeCustomerMessage(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string,
     content: string,
     idempotencyKey: string,
@@ -541,7 +541,7 @@ export class AkilioClient {
         response_type: 'human_handover';
       }
   > {
-    return this.authenticatedRequest(projectKey, undefined, '/chat/', {
+    return this.authenticatedRequest(widgetKey, undefined, '/chat/', {
       method: 'POST',
       headers: { 'Idempotency-Key': idempotencyKey },
       body: JSON.stringify({
@@ -553,13 +553,13 @@ export class AkilioClient {
   }
 
   async rotateNativeSession(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string,
     idempotencyKey: string
   ): Promise<AkilioWidgetTokenResponse> {
-    const oldContinuation = this.continuations.get(projectKey);
+    const oldContinuation = this.continuations.get(widgetKey);
     const response = await this.authenticatedRequest<AkilioWidgetTokenResponse>(
-      projectKey,
+      widgetKey,
       undefined,
       `/chat/conversations/${encodeURIComponent(conversationId)}/session/rotate/`,
       {
@@ -571,14 +571,14 @@ export class AkilioClient {
     const expiresAt =
       Date.now() + Math.max(1, Number(response.expires_in) || 1) * 1000;
     this.widgetToken = {
-      projectKey,
+      widgetKey,
       token: response.token,
       tokenType: response.token_type || 'Bearer',
       expiresAt,
     };
     if (response.continuation_token) {
-      this.continuations.set(projectKey, response.continuation_token);
-      const storageKey = continuationStorageKey(this.apiBaseUrl, projectKey);
+      this.continuations.set(widgetKey, response.continuation_token);
+      const storageKey = continuationStorageKey(this.apiBaseUrl, widgetKey);
       const stored = readContinuation(storageKey);
       if (!stored || stored === oldContinuation)
         writeContinuation(storageKey, response.continuation_token);
@@ -592,11 +592,11 @@ export class AkilioClient {
   }
 
   revokeNativeSession(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string
   ): Promise<void> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       undefined,
       `/chat/conversations/${encodeURIComponent(conversationId)}/session/`,
       { method: 'DELETE' }
@@ -604,7 +604,7 @@ export class AkilioClient {
   }
 
   getNativeHistory(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string,
     options: { cursor?: string; limit?: number; signal?: AbortSignal } = {}
   ): Promise<NativeHistoryPage> {
@@ -613,7 +613,7 @@ export class AkilioClient {
     if (options.limit) query.set('limit', String(options.limit));
     const suffix = query.size ? `?${query}` : '';
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       undefined,
       `/chat/conversations/${encodeURIComponent(conversationId)}/messages/${suffix}`,
       { signal: options.signal }
@@ -621,17 +621,17 @@ export class AkilioClient {
   }
 
   watchNativeConversation(
-    projectKey: string,
+    widgetKey: string,
     conversationId: string,
     options: NativeSubscriptionOptions
   ) {
     return subscribeNativeConversation(
       {
         history: (cursor, signal) =>
-          this.getNativeHistory(projectKey, conversationId, { cursor, signal }),
+          this.getNativeHistory(widgetKey, conversationId, { cursor, signal }),
         events: (cursor, signal) =>
           this.authenticatedResponse(
-            projectKey,
+            widgetKey,
             undefined,
             `/chat/conversations/${encodeURIComponent(conversationId)}/events/`,
             { signal, headers: { 'Last-Event-ID': cursor } }
@@ -641,19 +641,19 @@ export class AkilioClient {
     );
   }
 
-  getProjectConfig(projectKey: string): Promise<AkilioProjectConfig> {
+  getProjectConfig(widgetKey: string): Promise<AkilioProjectConfig> {
     const integration = this.integration || detectIntegration();
     const request = this.hasHostManagedToken()
       ? (path: string, init: RequestInit) =>
           this.authenticatedRequest<AkilioProjectConfig>(
-            projectKey,
+            widgetKey,
             undefined,
             path,
             init
           )
       : (path: string, init: RequestInit) =>
           this.publicRequest<AkilioProjectConfig>(path, init);
-    return request(`/workspaces/${encodeURIComponent(projectKey)}/config/`, {
+    return request(`/workspaces/${encodeURIComponent(widgetKey)}/config/`, {
       method: 'POST',
       body: JSON.stringify({
         widget: {
@@ -672,34 +672,34 @@ export class AkilioClient {
     });
   }
 
-  async prepareWidgetToken(projectKey: string): Promise<void> {
+  async prepareWidgetToken(widgetKey: string): Promise<void> {
     if (this.hasHostManagedToken() || this.auth?.autoIssueWidgetToken === false)
       return;
-    await this.ensureWidgetToken(projectKey);
+    await this.ensureWidgetToken(widgetKey);
   }
 
-  forgetAnonymousIdentity(projectKey: string): void {
-    this.clearAnonymousIdentity(projectKey);
+  forgetAnonymousIdentity(widgetKey: string): void {
+    this.clearAnonymousIdentity(widgetKey);
   }
 
   async getCapabilities(
-    projectKey: string,
+    widgetKey: string,
     subject?: string
   ): Promise<AkilioCapability[]> {
     const payload = await this.authenticatedRequest<
       AkilioCapability[] | { results?: AkilioCapability[] }
-    >(projectKey, subject, '/capabilities/', {
+    >(widgetKey, subject, '/capabilities/', {
       method: 'GET',
     });
     return Array.isArray(payload) ? payload : payload.results || [];
   }
 
   getCurrentCart(
-    projectKey: string,
+    widgetKey: string,
     subject?: string
   ): Promise<AkilioCurrentCartResponse> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       '/commerce/cart/current/',
       { method: 'GET' }
@@ -707,14 +707,14 @@ export class AkilioClient {
   }
 
   createCapabilityConfirmation(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     capabilityId: string,
     payload: Record<string, unknown>,
     entryContext?: AkilioEntryContext | null
   ): Promise<AkilioCapabilityConfirmation> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       '/capabilities/confirmations/',
       {
@@ -729,12 +729,12 @@ export class AkilioClient {
   }
 
   confirmCapability(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     confirmationId: string
   ): Promise<AkilioCapabilityConfirmation> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       `/capabilities/confirmations/${encodeURIComponent(confirmationId)}/confirm/`,
       { method: 'POST', body: JSON.stringify({}) }
@@ -742,7 +742,7 @@ export class AkilioClient {
   }
 
   executeCustomerServiceTool(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     toolId: string,
     payload: Record<string, unknown>,
@@ -752,7 +752,7 @@ export class AkilioClient {
     }
   ): Promise<AkilioCustomerServiceToolResponse> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       `/capabilities/customer-service/${encodeURIComponent(toolId)}/`,
       {
@@ -767,12 +767,12 @@ export class AkilioClient {
   }
 
   sendWidgetEvent(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     event: AkilioWidgetAnalyticsEvent
   ): Promise<void> {
     return this.authenticatedRequest<void>(
-      projectKey,
+      widgetKey,
       subject,
       '/widget/events/',
       { method: 'POST', body: JSON.stringify(event) }
@@ -780,7 +780,7 @@ export class AkilioClient {
   }
 
   async transcribeVoice(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     audio: Blob,
     signal?: AbortSignal
@@ -799,14 +799,14 @@ export class AkilioClient {
         ? 'ogg'
         : 'webm';
     body.append('audio', audio, 'voice.' + extension);
-    body.append('workspace_key', projectKey);
+    body.append('workspace_key', widgetKey);
     if (typeof globalThis.crypto?.randomUUID === 'function') {
       const requestId = this.voiceRequestIds.get(audio) || crypto.randomUUID();
       this.voiceRequestIds.set(audio, requestId);
       body.append('request_id', requestId);
     }
     let result = await this.authenticatedRequest<VoiceStatus>(
-      projectKey,
+      widgetKey,
       subject,
       '/chat/voice/',
       { method: 'POST', body, signal }
@@ -832,12 +832,12 @@ export class AkilioClient {
         signal?.addEventListener('abort', abort, { once: true });
       });
       result = await this.authenticatedRequest<VoiceStatus>(
-        projectKey,
+        widgetKey,
         subject,
         '/chat/voice/' +
           encodeURIComponent(result.id) +
           '/?workspace_key=' +
-          encodeURIComponent(projectKey),
+          encodeURIComponent(widgetKey),
         { signal }
       );
     }
@@ -845,7 +845,7 @@ export class AkilioClient {
   }
 
   requestIdentityVerification(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     conversationId: string,
     value: string,
@@ -854,7 +854,7 @@ export class AkilioClient {
     identifierType: 'email' | 'phone' = 'email'
   ): Promise<AkilioIdentityVerification> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       '/customer-identity/verifications/',
       {
@@ -862,7 +862,7 @@ export class AkilioClient {
         signal,
         cache: 'no-store',
         body: JSON.stringify({
-          workspace_key: projectKey,
+          workspace_key: widgetKey,
           conversation_id: conversationId,
           type: identifierType,
           value,
@@ -872,7 +872,7 @@ export class AkilioClient {
     );
   }
   confirmIdentityVerification(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     conversationId: string,
     verificationId: string,
@@ -884,7 +884,7 @@ export class AkilioClient {
     expires_at: string | null;
   }> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       `/customer-identity/verifications/${encodeURIComponent(verificationId)}/confirm/`,
       {
@@ -892,7 +892,7 @@ export class AkilioClient {
         signal,
         cache: 'no-store',
         body: JSON.stringify({
-          workspace_key: projectKey,
+          workspace_key: widgetKey,
           conversation_id: conversationId,
           code,
         }),
@@ -900,14 +900,14 @@ export class AkilioClient {
     );
   }
   resendIdentityVerification(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     conversationId: string,
     verificationId: string,
     signal?: AbortSignal
   ): Promise<AkilioIdentityVerification> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       `/customer-identity/verifications/${encodeURIComponent(verificationId)}/resend/`,
       {
@@ -915,39 +915,39 @@ export class AkilioClient {
         signal,
         cache: 'no-store',
         body: JSON.stringify({
-          workspace_key: projectKey,
+          workspace_key: widgetKey,
           conversation_id: conversationId,
         }),
       }
     );
   }
   getIdentitySession(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     conversationId: string,
     signal?: AbortSignal
   ): Promise<AkilioIdentitySession> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
-      `/customer-identity/session/?workspace_key=${encodeURIComponent(projectKey)}&conversation_id=${encodeURIComponent(conversationId)}`,
+      `/customer-identity/session/?workspace_key=${encodeURIComponent(widgetKey)}&conversation_id=${encodeURIComponent(conversationId)}`,
       { signal, cache: 'no-store' }
     );
   }
 
   sendMessage(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     request: AkilioChatRequest
   ): Promise<AkilioChatResponse> {
-    return this.authenticatedRequest(projectKey, subject, '/chat/', {
+    return this.authenticatedRequest(widgetKey, subject, '/chat/', {
       method: 'POST',
       body: JSON.stringify(request),
     });
   }
 
   async sendMessageStream(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     request: AkilioChatRequest,
     handlers: AkilioChatStreamHandlers = {},
@@ -956,7 +956,7 @@ export class AkilioClient {
     let response: Response;
     try {
       response = await this.authenticatedResponse(
-        projectKey,
+        widgetKey,
         subject,
         '/chat/stream/',
         { method: 'POST', body: JSON.stringify(request), signal }
@@ -966,7 +966,7 @@ export class AkilioClient {
         error instanceof AkilioHttpError &&
         [404, 405, 406, 415, 501].includes(error.status)
       ) {
-        return this.sendMessage(projectKey, subject, request);
+        return this.sendMessage(widgetKey, subject, request);
       }
       throw error;
     }
@@ -1042,26 +1042,26 @@ export class AkilioClient {
   }
 
   getConversation(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     conversationId: string
   ): Promise<AkilioConversationResponse> {
-    const searchParams = new URLSearchParams({ project_key: projectKey });
+    const searchParams = new URLSearchParams({ workspace_key: widgetKey });
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       `/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`
     );
   }
 
   deleteConversation(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     conversationId: string
   ): Promise<void> {
-    const searchParams = new URLSearchParams({ project_key: projectKey });
+    const searchParams = new URLSearchParams({ workspace_key: widgetKey });
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       `/conversations/${encodeURIComponent(conversationId)}/?${searchParams}`,
       { method: 'DELETE' }
@@ -1069,18 +1069,18 @@ export class AkilioClient {
   }
 
   sendCommerceEvent(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     event: AkilioCommerceEvent
   ): Promise<void> {
-    return this.authenticatedRequest(projectKey, subject, '/commerce/events/', {
+    return this.authenticatedRequest(widgetKey, subject, '/commerce/events/', {
       method: 'POST',
       body: JSON.stringify(event),
     });
   }
 
   sendFeedback(params: {
-    projectKey: string;
+    widgetKey: string;
     subject?: string;
     messageId: string;
     rating: AkilioFeedbackRating;
@@ -1088,13 +1088,13 @@ export class AkilioClient {
     metadata?: Record<string, unknown>;
   }): Promise<{ ok: boolean; feedback_id: string }> {
     return this.authenticatedRequest(
-      params.projectKey,
+      params.widgetKey,
       params.subject,
       `/messages/${encodeURIComponent(params.messageId)}/feedback/`,
       {
         method: 'POST',
         body: JSON.stringify({
-          project_key: params.projectKey,
+          workspace_key: params.widgetKey,
           rating: params.rating,
           comment: params.comment || '',
           metadata: params.metadata || {},
@@ -1104,29 +1104,29 @@ export class AkilioClient {
   }
 
   sendContactRequest(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     request: AkilioContactRequest
   ): Promise<AkilioContactRequestResponse> {
     return this.authenticatedRequest(
-      projectKey,
+      widgetKey,
       subject,
       '/chat/contact-requests/',
       {
         method: 'POST',
-        body: JSON.stringify({ workspace_key: projectKey, ...request }),
+        body: JSON.stringify({ workspace_key: widgetKey, ...request }),
       }
     );
   }
 
   sendHumanHandoff(
-    projectKey: string,
+    widgetKey: string,
     subject: string | undefined,
     request: AkilioContactRequest
   ): Promise<AkilioContactRequestResponse> {
-    return this.authenticatedRequest(projectKey, subject, '/chat/handoffs/', {
+    return this.authenticatedRequest(widgetKey, subject, '/chat/handoffs/', {
       method: 'POST',
-      body: JSON.stringify({ workspace_key: projectKey, ...request }),
+      body: JSON.stringify({ workspace_key: widgetKey, ...request }),
     });
   }
 }

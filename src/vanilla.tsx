@@ -115,19 +115,19 @@ export function parseScriptOptions(
   const dataset = script.dataset;
   const apiBaseUrl =
     dataset.apiBaseUrl || dataset.apiUrl || 'https://api.akilio-ai.com';
-  const projectKey = dataset.widgetKey || dataset.projectKey;
+  const widgetKey = dataset.widgetKey;
 
   if (!apiBaseUrl) {
     throw new Error('Missing data-api-base-url on Akilio script tag');
   }
 
-  if (!projectKey) {
+  if (!widgetKey) {
     throw new Error('Missing data-widget-key on Akilio script tag');
   }
 
   return {
     apiBaseUrl,
-    projectKey,
+    widgetKey,
     locale: dataset.locale || document.documentElement.lang || undefined,
     mode: dataset.mode as AkilioMode | undefined,
     colorMode: dataset.colorMode as AkilioColorMode | undefined,

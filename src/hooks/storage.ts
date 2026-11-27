@@ -113,7 +113,7 @@ export function safeJsonParse<T>(raw: string | null, fallback: T): T {
 
 export function useLocalMessages(options: {
   enabled: boolean;
-  projectKey: string;
+  widgetKey: string;
   locale: string;
 }): [
   AkilioChatMessage[],
@@ -123,8 +123,8 @@ export function useLocalMessages(options: {
 ] {
   const storageKey = useMemo(
     () =>
-      `akilio:${options.projectKey}:${options.locale || 'default'}:messages:v1`,
-    [options.projectKey, options.locale]
+      `akilio:${options.widgetKey}:${options.locale || 'default'}:messages:v1`,
+    [options.widgetKey, options.locale]
   );
   const [messages, setMessages] = useState<AkilioChatMessage[]>([]);
   const [loaded, setLoaded] = useState<string | null>(null);

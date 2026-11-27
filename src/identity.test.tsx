@@ -49,7 +49,7 @@ function setup(
   const onCancel = vi.fn();
   const props = {
     client: client as unknown as AkilioClient,
-    projectKey: 'workspace',
+    widgetKey: 'workspace',
     subject: 'visitor',
     conversationId: 'conversation',
     copy: resolveCopy({ locale: 'en' }),
@@ -129,7 +129,7 @@ describe('identity verification card', () => {
     render(
       <IdentityVerification
         client={client as unknown as AkilioClient}
-        projectKey='workspace'
+        widgetKey='workspace'
         conversationId='conversation'
         copy={resolveCopy({})}
         onVerified={() => {}}

@@ -6,7 +6,7 @@ Use the existing AkilioClient and widget authentication configuration. The SDK r
 
 ```ts
 const subscription = client.watchNativeConversation(
-  projectKey,
+  widgetKey,
   conversationId,
   {
     onMessage: async (message) => {
@@ -25,7 +25,7 @@ subscription.done.catch(showConnectionError);
 subscription.close();
 ```
 
-Callbacks in this example are application-owned. Persist cursors only within the same project/widget/customer/conversation scope; provide the saved cursor option when resuming. Cursors advance after successful message/state handlers. Initial history is one recent window, not the entire conversation. Use getNativeHistory(projectKey, conversationId, { cursor: olderCursor }) for older pages. Merge records by ID; callbacks can receive a recovery snapshot containing records already displayed.
+Callbacks in this example are application-owned. Persist cursors only within the same project/widget/customer/conversation scope; provide the saved cursor option when resuming. Cursors advance after successful message/state handlers. Initial history is one recent window, not the entire conversation. Use getNativeHistory(widgetKey, conversationId, { cursor: olderCursor }) for older pages. Merge records by ID; callbacks can receive a recovery snapshot containing records already displayed.
 
 requestNativeHandover and withdrawNativeHandover require a stable UUID idempotency key for each user operation. Withdrawal also takes episodeId and expectedRevision from the latest state. sendNativeCustomerMessage accepts text plus a stable retry key and can return an accepted human-handling response or the ordinary assistant response.
 

@@ -36,7 +36,7 @@ function IdentityIcon({ checked = false }: { checked?: boolean }) {
 
 export function IdentityVerification({
   client,
-  projectKey,
+  widgetKey,
   subject,
   conversationId,
   copy,
@@ -46,7 +46,7 @@ export function IdentityVerification({
   onCancel,
 }: {
   client: AkilioClient;
-  projectKey: string;
+  widgetKey: string;
   subject?: string;
   conversationId: string;
   copy: AkilioResolvedCopy;
@@ -89,7 +89,7 @@ export function IdentityVerification({
     mounted.current = true;
     const abort = new AbortController();
     void client
-      .getIdentitySession(projectKey, subject, conversationId, abort.signal)
+      .getIdentitySession(widgetKey, subject, conversationId, abort.signal)
       .then((session) => {
         if (
           !abort.signal.aborted &&
@@ -117,7 +117,7 @@ export function IdentityVerification({
       controller.current?.abort();
       if (codeRef.current) codeRef.current.value = '';
     };
-  }, [client, projectKey, subject, conversationId]);
+  }, [client, widgetKey, subject, conversationId]);
   useEffect(() => {
     if (
       requirement?.methods.some((method) => ['email', 'phone'].includes(method))
@@ -337,7 +337,7 @@ export function IdentityVerification({
               if (!code.trim() || expired) return;
               void run(async (signal) => {
                 const result = await client.confirmIdentityVerification(
-                  projectKey,
+                  widgetKey,
                   subject,
                   conversationId,
                   challenge.verification_id,
@@ -351,7 +351,7 @@ export function IdentityVerification({
                   return;
                 }
                 const session = await client.getIdentitySession(
-                  projectKey,
+                  widgetKey,
                   subject,
                   conversationId,
                   signal
@@ -418,7 +418,7 @@ export function IdentityVerification({
                   async (signal) =>
                     acceptChallenge(
                       await client.resendIdentityVerification(
-                        projectKey,
+                        widgetKey,
                         subject,
                         conversationId,
                         challenge.verification_id,
@@ -456,7 +456,7 @@ export function IdentityVerification({
               async (signal) =>
                 acceptChallenge(
                   await client.requestIdentityVerification(
-                    projectKey,
+                    widgetKey,
                     subject,
                     conversationId,
                     email,

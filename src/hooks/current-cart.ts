@@ -5,13 +5,13 @@ import type { AkilioCart } from '../types';
 /** Keep provider checkout state current without overlapping requests or stale identities. */
 export function useCurrentCart({
   client,
-  projectKey,
+  widgetKey,
   subject,
   enabled,
   open,
 }: {
   client: Pick<AkilioClient, 'getCurrentCart'>;
-  projectKey: string;
+  widgetKey: string;
   subject?: string;
   enabled: boolean;
   open: boolean;
@@ -19,8 +19,8 @@ export function useCurrentCart({
   const [cart, setCart] = useState<AkilioCart | null>(null);
   const [loading, setLoading] = useState(false);
   const identity = useMemo(
-    () => ({ client, projectKey, subject, enabled }),
-    [client, projectKey, subject, enabled]
+    () => ({ client, widgetKey, subject, enabled }),
+    [client, widgetKey, subject, enabled]
   );
   const active = useRef<typeof identity | null>(identity);
   active.current = identity;
@@ -46,13 +46,13 @@ export function useCurrentCart({
     const promise = (async () => {
       try {
         const response = await identity.client.getCurrentCart(
-          identity.projectKey,
+          identity.widgetKey,
           identity.subject
         );
         if (active.current !== identity) return;
         setCart(response.cart || null);
         try {
-          const key = `akilio:${identity.projectKey}:provider-cart:v1`;
+          const key = `akilio:${identity.widgetKey}:provider-cart:v1`;
           if (response.cart?.provider_cart_id) {
             window.sessionStorage.setItem(key, response.cart.provider_cart_id);
           } else {

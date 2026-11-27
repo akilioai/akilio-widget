@@ -9,7 +9,7 @@ styles do not leak into the surrounding page.
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://app.akilio-ai.com'
-  projectKey='your-project-key'
+  widgetKey='your-widget-key'
   styleIsolation='shadow'
 />
 ```
@@ -29,12 +29,12 @@ citations, products, and suggestions).
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://app.akilio-ai.com'
-  projectKey='your-project-key'
+  widgetKey='your-widget-key'
   streaming
 />
 ```
 
-Use `streaming={false}` or `data-streaming="false"` to use `POST /api/v1/chat/`
+Use `streaming={false}` or `data-streaming="false"` to use `POST /public/api/v1/chat/`
 for compatibility with an older backend or proxy.
 
 ## Response notification sound
@@ -44,7 +44,7 @@ arrives, including while the browser tab is in the background:
 
 ```tsx
 <AkilioWidget
-  projectKey='your-project-key'
+  widgetKey='your-widget-key'
   enableResponseSound
   responseSoundVolume={0.22}
 />
@@ -92,7 +92,7 @@ placed at the bottom-left or displayed as a vertical tab in the middle of the
 right viewport edge:
 
 ```tsx
-<AkilioWidget projectKey='your-project-key' launcherPosition='right-middle' />
+<AkilioWidget widgetKey='your-widget-key' launcherPosition='right-middle' />
 ```
 
 Supported values are `bottom-right`, `bottom-left`, and `right-middle`. The
@@ -125,7 +125,7 @@ reader approaches the end of the document:
 
 ```tsx
 <AkilioWidget
-  projectKey='your-project-key'
+  widgetKey='your-widget-key'
   contextualPrompt={{
     enabled: true,
     trigger: 'near-page-end',
@@ -300,7 +300,7 @@ import '@hachther/akilio-widget/style.css';
 
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='ask_pk_xxx'
+  widgetKey='ask_widget_xxx'
   mode='floating'
   colorMode='system'
   auth={{
@@ -323,7 +323,7 @@ const [chatOpen, setChatOpen] = useState(false);
 <button onClick={() => setChatOpen(true)}>Ask Akilio</button>
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='ask_pk_xxx'
+  widgetKey='ask_widget_xxx'
   mode='floating'
   launcher='hidden'
   open={chatOpen}
@@ -336,7 +336,7 @@ Or supply a custom React launcher:
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='ask_pk_xxx'
+  widgetKey='ask_widget_xxx'
   mode='floating'
   launcher={({ open, toggleChat }) => (
     <button className='header-assistant' onClick={toggleChat}>
@@ -367,7 +367,7 @@ For production websites, use the stable loader URL:
   data-cfasync="false"
   src="https://cdn.example.com/widget/loader.js"
   data-api-base-url="https://api.akilio-ai.com"
-  data-project-key="ask_pk_xxx"
+  data-widget-key="ask_widget_xxx"
   data-mode="floating"
   data-color-mode="system"
   data-access-token="short-lived-widget-token"
@@ -391,7 +391,7 @@ For an inline widget:
     window.Akilio.mount({
       target: '#support-assistant',
       apiBaseUrl: 'https://api.akilio-ai.com',
-      projectKey: 'ask_pk_xxx',
+      widgetKey: 'ask_widget_xxx',
       mode: 'inline',
       colorMode: 'system',
       accessToken: 'short-lived-widget-token',
@@ -457,7 +457,7 @@ The standalone API can hide the launcher and control the chat imperatively:
 const widget = window.Akilio.mount({
   target: '#akilio-root',
   apiBaseUrl: 'https://api.akilio-ai.com',
-  projectKey: 'ask_pk_xxx',
+  widgetKey: 'ask_widget_xxx',
   mode: 'floating',
   launcher: 'hidden',
 });
@@ -473,10 +473,10 @@ Supported authentication attributes are `data-access-token`, `data-widget-token`
 ## Backend contract
 
 ```text
-GET  /api/v1/projects/{project_key}/config/
-POST /api/v1/chat/
-GET  /api/v1/conversations/{conversation_id}/?project_key=...
-POST /api/v1/messages/{message_id}/feedback/
+GET  /public/api/v1/workspaces/{widget_key}/config/
+POST /public/api/v1/chat/
+GET  /public/api/v1/conversations/{conversation_id}/?workspace_key=...
+POST /public/api/v1/messages/{message_id}/feedback/
 ```
 
 Every request uses the configured authentication headers. Chat requests also include consent metadata when available.
@@ -494,7 +494,7 @@ The widget displays an accessible light/dark toggle in its header by default. Th
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.example.com'
-  projectKey='project-key'
+  widgetKey='widget-key'
   colorMode='system'
   allowColorModeToggle
 />
@@ -517,7 +517,7 @@ No token configuration is required for a normal public widget:
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='your-public-project-key'
+  widgetKey='your-public-widget-key'
 />
 ```
 
@@ -526,7 +526,7 @@ Use a known subject when the host application has one:
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='your-public-project-key'
+  widgetKey='your-public-widget-key'
   externalUserId='customer-123'
 />
 ```
@@ -536,7 +536,7 @@ Host-managed tokens remain supported and take precedence over automatic issuance
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='your-public-project-key'
+  widgetKey='your-public-widget-key'
   auth={{ getAccessToken: refreshAndReturnToken }}
 />
 ```
@@ -546,7 +546,7 @@ Advanced token controls:
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.akilio-ai.com'
-  projectKey='your-public-project-key'
+  widgetKey='your-public-widget-key'
   auth={{
     autoIssueWidgetToken: true,
     tokenRefreshLeewaySeconds: 30,
@@ -570,7 +570,7 @@ export function AkilioAssistant() {
   return (
     <AkilioWidget
       apiBaseUrl={process.env.NEXT_PUBLIC_AKILIO_API_URL!}
-      projectKey={process.env.NEXT_PUBLIC_AKILIO_PROJECT_KEY!}
+      widgetKey={process.env.NEXT_PUBLIC_AKILIO_WIDGET_KEY!}
     />
   );
 }
@@ -588,7 +588,7 @@ capability-aware headings and layouts.
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.example.com'
-  projectKey='public-project-key'
+  widgetKey='public-widget-key'
   onProductClick={(product, variant) => {
     console.log('Product selected', product, variant);
   }}
@@ -639,7 +639,7 @@ Use `assistantMode` to pass the optional `assistant_mode` routing hint to the ch
 ```tsx
 <AkilioWidget
   apiBaseUrl='https://api.example.com'
-  projectKey='public-project-key'
+  widgetKey='public-widget-key'
   assistantMode='ecommerce'
 />
 ```
@@ -653,14 +653,14 @@ For the standalone build:
   src="/akilio-widget.min.js"
   data-akilio-widget
   data-api-base-url="https://api.example.com"
-  data-project-key="public-project-key"
+  data-widget-key="public-widget-key"
   data-assistant-mode="ecommerce"
 ></script>
 ```
 
 ## Follow-up suggestions
 
-When `/api/v1/chat/` returns a `suggestions` array, the widget displays accessible suggestion chips under that assistant response. Selecting a chip sends it as the next user message. Suggestions are retained in local history and restored from server conversation message metadata or structured content when supplied by the API.
+When `/public/api/v1/chat/` returns a `suggestions` array, the widget displays accessible suggestion chips under that assistant response. Selecting a chip sends it as the next user message. Suggestions are retained in local history and restored from server conversation message metadata or structured content when supplied by the API.
 
 ## Widget Core (AKI-WIDGET-001)
 
@@ -723,13 +723,13 @@ const translations = {
 } satisfies AkilioTranslations;
 
 <AkilioWidget
-  projectKey='your-project-key'
+  widgetKey='your-widget-key'
   locale='es-MX'
   translations={translations}
 />;
 ```
 
-The same dictionary works with `window.Akilio.mount({ projectKey: 'your-project-key',
+The same dictionary works with `window.Akilio.mount({ widgetKey: 'your-widget-key',
 locale: 'es-MX', translations })`. For script integrations, use programmatic mounting
 with auto-init disabled when supplying dictionaries.
 
@@ -750,7 +750,7 @@ named placeholders, not ICU plural rules.
 
 ```tsx
 <AkilioWidget
-  projectKey='your-project-key'
+  widgetKey='your-widget-key'
   agentName='Alex'
   welcomeMessage='Welcome to Acme. How can I help?'
   starterPrompts={['Explore our services', 'Contact the team']}
@@ -788,7 +788,7 @@ Standalone embeds accept the same options via `Akilio.mount()` or these attribut
 <script
   src="https://your-cdn.example/widget/loader.js"
   data-akilio-widget
-  data-project-key="your-project-key"
+  data-widget-key="your-widget-key"
   data-agent-name="Alex"
   data-brand-name="Acme"
   data-logo-url="https://example.com/logo.png"
@@ -850,7 +850,9 @@ The actual verification provider remains a backend integration. Until that provi
 
 ### Multiple widget installations
 
-Create installations in Portal → Widget. Each has its own public key, assigned Agent, appearance and allowed domains. Use `widgetKey` with the React component or `data-widget-key` on the script tag. The existing `projectKey` / `data-project-key` spelling remains supported. Keys identify installations; the workspace remains the tenant boundary. New conversations use the assigned Agent, while existing conversations retain their original Agent.
+Version 2 requires an installation key. Update older embeds to use the installation public key from the portal before switching the standalone loader or upgrading the React package.
+
+Create installations in Portal → Widget. Each has its own public key, assigned Agent, appearance and allowed domains. Use `widgetKey` with the React component or `data-widget-key` on the script tag. Keys identify installations; the workspace remains the tenant boundary. New conversations use the assigned Agent, while existing conversations retain their original Agent.
 
 Managed installations: omit host text/theme and presentation props to follow published Agent text and widget appearance. Public configuration supplies layout, launcher, tour, sound and contextual-prompt options; explicit host props still take precedence. Existing embeds with inline overrides must remove those overrides or replace their snippet once to follow portal publications.
 

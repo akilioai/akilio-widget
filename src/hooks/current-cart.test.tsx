@@ -12,7 +12,7 @@ const cart: AkilioCart = {
   checkout: { mode: 'provider', status: 'ready' },
   lines: [],
 };
-const defaults = { projectKey: 'one', enabled: true, open: true };
+const defaults = { widgetKey: 'one', enabled: true, open: true };
 const visible = (state: string) =>
   Object.defineProperty(document, 'visibilityState', {
     configurable: true,
@@ -97,10 +97,10 @@ describe('provider cart lifecycle', () => {
         .mockResolvedValue({ cart: null }),
     };
     const { result, rerender } = renderHook(
-      ({ projectKey }) => useCurrentCart({ client, ...defaults, projectKey }),
-      { initialProps: { projectKey: 'one' } }
+      ({ widgetKey }) => useCurrentCart({ client, ...defaults, widgetKey }),
+      { initialProps: { widgetKey: 'one' } }
     );
-    rerender({ projectKey: 'two' });
+    rerender({ widgetKey: 'two' });
     await tick();
     await act(async () => {
       finish({ cart });

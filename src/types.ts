@@ -504,7 +504,7 @@ export interface AkilioProjectConfig {
     web_push_public_key?: string;
   };
   identity_verification_methods?: ('email' | 'phone')[];
-  project_key: string;
+  workspace_key: string;
   name: string;
   slug: string;
   title: string;
@@ -652,7 +652,7 @@ export interface AkilioChatRequest {
   native_handover_protocol?: 1;
   external_resume_token?: string;
   voice_transcription_id?: string;
-  project_key: string;
+  workspace_key: string;
   conversation_id?: string;
   context_id?: string;
   reset_context?: boolean;
@@ -1198,9 +1198,7 @@ export interface AkilioWidgetProps {
   starterPrompts?: string[];
   apiBaseUrl?: string;
   /** Installation public key. */
-  widgetKey?: string;
-  /** @deprecated Use widgetKey; existing installations remain supported. */
-  projectKey?: string;
+  widgetKey: string;
   locale?: AkilioLocale;
   /** Per-widget language dictionaries, also accepted by Akilio.mount(). */
   translations?: AkilioTranslations;

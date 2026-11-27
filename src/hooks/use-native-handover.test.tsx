@@ -176,7 +176,7 @@ it('retries an uncertain customer send with the original key and deduplicates re
       context_id: null,
       response_type: 'human_handover',
     });
-  const request = { project_key: 'widget', message: 'hello' };
+  const request = { workspace_key: 'widget', message: 'hello' };
   await act(async () => {
     await expect(f.hook.result.current.send('hello', request)).rejects.toThrow(
       'network'
@@ -212,14 +212,14 @@ it('rejects simultaneous customer sends while preserving the first submission', 
   let first!: Promise<unknown>;
   act(() => {
     first = f.hook.result.current.send('first', {
-      project_key: 'widget',
+      workspace_key: 'widget',
       message: 'first',
     });
   });
   await act(async () => {
     await expect(
       f.hook.result.current.send('second', {
-        project_key: 'widget',
+        workspace_key: 'widget',
         message: 'second',
       })
     ).rejects.toThrow();
@@ -329,6 +329,20 @@ it('preserves rich assistant content while upgrading a staff reply to distinct p
   expect(screen.getByText('**literal**')).toBeTruthy();
   expect(screen.queryByRole('button', { name: copy.voteUp })).toBeNull();
 });
+it('shows why the composer is disabled without a consent action', () => {
+  render(
+    <Composer
+      loading={false}
+      disabled
+      disabledMessage={copy.widgetUnavailable}
+      copy={copy}
+      onSubmit={vi.fn()}
+    />
+  );
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).disabled).toBe(true);
+  expect(screen.getByRole('status').textContent).toBe(copy.widgetUnavailable);
+  expect(screen.queryByRole('button', { name: copy.privacyReview })).toBeNull();
+});
 it('keeps failed composer text and restores its scoped draft on remount', async () => {
   const onSubmit = vi.fn().mockRejectedValue(new Error('network'));
   const view = render(
@@ -407,7 +421,7 @@ it('restores an uncertain-send retry key after the widget is remounted', async (
   await act(async () => {
     await expect(
       first.hook.result.current.send('Persistent retry', {
-        project_key: 'widget',
+        workspace_key: 'widget',
         message: 'Persistent retry',
       })
     ).rejects.toThrow();
@@ -433,7 +447,7 @@ it('restores an uncertain-send retry key after the widget is remounted', async (
     });
   await act(() =>
     second.hook.result.current.send('Persistent retry', {
-      project_key: 'widget',
+      workspace_key: 'widget',
       message: 'Persistent retry',
     })
   );

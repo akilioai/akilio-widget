@@ -10,6 +10,7 @@ import '../../src/styles.css';
 import './styles.css';
 
 function App() {
+  const widgetKey = 'ask_pk_In1vqJdrhDyJb07ez099zKbUZZXfJ45';
   const documentationRef = useRef<HTMLElement | null>(null);
   return (
     <main className='demo-page'>
@@ -18,7 +19,7 @@ function App() {
         <h1>Standalone AI assistant widget</h1>
         <p>
           This demo uses the React package exactly like a customer website or
-          docs app would. Configure the backend URL and project key in your
+          docs app would. Configure the backend URL and widget key in your
           environment.
         </p>
       </section>
@@ -30,9 +31,9 @@ function App() {
           OpenAPI files, and manual articles. The widget sends current page
           context to the backend.
         </p>
-        <pre>{`POST /api/v1/chat/
+        <pre>{`POST /public/api/v1/chat/
 {
-  "project_key": "ask_pk_xxx",
+  "workspace_key": "ask_widget_xxx",
   "message": "How do I verify a webhook?",
   "locale": "en"
 }`}</pre>
@@ -83,25 +84,29 @@ function App() {
         />
       </section>
 
-      <AkilioWidget
-        apiBaseUrl={'http://localhost:8000/public/api/v1'}
-        projectKey={'ask_pk_pAGFQtIR05M9I1mKIut9bOvAXgEMJq'} // Assistant demo
-        // projectKey={'ask_pk_In1vqJdrhDyJb07ez099zKbUZZXfJ45'} // Ecommerce demo
-        locale={import.meta.env.VITE_AKILIO_LOCALE || 'fr'}
-        mode={'floating'}
-        enableTour
-        pageContext={() => ({
-          url: window.location.href,
-          title: document.title,
-          channel: 'demo',
-        })}
-        assistantMode={'knowledge'}
-        streaming={false}
-        launcherPosition={'bottom-right'}
-        launcherExperience={'adaptive'}
-        showAkilioBranding={true}
-        proactiveSummary={{ enabled: true, threshold: 0, version: 'v1' }}
-      />
+      {widgetKey && (
+        <AkilioWidget
+          apiBaseUrl={
+            import.meta.env.VITE_AKILIO_API_BASE_URL ||
+            'http://localhost:8000/public/api/v1'
+          }
+          widgetKey={widgetKey}
+          locale={import.meta.env.VITE_AKILIO_LOCALE || 'fr'}
+          mode={'floating'}
+          enableTour
+          pageContext={() => ({
+            url: window.location.href,
+            title: document.title,
+            channel: 'demo',
+          })}
+          assistantMode={'knowledge'}
+          streaming={false}
+          launcherPosition={'bottom-right'}
+          launcherExperience={'adaptive'}
+          showAkilioBranding={true}
+          proactiveSummary={{ enabled: true, threshold: 0, version: 'v1' }}
+        />
+      )}
     </main>
   );
 }

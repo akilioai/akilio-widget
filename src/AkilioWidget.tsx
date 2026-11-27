@@ -401,8 +401,7 @@ function payloadMatchesSchema(
 }
 
 function AkilioWidgetContent({
-  apiBaseUrl = 'https://api.akilio-ai.com/v1',
-  projectKey: legacyProjectKey,
+  apiBaseUrl = 'https://api.akilio-ai.com/public/api/v1',
   widgetKey,
   locale: localeOverride,
   mode: modeOverride,
@@ -459,8 +458,7 @@ function AkilioWidgetContent({
   onError,
   integration,
 }: AkilioWidgetProps) {
-  const projectKey = widgetKey || legacyProjectKey || '';
-  if (!projectKey) throw new Error('Provide widgetKey to AkilioWidget.');
+  if (!widgetKey) throw new Error('Provide widgetKey to AkilioWidget.');
   const chatPanelRef = useRef<ChatPanelHandle | null>(null);
   const panelId = `akilio-chat-panel-${useId().replace(/:/g, '')}`;
   const typingRef = useRef<{
@@ -475,7 +473,7 @@ function AkilioWidgetContent({
     busy: false,
     conversationId: null as string | null,
   });
-  const projectConfigStorageKey = `akilio:${projectKey}:${localeOverride || 'default'}:config:v2`;
+  const projectConfigStorageKey = `akilio:${widgetKey}:${localeOverride || 'default'}:config:v2`;
   const [widgetRoot, setWidgetRoot] = useState<HTMLDivElement | null>(null);
   const effectiveAuth = useMemo(
     () => ({ ...(auth || {}), accessToken: auth?.accessToken || accessToken }),
@@ -561,11 +559,11 @@ function AkilioWidgetContent({
   useEffect(() => {
     setIdentityRequirement(null);
     identityResumeRef.current = null;
-  }, [projectKey, locale]);
+  }, [widgetKey, locale]);
   const [configError, setConfigError] = useState<string | null>(null);
   const [configVerified, setConfigVerified] = useState(false);
   const analytics = useWebsiteAnalytics({
-    project: projectKey,
+    project: widgetKey,
     config: projectConfig,
     verified: configVerified,
     consent: analyticsConsent,
@@ -587,7 +585,7 @@ function AkilioWidgetContent({
   const [feedbackPending, setFeedbackPending] = useState<
     Record<string, AkilioFeedbackRating | undefined>
   >({});
-  const nativeConversationKey = `akilio:${projectKey}:native-conversation-id:v1`;
+  const nativeConversationKey = `akilio:${widgetKey}:native-conversation-id:v1`;
   const nativeStorage = useMemo(
     () =>
       projectConfig?.native_handover?.protocol_version === 1 &&
@@ -597,24 +595,24 @@ function AkilioWidgetContent({
   );
   const [messages, setMessages, , historyReady] = useLocalMessages({
     enabled: enableLocalHistory,
-    projectKey,
+    widgetKey,
     locale: nativeStorage ? 'native-v1' : locale,
   });
   const [conversationId, setConversationId] = useLocalString({
     enabled: enableLocalHistory,
     key: nativeStorage
       ? nativeConversationKey
-      : `akilio:${projectKey}:${locale}:conversation-id:v2`,
+      : `akilio:${widgetKey}:${locale}:conversation-id:v2`,
     initialValue:
       nativeStorage && enableLocalHistory
-        ? readLocalValue(`akilio:${projectKey}:${locale}:conversation-id:v2`) ||
+        ? readLocalValue(`akilio:${widgetKey}:${locale}:conversation-id:v2`) ||
           ''
         : undefined,
   });
   const nativeProtocol = projectConfig?.native_handover?.protocol_version === 1;
   const native = useNativeHandover({
     client,
-    project: projectKey,
+    project: widgetKey,
     conversation: conversationId,
     protocol: nativeProtocol && historyReady,
     persist: enableLocalHistory,
@@ -639,11 +637,11 @@ function AkilioWidgetContent({
   }, [conversationId]);
   const [contextId, setContextId] = useLocalString({
     enabled: enableLocalHistory,
-    key: `akilio:${projectKey}:${locale}:context-id:v1`,
+    key: `akilio:${widgetKey}:${locale}:context-id:v1`,
   });
   const [storedEntryContext, setStoredEntryContext] = useLocalString({
     enabled: enableLocalHistory,
-    key: `akilio:${projectKey}:${locale}:entry-context:v1`,
+    key: `akilio:${widgetKey}:${locale}:entry-context:v1`,
   });
   const activeEntryContext = safeJsonParse<AkilioEntryContext | null>(
     storedEntryContext,
@@ -654,16 +652,16 @@ function AkilioWidgetContent({
   >([]);
   const [storedOpen, setStoredOpen] = useLocalString({
     enabled: persistOpenState,
-    key: `akilio:${projectKey}:panel-open:v2`,
+    key: `akilio:${widgetKey}:panel-open:v2`,
     initialValue: defaultOpen ? 'true' : '',
   });
   const [tourSeen, setTourSeen] = useLocalString({
     enabled: true,
-    key: `akilio:${projectKey}:coachmark:${tourVersion || 'v1'}`,
+    key: `akilio:${widgetKey}:coachmark:${tourVersion || 'v1'}`,
   });
   const [launcherDiscovery, setLauncherDiscovery] = useLocalString({
     enabled: true,
-    key: `akilio:${projectKey}:launcher-discovery:v1`,
+    key: `akilio:${widgetKey}:launcher-discovery:v1`,
   });
   const [coachmarkVisible, setCoachmarkVisible] = useState(false);
   const [launcherExpanded, setLauncherExpanded] = useState(false);
@@ -672,13 +670,13 @@ function AkilioWidgetContent({
   const [launcherTyping, setLauncherTyping] = useState(false);
   const [storedConsent, setStoredConsent] = useLocalString({
     enabled: true,
-    key: `akilio:${projectKey}:consent:${consentNoticeVersion}`,
+    key: `akilio:${widgetKey}:consent:${consentNoticeVersion}`,
     initialValue: initialConsent ? 'true' : '',
   });
   const [openState, setOpenState] = useState(defaultOpen);
   const [storedColorMode, setStoredColorMode] = useLocalString({
     enabled: true,
-    key: `akilio:${projectKey}:color-mode:v1`,
+    key: `akilio:${widgetKey}:color-mode:v1`,
   });
   // Keep the server render and the browser's first hydration render identical.
   // Browser color preferences are applied by the effect below after hydration.
@@ -726,7 +724,7 @@ function AkilioWidgetContent({
   const proactiveSummaryVersion = proactiveSummaryOptions?.version || 'v1';
   const [proactiveSummarySeen, setProactiveSummarySeen] = useLocalString({
     enabled: true,
-    key: `akilio:${projectKey}:proactive-summary:${encodeURIComponent(
+    key: `akilio:${widgetKey}:proactive-summary:${encodeURIComponent(
       typeof window === 'undefined' ? '' : window.location.pathname
     )}:${proactiveSummaryVersion}`,
   });
@@ -892,7 +890,7 @@ function AkilioWidgetContent({
         }
         const page = getCurrentPageContext(pageContext);
         void client
-          .sendWidgetEvent(projectKey, widgetSubject, {
+          .sendWidgetEvent(widgetKey, widgetSubject, {
             event_id: createMessageId(),
             event_type: value ? 'widget_opened' : 'widget_closed',
             entry_context: analyticsEntryContext(
@@ -917,7 +915,7 @@ function AkilioWidgetContent({
       onOpenChange,
       pageContext,
       persistOpenState,
-      projectKey,
+      widgetKey,
       setStoredOpen,
       widgetSubject,
     ]
@@ -934,7 +932,7 @@ function AkilioWidgetContent({
     const url = new URL(window.location.href);
     const requested = url.searchParams.get('akilio_support');
     if (
-      url.searchParams.get('akilio_widget') !== projectKey ||
+      url.searchParams.get('akilio_widget') !== widgetKey ||
       !requested ||
       !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(requested)
     )
@@ -952,7 +950,7 @@ function AkilioWidgetContent({
     projectConfig?.native_handover?.web_push_public_key,
     enableLocalHistory,
     historyReady,
-    projectKey,
+    widgetKey,
     conversationId,
     setMessages,
     setConversationId,
@@ -965,7 +963,7 @@ function AkilioWidgetContent({
     refresh: refreshCart,
   } = useCurrentCart({
     client,
-    projectKey,
+    widgetKey,
     subject: widgetSubject,
     enabled: commerceEnabled,
     open: panelOpen,
@@ -1117,7 +1115,7 @@ function AkilioWidgetContent({
     let cancelled = false;
     setConfigVerified(false);
     client
-      .getProjectConfig(projectKey)
+      .getProjectConfig(widgetKey)
       .then((config) => {
         if (!cancelled) {
           if (cacheProjectConfig)
@@ -1141,14 +1139,14 @@ function AkilioWidgetContent({
     client,
     onError,
     projectConfigStorageKey,
-    projectKey,
+    widgetKey,
   ]);
 
   useEffect(() => {
     client
-      .prepareWidgetToken(projectKey)
+      .prepareWidgetToken(widgetKey)
       .catch((error: Error) => onError?.(error));
-  }, [client, onError, projectKey]);
+  }, [client, onError, widgetKey]);
 
   useEffect(() => {
     const record = (event: Event) => {
@@ -1160,7 +1158,7 @@ function AkilioWidgetContent({
       ).detail;
       if (!detail) return;
       void client
-        .sendWidgetEvent(projectKey, widgetSubject, {
+        .sendWidgetEvent(widgetKey, widgetSubject, {
           event_id: createMessageId(),
           event_type: detail.eventType,
           entry_context: analyticsEntryContext(detail.entryContext),
@@ -1177,12 +1175,12 @@ function AkilioWidgetContent({
     };
     window.addEventListener('akilio:contextual-entry', record);
     return () => window.removeEventListener('akilio:contextual-entry', record);
-  }, [client, projectKey, widgetSubject]);
+  }, [client, widgetKey, widgetSubject]);
 
   useEffect(() => {
     let cancelled = false;
     client
-      .getCapabilities(projectKey, widgetSubject)
+      .getCapabilities(widgetKey, widgetSubject)
       .then((capabilities) => {
         if (!cancelled) setDiscoveredCapabilities(capabilities);
       })
@@ -1194,7 +1192,7 @@ function AkilioWidgetContent({
     return () => {
       cancelled = true;
     };
-  }, [client, onError, projectKey, widgetSubject]);
+  }, [client, onError, widgetKey, widgetSubject]);
   useEffect(() => {
     if (
       (nativeProtocol && !native.unsupported) ||
@@ -1205,7 +1203,7 @@ function AkilioWidgetContent({
       return;
     let cancelled = false;
     client
-      .getConversation(projectKey, widgetSubject, conversationId)
+      .getConversation(widgetKey, widgetSubject, conversationId)
       .then((conversation) => {
         if (cancelled) return;
         setMessages(
@@ -1286,7 +1284,7 @@ function AkilioWidgetContent({
     nativeProtocol,
     native.unsupported,
     messages.length,
-    projectKey,
+    widgetKey,
     setConversationId,
     setMessages,
     widgetSubject,
@@ -1354,7 +1352,7 @@ function AkilioWidgetContent({
         setStoredEntryContext(JSON.stringify(normalizedEntryContext));
       if (entryContextOverride && normalizedEntryContext)
         void client
-          .sendWidgetEvent(projectKey, widgetSubject, {
+          .sendWidgetEvent(widgetKey, widgetSubject, {
             event_id: createMessageId(),
             event_type: 'contextual_entry_question_submitted',
             entry_context: analyticsEntryContext(normalizedEntryContext),
@@ -1390,7 +1388,7 @@ function AkilioWidgetContent({
       const streamingMessageId = createMessageId();
       try {
         const request: AkilioChatRequest = {
-          project_key: projectKey,
+          workspace_key: widgetKey,
           conversation_id: conversationId || undefined,
           context_id: contextId || undefined,
           capability_confirmation_id: capabilityConfirmationId,
@@ -1428,7 +1426,7 @@ function AkilioWidgetContent({
                 (nextRequest) =>
                   streaming
                     ? client.sendMessageStream(
-                        projectKey,
+                        widgetKey,
                         widgetSubject,
                         nextRequest,
                         {
@@ -1472,7 +1470,7 @@ function AkilioWidgetContent({
                         }
                       )
                     : client.sendMessage(
-                        projectKey,
+                        widgetKey,
                         widgetSubject,
                         nextRequest
                       ),
@@ -1641,7 +1639,7 @@ function AkilioWidgetContent({
       playResponseSound,
       prepareResponseSound,
       productArea,
-      projectKey,
+      widgetKey,
       refreshCart,
       setConversationId,
       setContextId,
@@ -1807,7 +1805,7 @@ function AkilioWidgetContent({
           if (publicStateRef.current.busy)
             throw publicApiError('BUSY', 'An answer is already in progress');
           clearHistory();
-          client.forgetAnonymousIdentity(projectKey);
+          client.forgetAnonymousIdentity(widgetKey);
           publicStateRef.current.conversationId = null;
           requirePanel().clearDraft();
           setStreamingMessage(null);
@@ -1838,7 +1836,7 @@ function AkilioWidgetContent({
       cancelTyping();
       if (window.AkilioWidget === api) delete window.AkilioWidget;
     };
-  }, [analytics, cancelTyping, clearHistory, client, projectKey, setOpen]);
+  }, [analytics, cancelTyping, clearHistory, client, widgetKey, setOpen]);
 
   const handleProductClick = useCallback(
     async (
@@ -1859,7 +1857,7 @@ function AkilioWidgetContent({
           capability.requires_confirmation !== true
       );
       void client
-        .sendCommerceEvent(projectKey, widgetSubject, {
+        .sendCommerceEvent(widgetKey, widgetSubject, {
           event_type:
             message.commerce?.capability === 'product_search'
               ? 'search'
@@ -1888,7 +1886,7 @@ function AkilioWidgetContent({
       ) {
         try {
           const toolResponse = await client.executeCustomerServiceTool(
-            projectKey,
+            widgetKey,
             widgetSubject,
             getProductCapability.code || getProductCapability.id,
             { product_id: product.id }
@@ -1930,7 +1928,7 @@ function AkilioWidgetContent({
       discoveredCapabilities,
       onError,
       onProductClick,
-      projectKey,
+      widgetKey,
       setMessages,
       copy.requestFailed,
       widgetSubject,
@@ -1969,7 +1967,7 @@ function AkilioWidgetContent({
       ) {
         await addToStorefrontCart(product, variant.id);
         void client
-          .sendCommerceEvent(projectKey, widgetSubject, {
+          .sendCommerceEvent(widgetKey, widgetSubject, {
             event_type: 'add_to_cart',
             product_id: product.id,
             variant_id: variant.id,
@@ -1997,7 +1995,7 @@ function AkilioWidgetContent({
         payload.idempotency_key = `widget-cart-${createMessageId()}`;
       }
 
-      const cartStorageKey = `akilio:${projectKey}:provider-cart:v1`;
+      const cartStorageKey = `akilio:${widgetKey}:provider-cart:v1`;
       let capabilityId = contract.capability_id;
       try {
         const cartId = window.sessionStorage.getItem(cartStorageKey);
@@ -2010,19 +2008,19 @@ function AkilioWidgetContent({
       }
 
       const confirmation = await client.createCapabilityConfirmation(
-        projectKey,
+        widgetKey,
         widgetSubject,
         capabilityId,
         payload,
         activeEntryContext
       );
       await client.confirmCapability(
-        projectKey,
+        widgetKey,
         widgetSubject,
         confirmation.id
       );
       const execution = await client.executeCustomerServiceTool(
-        projectKey,
+        widgetKey,
         widgetSubject,
         capabilityId,
         payload,
@@ -2046,7 +2044,7 @@ function AkilioWidgetContent({
         }
       }
       void client
-        .sendCommerceEvent(projectKey, widgetSubject, {
+        .sendCommerceEvent(widgetKey, widgetSubject, {
           event_type: 'add_to_cart',
           product_id: product.id,
           variant_id: variant.id,
@@ -2066,7 +2064,7 @@ function AkilioWidgetContent({
       copy.compareProduct,
       externalUserId,
       handleProductClick,
-      projectKey,
+      widgetKey,
       refreshCart,
       submit,
       widgetSubject,
@@ -2121,21 +2119,21 @@ function AkilioWidgetContent({
       let confirmationId: string | undefined;
       if (action.requires_confirmation) {
         const confirmation = await client.createCapabilityConfirmation(
-          projectKey,
+          widgetKey,
           widgetSubject,
           contract.capability_id,
           payload,
           activeEntryContext
         );
         await client.confirmCapability(
-          projectKey,
+          widgetKey,
           widgetSubject,
           confirmation.id
         );
         confirmationId = confirmation.id;
       }
       await client.executeCustomerServiceTool(
-        projectKey,
+        widgetKey,
         widgetSubject,
         contract.capability_id,
         payload,
@@ -2147,7 +2145,7 @@ function AkilioWidgetContent({
       activeEntryContext,
       client,
       copy.commerceActionFailed,
-      projectKey,
+      widgetKey,
       refreshCart,
       widgetSubject,
     ]
@@ -2161,7 +2159,7 @@ function AkilioWidgetContent({
       setFeedbackPending((current) => ({ ...current, [message.id]: rating }));
       try {
         await client.sendFeedback({
-          projectKey,
+          widgetKey,
           subject: widgetSubject,
           messageId: message.backendMessageId,
           rating,
@@ -2203,7 +2201,7 @@ function AkilioWidgetContent({
       locale,
       onError,
       pageContext,
-      projectKey,
+      widgetKey,
       setMessages,
       widgetSubject,
     ]
@@ -2218,8 +2216,8 @@ function AkilioWidgetContent({
         throw new Error(copy.contactFailed);
       }
       const response = await (actionType === 'start_human_handoff'
-        ? client.sendHumanHandoff(projectKey, widgetSubject, request)
-        : client.sendContactRequest(projectKey, widgetSubject, request));
+        ? client.sendHumanHandoff(widgetKey, widgetSubject, request)
+        : client.sendContactRequest(widgetKey, widgetSubject, request));
       analytics.facts(response.analytics_facts, request.conversation_id);
       return response;
     },
@@ -2227,7 +2225,7 @@ function AkilioWidgetContent({
       client,
       copy.contactFailed,
       analytics,
-      projectKey,
+      widgetKey,
       projectConfig?.capabilities?.chat?.contact_request?.enabled,
       widgetSubject,
     ]
@@ -2248,7 +2246,7 @@ function AkilioWidgetContent({
       if (tool.expires_at && Date.parse(tool.expires_at) <= Date.now())
         throw new Error('This confirmation has expired');
       await client.confirmCapability(
-        projectKey,
+        widgetKey,
         widgetSubject,
         tool.confirmation_id
       );
@@ -2263,7 +2261,7 @@ function AkilioWidgetContent({
       if (normalizeAgentTool(response.agent_tool)?.error)
         throw new Error('The operation could not complete');
     },
-    [client, projectKey, widgetSubject, conversationId, submit]
+    [client, widgetKey, widgetSubject, conversationId, submit]
   );
 
   const confirmHumanRequest = useCallback(
@@ -2279,14 +2277,14 @@ function AkilioWidgetContent({
         throw new Error('The human-help request is invalid');
       if (!message.conversationId || !message.backendMessageId)
         throw new Error('The human-help request is unavailable');
-      await client.sendHumanHandoff(projectKey, widgetSubject, {
+      await client.sendHumanHandoff(widgetKey, widgetSubject, {
         ...request,
         conversation_id: message.conversationId,
         source_message_id: message.backendMessageId,
         message: request.message.trim() || question.trim(),
       });
     },
-    [client, projectKey, widgetSubject]
+    [client, widgetKey, widgetSubject]
   );
 
   const intentActions = useMemo(() => {
@@ -2554,9 +2552,9 @@ function AkilioWidgetContent({
               native.status !== 'access_lost' &&
               (!effectiveRequireConsent || consentGranted) ? (
                 <NativePushControl
-                  key={conversationId || projectKey}
+                  key={conversationId || widgetKey}
                   client={client}
-                  project={projectKey}
+                  project={widgetKey}
                   conversation={conversationId || null}
                   open={panelOpen}
                   workerPath={webPushServiceWorker}
@@ -2574,7 +2572,7 @@ function AkilioWidgetContent({
                   onNew={
                     !effectiveAuth.accessToken && !effectiveAuth.getAccessToken
                       ? () => {
-                          client.forgetAnonymousIdentity(projectKey);
+                          client.forgetAnonymousIdentity(widgetKey);
                           clearHistory();
                         }
                       : undefined
@@ -2601,7 +2599,7 @@ function AkilioWidgetContent({
             sessionBlocked={native.blocked || (nativeProtocol && !historyReady)}
             draftKey={
               nativeProtocol && conversationId && native.verified
-                ? `akilio:native-draft:${projectKey}:${conversationId}`
+                ? `akilio:native-draft:${widgetKey}:${conversationId}`
                 : undefined
             }
             messages={
@@ -2665,7 +2663,7 @@ function AkilioWidgetContent({
                     setVoicePending(true);
                     try {
                       const voice = await client.transcribeVoice(
-                        projectKey,
+                        widgetKey,
                         widgetSubject,
                         audio,
                         signal
@@ -2693,9 +2691,9 @@ function AkilioWidgetContent({
               (!effectiveRequireConsent || consentGranted) &&
               panelOpen ? (
                 <IdentityVerification
-                  key={`${projectKey}:${locale}:${widgetSubject}:${conversationId}`}
+                  key={`${widgetKey}:${locale}:${widgetSubject}:${conversationId}`}
                   client={client}
-                  projectKey={projectKey}
+                  widgetKey={widgetKey}
                   subject={widgetSubject}
                   conversationId={conversationId}
                   copy={copy}
@@ -2738,7 +2736,7 @@ function AkilioWidgetContent({
             onSuggestion={(suggestion) => {
               const page = getCurrentPageContext(pageContext);
               void client
-                .sendWidgetEvent(projectKey, widgetSubject, {
+                .sendWidgetEvent(widgetKey, widgetSubject, {
                   event_id: createMessageId(),
                   event_type: 'suggestion_clicked',
                   entry_context: analyticsEntryContext(

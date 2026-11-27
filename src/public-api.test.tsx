@@ -101,7 +101,7 @@ function installFetch(
       }
       if (url.includes('/config/')) {
         return json({
-          project_key: 'public-key',
+          workspace_key: 'public-key',
           widget_id: options.widgetId,
           analytics: options.analytics,
           name: 'Akilio',
@@ -211,7 +211,7 @@ async function mountWidget(options: Partial<AkilioWidgetProps> = {}) {
   const view = render(
     <AkilioWidget
       apiBaseUrl='https://api.example.test'
-      projectKey='public-key'
+      widgetKey='public-key'
       styleIsolation='scoped'
       enableTour={false}
       enableLocalHistory={false}
@@ -263,7 +263,7 @@ describe('Akilio public API', () => {
       const view = render(
         <AkilioWidget
           apiBaseUrl='https://api.example.test'
-          projectKey='public-key'
+          widgetKey='public-key'
           styleIsolation='scoped'
           enableTour={false}
         />
@@ -286,7 +286,7 @@ describe('Akilio public API', () => {
 
   it('isolates cached customer copy by widget language', async () => {
     const base = {
-      project_key: 'localized-key',
+      workspace_key: 'localized-key',
       name: 'Help',
       slug: 'help',
       title: 'Help',
@@ -307,7 +307,7 @@ describe('Akilio public API', () => {
     const fetchImpl = vi.fn(() => new Promise<Response>(() => {}));
     const french = render(
       <AkilioWidget
-        projectKey='localized-key'
+        widgetKey='localized-key'
         locale='fr'
         styleIsolation='scoped'
         enableTour={false}
@@ -321,7 +321,7 @@ describe('Akilio public API', () => {
     french.unmount();
     const english = render(
       <AkilioWidget
-        projectKey='localized-key'
+        widgetKey='localized-key'
         locale='en'
         styleIsolation='scoped'
         enableTour={false}
@@ -341,7 +341,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         enableTour={false}
       />
@@ -359,7 +359,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         enableTour={false}
         enableLocalHistory={false}
@@ -408,7 +408,7 @@ describe('Akilio public API', () => {
     });
     const props = {
       apiBaseUrl: 'https://api.example.test',
-      projectKey: 'public-key',
+      widgetKey: 'public-key',
       styleIsolation: 'scoped' as const,
       enableTour: false,
       agentName: 'Alex',
@@ -464,7 +464,7 @@ describe('Akilio public API', () => {
       zz: { direction: 'rtl' as const, messages: { submit: 'Custom send' } },
     };
     const props = {
-      projectKey: 'public-key',
+      widgetKey: 'public-key',
       apiBaseUrl: 'https://api.example.test',
       styleIsolation: 'scoped' as const,
       enableTour: false,
@@ -628,7 +628,7 @@ describe('Akilio public API', () => {
     render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         enableTour={false}
         enableResponseSound
@@ -884,7 +884,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         enableTour={false}
         enableLocalHistory={false}
@@ -1193,7 +1193,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='shadow'
         mode='floating'
         enableTour={false}
@@ -1224,7 +1224,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         mode='floating'
         launcherPosition='right-middle'
@@ -1259,7 +1259,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         mode='floating'
         launcherPosition='bottom-left'
@@ -1292,7 +1292,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         contextualPrompt={{ enabled: true, threshold: 320 }}
         enableTour={false}
@@ -1376,7 +1376,7 @@ describe('Akilio public API', () => {
     const view = render(
       <AkilioWidget
         apiBaseUrl='https://api.example.test'
-        projectKey='public-key'
+        widgetKey='public-key'
         styleIsolation='scoped'
         proactiveSummary
         enableTour={false}
@@ -1417,7 +1417,7 @@ describe('Akilio public API', () => {
       render(
         <AkilioWidget
           apiBaseUrl='https://api.example.test'
-          projectKey='public-key'
+          widgetKey='public-key'
           styleIsolation='scoped'
           enableTour
           launcherExperience='static'
@@ -1658,7 +1658,6 @@ it('uses the installation key for bootstrap when widgetKey is supplied', async (
   render(
     <AkilioWidget
       widgetKey='installation-key'
-      projectKey='legacy-key'
       apiBaseUrl='https://api.example.test'
       styleIsolation='scoped'
       enableTour={false}
@@ -1671,7 +1670,6 @@ it('uses the installation key for bootstrap when widgetKey is supplied', async (
   expect(urls.some((url) => url.includes('/installation-key/config/'))).toBe(
     true
   );
-  expect(urls.some((url) => url.includes('/legacy-key/'))).toBe(false);
 });
 
 it('loads managed presentation from public configuration without host overrides', async () => {

@@ -205,16 +205,21 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
       ) : (
         <div className='akilio-composer-box'>{textComposer}</div>
       )}
-      {disabled && onReviewConsent && (
-        <div className='akilio-composer-help'>
-          {disabledMessage || copy.privacyRequired}{' '}
-          <button
-            type='button'
-            className='akilio-privacy-review'
-            onClick={onReviewConsent}
-          >
-            {copy.privacyReview}
-          </button>
+      {disabled && (disabledMessage || onReviewConsent) && (
+        <div className='akilio-composer-help' role='status'>
+          {disabledMessage || copy.privacyRequired}
+          {onReviewConsent && (
+            <>
+              {' '}
+              <button
+                type='button'
+                className='akilio-privacy-review'
+                onClick={onReviewConsent}
+              >
+                {copy.privacyReview}
+              </button>
+            </>
+          )}
         </div>
       )}
       {showPoweredBy && (
