@@ -13,7 +13,7 @@ import Composer, { ComposerHandle } from './Composer';
 import EmptyState from './EmptyState';
 import { CartIcon, CloseIcon, MoonIcon, SunIcon, TrashIcon, UserIcon } from './Icons';
 import { MessageBubble } from './MessageBubble';
-import MessageList from './MessageList';
+import MessageList, { latestHandoffOffer } from './MessageList';
 import StreamActivity from './StreamActivity';
 
 export interface ChatPanelHandle {
@@ -82,6 +82,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
     const [cartOpen, setCartOpen] = useState(false);
+    const [supportContactTarget, setSupportContactTarget] =
+      useState<HTMLDivElement | null>(null);
+    const hasInlineHandoffOffer = Boolean(latestHandoffOffer(messages));
     const cartItemCount = (cart?.lines || []).reduce(
       (count, line) => count + line.quantity,
       0
@@ -161,6 +164,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 {/*</span>*/}
               </div>
               <div className='akilio-header-actions'>
+                {!hasInlineHandoffOffer &&
+                  props.renderHandoverRequest?.(supportContactTarget)}
                 {props.pushControl}
                 {allowColorModeToggle && (
                   <button
@@ -257,6 +262,12 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           aria-live='polite'
           aria-relevant='additions'
         >
+          {props.renderHandoverRequest && !hasInlineHandoffOffer && (
+            <div
+              ref={setSupportContactTarget}
+              className='akilio-native-contact-slot'
+            />
+          )}
           {messages.length === 0 && !loading ? (
             <EmptyState
               copy={copy}
@@ -270,7 +281,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             <MessageList
               showBranding={showBranding}
               messages={messages}
-              handoverRequest={props.handoverRequest}
+              handoverRequest={
+                hasInlineHandoffOffer
+                  ? props.renderHandoverRequest?.() ?? props.handoverRequest
+                  : undefined
+              }
               copy={copy}
               locale={locale}
               onFeedback={onFeedback}

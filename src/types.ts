@@ -1286,6 +1286,7 @@ export interface ChatPanelProps {
   handoverPanel?: ReactNode;
   pushControl?: ReactNode;
   handoverRequest?: ReactNode;
+  renderHandoverRequest?: (contactTarget?: HTMLDivElement | null) => ReactNode;
   draftKey?: string;
   humanHandling?: boolean;
   humanAgentName?: string;

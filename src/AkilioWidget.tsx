@@ -2601,11 +2601,12 @@ function AkilioWidgetContent({
                 />
               ) : undefined
             }
-            handoverRequest={
-              nativeProtocol && conversationId ? (
+            renderHandoverRequest={
+              nativeProtocol && conversationId ? (contactTarget) => (
                 <NativeHandoverRequest
                   key={conversationId}
                   control={native}
+                  contactTarget={contactTarget}
                   copy={copy}
                   canRequest={
                     !!projectConfig?.native_handover?.enabled &&

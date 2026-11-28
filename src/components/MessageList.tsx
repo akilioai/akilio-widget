@@ -28,6 +28,16 @@ function sharesGroup(first?: AkilioChatMessage, second?: AkilioChatMessage) {
   );
 }
 
+export function latestHandoffOffer(messages: AkilioChatMessage[]) {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index];
+    if (message.role === 'assistant') {
+      return message.nativeHandoffOffer ? message : undefined;
+    }
+  }
+  return undefined;
+}
+
 const MessageList = memo(function MessageList({
   messages,
   handoverRequest,
@@ -92,11 +102,7 @@ const MessageList = memo(function MessageList({
     }
   });
 
-  const latestReply = messages.reduce<AkilioChatMessage | undefined>(
-    (latest, message) => (message.role === 'assistant' ? message : latest),
-    undefined
-  );
-  const offer = latestReply?.nativeHandoffOffer ? latestReply : undefined;
+  const offer = latestHandoffOffer(messages);
 
   return (
     <>
@@ -168,7 +174,6 @@ const MessageList = memo(function MessageList({
           </Fragment>
         );
       })}
-      {!offer ? handoverRequest : null}
     </>
   );
 });

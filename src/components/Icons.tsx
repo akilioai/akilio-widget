@@ -191,3 +191,17 @@ export function UserIcon(props: SVGProps<SVGSVGElement>) {
     </svg>
   );
 }
+
+export function HeadsetIcon() {
+  return (
+    <svg viewBox='0 0 24 24' fill='none' aria-hidden='true'>
+      <path
+        d='M4 13v-1a8 8 0 0 1 16 0v1m-16 0h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1v-5Zm16 0h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2m2-6v5a3 3 0 0 1-3 3h-4'
+        stroke='currentColor'
+        strokeWidth='1.7'
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </svg>
+  );
+}

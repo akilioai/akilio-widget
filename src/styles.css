@@ -4396,6 +4396,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.akilio-native-contact-slot {
+  display: contents;
+}
+
 .akilio-native-request {
   align-self: flex-start;
   max-width: 100%;
