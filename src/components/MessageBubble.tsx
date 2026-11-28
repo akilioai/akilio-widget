@@ -263,61 +263,65 @@ export const MessageBubble = memo(function MessageBubble({
               role='group'
               aria-label={copy.commerceActionConfirm}
             >
-              {externalTool.question && <p>{externalTool.question}</p>}
-              <p>
-                {locale.startsWith('fr')
-                  ? 'Cette action nécessite votre accord.'
-                  : 'This action requires your approval.'}
-              </p>
-              {externalState === 'done' ? (
+              <div className='akilio-human-confirmation-content' aria-live='polite'>
+                {externalTool.question && <p>{externalTool.question}</p>}
                 <p>
                   {locale.startsWith('fr')
-                    ? 'Confirmation envoyée.'
-                    : 'Confirmation sent.'}
+                    ? 'Cette action nécessite votre accord.'
+                    : 'This action requires your approval.'}
                 </p>
-              ) : (
-                <>
-                  {externalError && (
-                    <p role='alert'>
-                      {locale.startsWith('fr')
-                        ? 'Impossible de poursuivre. Réessayez.'
-                        : 'Unable to continue. Please try again.'}
-                    </p>
-                  )}
-                  <button
-                    className='akilio-human-confirmation-confirm'
-                    type='button'
-                    disabled={
-                      externalState === 'sending' ||
-                      Boolean(
-                        externalTool.expires_at &&
-                        Date.parse(externalTool.expires_at) <= Date.now()
-                      )
-                    }
-                    onClick={async () => {
-                      setExternalState('sending');
-                      setExternalError(false);
-                      try {
-                        await onConfirmExternalOperation(message, externalTool);
-                        setExternalState('done');
-                      } catch {
-                        setExternalError(true);
-                        setExternalState('pending');
-                      }
-                    }}
-                  >
-                    {copy.commerceActionConfirm}
-                  </button>
-                  <button
-                    type='button'
-                    disabled={externalState === 'sending'}
-                    className='akilio-human-confirmation-cancel'
-                    onClick={() => setExternalState('dismissed')}
-                  >
-                    {copy.commerceActionCancel}
-                  </button>
-                </>
-              )}
+                {externalState === 'done' ? (
+                  <p>
+                    {locale.startsWith('fr')
+                      ? 'Confirmation envoyée.'
+                      : 'Confirmation sent.'}
+                  </p>
+                ) : (
+                  <>
+                    {externalError && (
+                      <p className='akilio-human-confirmation-error' role='alert'>
+                        {locale.startsWith('fr')
+                          ? 'Impossible de poursuivre. Réessayez.'
+                          : 'Unable to continue. Please try again.'}
+                      </p>
+                    )}
+                    <div className='akilio-human-confirmation-actions'>
+                      <button
+                        className='akilio-human-confirmation-confirm'
+                        type='button'
+                        disabled={
+                          externalState === 'sending' ||
+                          Boolean(
+                            externalTool.expires_at &&
+                            Date.parse(externalTool.expires_at) <= Date.now()
+                          )
+                        }
+                        onClick={async () => {
+                          setExternalState('sending');
+                          setExternalError(false);
+                          try {
+                            await onConfirmExternalOperation(message, externalTool);
+                            setExternalState('done');
+                          } catch {
+                            setExternalError(true);
+                            setExternalState('pending');
+                          }
+                        }}
+                      >
+                        {copy.commerceActionConfirm}
+                      </button>
+                      <button
+                        type='button'
+                        disabled={externalState === 'sending'}
+                        className='akilio-human-confirmation-cancel'
+                        onClick={() => setExternalState('dismissed')}
+                      >
+                        {copy.commerceActionCancel}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           )}
         {humanRequest && onConfirmHumanRequest && !humanRequestDismissed && (

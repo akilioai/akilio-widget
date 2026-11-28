@@ -963,7 +963,9 @@
 }
 
 .akilio-human-confirmation-content {
+  flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .akilio-human-confirmation strong {
@@ -992,38 +994,45 @@
 .akilio-human-confirmation-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
-  margin-top: 11px;
+  margin-top: 12px;
 }
 
-.akilio-human-confirmation button {
-  border-radius: 999px;
-  padding: 8px 12px;
+.akilio-human-confirmation-actions > button {
+  box-sizing: border-box;
+  min-height: 36px;
+  max-width: 100%;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 7px 12px;
   cursor: pointer;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.akilio-human-confirmation-actions > button:focus-visible {
+  outline: 2px solid var(--akilio-primary);
+  outline-offset: 2px;
 }
 
 .akilio-human-confirmation-confirm {
-  margin-top: 10px;
-  border: 0;
   background: var(--akilio-primary);
   color: var(--akilio-primary-foreground, #fff);
 }
 
-.akilio-human-confirmation-actions .akilio-human-confirmation-confirm {
-  margin-top: 0;
-}
-
-.akilio-human-confirmation-cancel {
-  border: 1px solid color-mix(in srgb, var(--akilio-primary) 20%, #d4d4d8);
+.akilio-human-confirmation-actions > .akilio-human-confirmation-cancel {
+  border-color: color-mix(in srgb, var(--akilio-primary) 20%, #d4d4d8);
   background: rgba(255, 255, 255, 0.72);
   color: #3f5f5a;
 }
 
-.akilio-human-confirmation button:disabled {
-  cursor: wait;
+.akilio-human-confirmation-actions > button:disabled {
+  cursor: not-allowed;
   opacity: 0.65;
 }
 
