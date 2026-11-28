@@ -1536,16 +1536,6 @@ function AkilioWidgetContent({
 
         if (response.cart_state) void refreshCart();
 
-        if (
-          capabilityConfirmationId &&
-          !normalizeAgentTool(response.agent_tool)?.tool_id.startsWith(
-            'openapi.operation.'
-          ) &&
-          !normalizeAgentTool(response.agent_tool)?.result?.escalation_id
-        ) {
-          throw new Error('The human-help request was not completed');
-        }
-
         if (response.accepted || response.response_type === 'human_handover') {
           setStreamingMessage(null);
           setMessages((current) =>

@@ -1611,7 +1611,7 @@ it('uses the public operation resume field to send the original question after v
   expect(JSON.stringify(replay)).not.toContain('001234');
 });
 
-it('approves and resumes an external operation through chat without a human escalation id', async () => {
+it('shows the completed external operation answer without tool metadata on the follow-up', async () => {
   const { fetchMock } = installFetch();
   const original = fetchMock.getMockImplementation()!;
   let chatCount = 0;
@@ -1639,12 +1639,7 @@ it('approves and resumes an external operation through chat without a human esca
         capability_confirmation_id: 'approval-id',
         conversation_id: 'conversation-1',
       });
-      return streamResponse('Your order was cancelled', {
-        agent_tool: {
-          tool_id: 'openapi.operation.order',
-          result: { status_code: 200, data: { status: 'cancelled' } },
-        },
-      });
+      return streamResponse('Your order was cancelled');
     }
     return original(input, init);
   });
