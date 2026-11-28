@@ -2564,7 +2564,7 @@ function AkilioWidgetContent({
               native.status !== 'access_lost' &&
               (!effectiveRequireConsent || consentGranted) ? (
                 <NativePushControl
-                  key={conversationId || widgetKey}
+                  key={`push:${conversationId || widgetKey}`}
                   client={client}
                   project={widgetKey}
                   conversation={conversationId || null}
@@ -2594,7 +2594,7 @@ function AkilioWidgetContent({
             renderHandoverRequest={
               nativeProtocol && conversationId ? (contactTarget) => (
                 <NativeHandoverRequest
-                  key={conversationId}
+                  key={`handover-request:${conversationId}`}
                   control={native}
                   contactTarget={contactTarget}
                   copy={copy}
