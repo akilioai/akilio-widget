@@ -2529,7 +2529,8 @@ function AkilioWidgetContent({
             <button
               type='button'
               className='akilio-overlay'
-              aria-label={copy.close}
+              tabIndex={-1}
+              aria-hidden='true'
               onClick={() => setOpen(false)}
             />
           )}

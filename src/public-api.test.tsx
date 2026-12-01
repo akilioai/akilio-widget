@@ -243,6 +243,25 @@ afterEach(() => {
 });
 
 describe('Akilio public API', () => {
+  it('moves focus into chat and returns it to the launcher on Escape', async () => {
+    installFetch();
+    const view = await mountWidget();
+    const launcher = view.container.querySelector<HTMLButtonElement>('.akilio-launcher')!;
+    const panel = view.container.querySelector<HTMLElement>('.akilio-panel')!;
+    expect(panel.hasAttribute('inert')).toBe(true);
+
+    launcher.focus();
+    fireEvent.click(launcher);
+    expect(view.getByRole('dialog')).toBe(panel);
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(panel);
+
+    fireEvent.keyDown(panel, { key: 'Escape' });
+    expect(view.queryByRole('dialog')).toBeNull();
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(document.activeElement).toBe(launcher);
+  });
+
   it.each([false, true])(
     'uses the server audio entitlement (%s) to show voice input',
     async (audioEnabled) => {

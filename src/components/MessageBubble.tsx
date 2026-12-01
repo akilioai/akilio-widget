@@ -18,7 +18,7 @@ import type {
 } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { ContactActions } from './ContactActions';
-import { ThumbsDownIcon, ThumbsUpIcon, UserIcon } from './Icons';
+import { RecapIcon, ThumbsDownIcon, ThumbsUpIcon, UserIcon } from './Icons';
 import { MarkdownAnswer } from './MarkdownAnswer';
 import { ProductCards } from './ProductCards';
 
@@ -100,6 +100,9 @@ export const MessageBubble = memo(function MessageBubble({
   onClarificationSubmit,
 }: MessageBubbleProps) {
   const isUser = message.role === 'user';
+  const recap = message.proactiveActions?.find(
+    (action) => action.type === 'summarize_conversation'
+  );
   const externalTool =
     message.agentTool?.tool_id.startsWith('openapi.operation.') &&
     message.agentTool.requires_confirmation &&
@@ -588,28 +591,6 @@ export const MessageBubble = memo(function MessageBubble({
           />
         )}
 
-        {!isUser &&
-          !message.error &&
-          onProactiveAction &&
-          message.proactiveActions?.some(
-            (action) => action.type === 'summarize_conversation'
-          ) && (
-            <button
-              type='button'
-              className='akilio-conversation-recap'
-              onClick={() => {
-                const action = message.proactiveActions?.find(
-                  (item) => item.type === 'summarize_conversation'
-                );
-                if (action) onProactiveAction(action);
-              }}
-            >
-              {message.proactiveActions.find(
-                (action) => action.type === 'summarize_conversation'
-              )?.label || copy.summarizeConversation}
-            </button>
-          )}
-
         {!isUser && message.commerce ? (
           <>
             {message.commerce.products.length ||
@@ -675,6 +656,17 @@ export const MessageBubble = memo(function MessageBubble({
               ))}
             </div>
           </details>
+        )}
+
+        {!isUser && !message.error && recap && onProactiveAction && (
+          <button
+            type='button'
+            className='akilio-conversation-recap'
+            onClick={() => onProactiveAction(recap)}
+          >
+            <RecapIcon />
+            <span>{recap.label || copy.summarizeConversation}</span>
+          </button>
         )}
 
         {!isUser &&

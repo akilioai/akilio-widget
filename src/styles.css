@@ -2241,20 +2241,42 @@
   margin-top: 12px;
 }
 .akilio-conversation-recap {
-  justify-self: start;
-  border: 1px solid color-mix(in srgb, var(--akilio-primary) 26%, #d4d4d8);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 32px;
+  margin-top: 4px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--akilio-primary);
+  color: inherit;
   cursor: pointer;
-  padding: 6px 10px;
   font: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: start;
 }
+
+.akilio-conversation-recap svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  opacity: 0.72;
+}
+
 .akilio-conversation-recap:hover {
-  background: color-mix(in srgb, var(--akilio-primary) 10%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
 }
+
+.akilio-conversation-recap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+
 .akilio-contact-options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));

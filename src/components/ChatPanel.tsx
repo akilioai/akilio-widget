@@ -79,6 +79,28 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       onRefreshCart,
       onCartAction,
     } = props;
+    const panelRef = useRef<HTMLElement | null>(null);
+    const returnFocusRef = useRef<HTMLElement | null>(null);
+
+    useLayoutEffect(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      panel.toggleAttribute('inert', !open);
+      if (inline) return;
+      if (open) {
+        const root = panel.getRootNode();
+        const active = root instanceof ShadowRoot
+          ? root.activeElement || panel.ownerDocument.activeElement
+          : panel.ownerDocument.activeElement;
+        returnFocusRef.current = active instanceof HTMLElement ? active : null;
+        panel.focus({ preventScroll: true });
+      } else {
+        const target = returnFocusRef.current;
+        returnFocusRef.current = null;
+        if (target?.isConnected) target.focus({ preventScroll: true });
+      }
+    }, [inline, open]);
+
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
     const [cartOpen, setCartOpen] = useState(false);
@@ -123,7 +145,15 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
 
     return (
       <aside
+        ref={panelRef}
         id={panelId}
+        role={inline ? undefined : 'dialog'}
+        tabIndex={inline ? undefined : -1}
+        onKeyDown={(event) => {
+          if (inline || event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
+          event.stopPropagation();
+          onClose();
+        }}
         className={clsx(
           'akilio-panel',
           isDesktop && 'akilio-panel--desktop',

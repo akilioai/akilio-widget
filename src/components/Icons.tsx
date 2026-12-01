@@ -205,3 +205,16 @@ export function HeadsetIcon() {
     </svg>
   );
 }
+
+export function RecapIcon() {
+  return (
+    <svg viewBox='0 0 20 20' fill='none' aria-hidden='true'>
+      <path
+        d='M5 5.5h10m-10 4.5h10m-10 4.5h6'
+        stroke='currentColor'
+        strokeWidth='1.5'
+        strokeLinecap='round'
+      />
+    </svg>
+  );
+}
