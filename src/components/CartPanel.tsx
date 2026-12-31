@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type { AkilioCart, AkilioCartAction, AkilioCartLine } from '../types';
 import { CloseIcon } from './Icons';
@@ -54,6 +54,33 @@ export function CartPanel({
   } | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const panelRef = useRef<HTMLElement | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    panelRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  // Confirming, cancelling, and removing a line all make the focused button
+  // disappear. Keep keyboard users in the cart.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || pendingKey) return;
+    if (confirmation) {
+      panel
+        .querySelector<HTMLElement>('.akilio-cart-line-confirmation button')
+        ?.focus();
+      return;
+    }
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    triggerRef.current = null;
+    const root = panel.getRootNode() as Document | ShadowRoot;
+    const active = root.activeElement;
+    if (active && active !== panel.ownerDocument.body) return;
+    if (trigger.isConnected && !trigger.matches(':disabled')) trigger.focus();
+    else panel.focus({ preventScroll: true });
+  }, [confirmation, pendingKey]);
   const checkoutUrl =
     cart?.checkout_url ||
     (cart?.checkout.next_action?.type === 'external_redirect'
@@ -80,8 +107,10 @@ export function CartPanel({
   const requestAction = (
     line: AkilioCartLine,
     action: AkilioCartAction,
+    trigger: HTMLElement,
     quantity?: number
   ) => {
+    triggerRef.current = trigger;
     setError(null);
     if (action.requires_confirmation) {
       setConfirmation({ line, action, quantity });
@@ -91,7 +120,17 @@ export function CartPanel({
   };
 
   return (
-    <section className='akilio-cart-panel' aria-label={copy.cart}>
+    <section
+      ref={panelRef}
+      className='akilio-cart-panel'
+      aria-label={copy.cart}
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !confirmation || pendingKey) return;
+        event.preventDefault();
+        setConfirmation(null);
+      }}
+    >
       <header>
         <div>
           <span className='akilio-cart-panel-icon' aria-hidden='true'>
@@ -132,6 +171,7 @@ export function CartPanel({
             {cart.lines.map((line) => {
               const product = line.product;
               const variant = line.variant;
+              const title = product?.title || line.title;
               const details = [product?.vendor, variant?.title]
                 .filter(Boolean)
                 .join(' · ');
@@ -153,7 +193,7 @@ export function CartPanel({
                     )}
                   </div>
                   <div className='akilio-cart-line-copy'>
-                    <strong>{product?.title || line.title}</strong>
+                    <strong>{title}</strong>
                     {details ? <small>{details}</small> : null}
                     <small>
                       {line.quantity} ×{' '}
@@ -164,7 +204,8 @@ export function CartPanel({
                         {updateAction ? (
                           <div
                             className='akilio-cart-quantity'
-                            aria-label={actionLabel(updateAction, copy)}
+                            role='group'
+                            aria-label={`${actionLabel(updateAction, copy)}: ${title}`}
                           >
                             <button
                               type='button'
@@ -172,11 +213,12 @@ export function CartPanel({
                                 line.quantity <= 1 ||
                                 pendingKey === key(updateAction)
                               }
-                              aria-label={`${actionLabel(updateAction, copy)}: -1`}
-                              onClick={() =>
+                              aria-label={`${actionLabel(updateAction, copy)}: -1, ${title}`}
+                              onClick={(event) =>
                                 requestAction(
                                   line,
                                   updateAction,
+                                  event.currentTarget,
                                   line.quantity - 1
                                 )
                               }
@@ -187,11 +229,12 @@ export function CartPanel({
                             <button
                               type='button'
                               disabled={pendingKey === key(updateAction)}
-                              aria-label={`${actionLabel(updateAction, copy)}: +1`}
-                              onClick={() =>
+                              aria-label={`${actionLabel(updateAction, copy)}: +1, ${title}`}
+                              onClick={(event) =>
                                 requestAction(
                                   line,
                                   updateAction,
+                                  event.currentTarget,
                                   line.quantity + 1
                                 )
                               }
@@ -205,7 +248,14 @@ export function CartPanel({
                             type='button'
                             className='akilio-cart-line-action akilio-cart-line-action--remove'
                             disabled={pendingKey === key(removeAction)}
-                            onClick={() => requestAction(line, removeAction)}
+                            aria-label={`${actionLabel(removeAction, copy)}: ${title}`}
+                            onClick={(event) =>
+                              requestAction(
+                                line,
+                                removeAction,
+                                event.currentTarget
+                              )
+                            }
                           >
                             {pendingKey === key(removeAction)
                               ? copy.commerceActionWorking
@@ -220,7 +270,7 @@ export function CartPanel({
                     <div className='akilio-cart-line-confirmation'>
                       <small>
                         {confirmation.action.type === 'remove_from_cart'
-                          ? `${copy.removeFromCart}?`
+                          ? `${copy.removeFromCart}: ${title}?`
                           : `${copy.updateQuantity}: ${confirmation.quantity}`}
                       </small>
                       <div>

@@ -32,7 +32,11 @@ function EmptyState({
       </div>
       <h3>{copy.title}</h3>
       <p>{widgetAvailable ? copy.emptyState : copy.widgetUnavailable}</p>
-      <div className='akilio-suggestions'>
+      <div
+        className='akilio-suggestions'
+        role='group'
+        aria-label={copy.suggestedQuestions}
+      >
         {widgetAvailable &&
           suggestions.slice(0, 4).map((suggestion) => (
             <button

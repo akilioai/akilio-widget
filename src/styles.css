@@ -420,6 +420,11 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  /* A panel that is still hidden cannot receive the focus when it opens. */
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 180ms ease,
+    visibility 0s;
 }
 
 .akilio-root[data-akilio-mode='floating'][data-akilio-launcher-position='bottom-left']
@@ -524,7 +529,7 @@
   background: rgba(16, 185, 129, 0.12);
   color: #047857;
   padding: 3px 8px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -644,7 +649,7 @@
   align-items: center;
   gap: 10px;
   color: #52525b;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .akilio-message-date::before,
@@ -659,7 +664,7 @@
 .akilio-message-time {
   margin: 4px 5px 0;
   color: #52525b;
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -766,7 +771,7 @@
   gap: 5px;
   margin-bottom: 8px;
   color: var(--akilio-primary-text, var(--akilio-primary));
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -818,7 +823,7 @@
   background: color-mix(in srgb, var(--akilio-primary) 11%, transparent);
   color: var(--akilio-primary-text, var(--akilio-primary));
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1250,7 +1255,7 @@
   gap: 7px;
   margin-top: 11px;
   color: #71717a;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .akilio-feedback span {
@@ -1507,7 +1512,7 @@
 }
 
 .akilio-composer-box:focus-within {
-  border-color: color-mix(in srgb, var(--akilio-primary) 55%, #d4d4d8);
+  border-color: var(--akilio-primary-text, var(--akilio-primary));
   background: #fff;
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--akilio-primary) 13%, transparent),
@@ -1586,7 +1591,7 @@
   margin-top: 6px;
   padding: 0 12px;
   color: #71717a;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   display: flex;
   align-items: center;
@@ -1597,7 +1602,7 @@
   margin-top: 6px;
   padding: 0 4px;
   color: #71717a;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -1686,7 +1691,7 @@
   color: var(--akilio-primary-foreground);
   padding: 7px 12px;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
 }
 
@@ -1846,10 +1851,6 @@
   .akilio-bubble {
     max-width: 94%;
   }
-
-  .akilio-composer-help {
-    display: none;
-  }
 }
 
 /* Inline embedding */
@@ -1877,7 +1878,7 @@
   border-top: 1px solid rgba(212, 212, 216, 0.82);
   background: rgba(255, 255, 255, 0.9);
   padding: 10px 14px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 .akilio-privacy strong {
@@ -1912,8 +1913,11 @@
    the textarea. The rounded composer container provides the textarea focus ring. */
 .akilio-root button:focus-visible,
 .akilio-root a:focus-visible,
-.akilio-root input:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--akilio-primary) 45%, transparent);
+.akilio-root input:focus-visible,
+.akilio-root select:focus-visible,
+.akilio-root textarea:focus-visible,
+.akilio-root summary:focus-visible {
+  outline: 2px solid var(--akilio-primary-text, var(--akilio-primary));
   outline-offset: 2px;
 }
 
@@ -2320,7 +2324,7 @@
 }
 .akilio-contact-option-copy strong {
   overflow: hidden;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.25;
   text-align: left;
   text-overflow: ellipsis;
@@ -2329,7 +2333,7 @@
 .akilio-contact-option-copy small {
   overflow: hidden;
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2382,7 +2386,7 @@
   display: grid;
   gap: 4px;
   color: #475569;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 .akilio-contact-form label > span {
@@ -2560,7 +2564,7 @@
   padding: 6px 9px;
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
 }
 .akilio-section-prompt {
   display: flex;
@@ -2580,7 +2584,7 @@
 }
 .akilio-section-prompt-copy span {
   color: #3f5f5a;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 .akilio-section-prompt-copy strong {
@@ -2615,7 +2619,7 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
   cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 .akilio-text-selection-prompt:hover {
@@ -2714,7 +2718,7 @@
 }
 .akilio-product-group > small {
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -2790,14 +2794,14 @@
   top: -5px;
   right: -5px;
   display: grid;
-  min-width: 14px;
-  height: 14px;
+  min-width: 17px;
+  height: 17px;
   place-items: center;
   border: 2px solid var(--akilio-surface, #fff);
   border-radius: 999px;
   background: var(--akilio-primary);
   color: var(--akilio-primary-foreground, #fff);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 800;
 }
 .akilio-cart-panel {
@@ -2854,7 +2858,7 @@
 .akilio-cart-refresh {
   padding: 4px 6px;
   color: var(--akilio-primary-text, var(--akilio-primary));
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 .akilio-cart-close {
@@ -2874,7 +2878,7 @@
 .akilio-cart-status {
   margin: 2px 0;
   color: #64748b;
-  font-size: 11px;
+  font-size: 12px;
 }
 .akilio-cart-lines {
   display: grid;
@@ -2923,16 +2927,16 @@
 }
 .akilio-cart-lines strong {
   color: #334155;
-  font-size: 11px;
+  font-size: 12px;
 }
 .akilio-cart-lines small {
   color: #64748b;
-  font-size: 9px;
+  font-size: 12px;
 }
 .akilio-cart-lines li > span {
   flex: 0 0 auto;
   color: #1e293b;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
 }
 .akilio-cart-checkout {
@@ -2944,7 +2948,7 @@
   border-radius: 10px;
   background: var(--akilio-primary);
   color: var(--akilio-primary-foreground, #fff);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 750;
   text-decoration: none;
 }
@@ -2957,19 +2961,19 @@
 }
 .akilio-cart-quantity {
   display: inline-grid;
-  grid-template-columns: 22px minmax(20px, auto) 22px;
-  min-height: 22px;
+  grid-template-columns: 28px minmax(20px, auto) 28px;
+  min-height: 28px;
   align-items: center;
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 27%, #cbd5e1);
   border-radius: 7px;
   color: #334155;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   text-align: center;
 }
 .akilio-cart-quantity button {
-  width: 22px;
-  height: 20px;
+  width: 28px;
+  height: 26px;
   border: 0;
   background: transparent;
   color: var(--akilio-primary-text, var(--akilio-primary));
@@ -2982,7 +2986,7 @@
 }
 .akilio-cart-line-action {
   display: inline-flex;
-  min-height: 22px;
+  min-height: 28px;
   align-items: center;
   justify-content: center;
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 27%, #cbd5e1);
@@ -2990,7 +2994,7 @@
   background: transparent;
   color: var(--akilio-primary-text, var(--akilio-primary));
   padding: 2px 6px;
-  font-size: 9px !important;
+  font-size: 12px !important;
   font-weight: 750;
   text-decoration: none;
   cursor: pointer;
@@ -3001,8 +3005,7 @@
 }
 .akilio-cart-line-action--remove {
   box-sizing: border-box;
-  height: 22px;
-  min-height: 22px;
+  min-height: 28px;
   border-color: #fecaca;
   color: #dc2626;
 }
@@ -3021,7 +3024,7 @@
 }
 .akilio-cart-line-confirmation > small {
   color: #334155;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 650;
 }
 .akilio-cart-line-confirmation > div {
@@ -3029,7 +3032,7 @@
   gap: 5px;
 }
 .akilio-cart-line-confirmation button {
-  min-height: 23px;
+  min-height: 28px;
   border: 0;
   border-radius: 6px;
   background: var(--akilio-primary);
@@ -3037,7 +3040,7 @@
   padding: 3px 7px;
   cursor: pointer;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
 }
 .akilio-cart-line-confirmation button + button {
@@ -3121,12 +3124,12 @@
 }
 .akilio-commerce-action-copy strong {
   color: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 780;
 }
 .akilio-commerce-action-copy small {
   color: #64748b;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
 }
 .akilio-commerce-action-arrow {
@@ -3171,7 +3174,7 @@
   background: color-mix(in srgb, var(--akilio-primary) 5%, #fff);
   padding: 10px;
   color: #334155;
-  font-size: 11px;
+  font-size: 12px;
 }
 .akilio-commerce-confirmation-product {
   display: grid;
@@ -3205,11 +3208,11 @@
 }
 .akilio-commerce-confirmation-product strong {
   color: #1e293b;
-  font-size: 11px;
+  font-size: 12px;
 }
 .akilio-commerce-confirmation-product small {
   color: #64748b;
-  font-size: 9px;
+  font-size: 12px;
 }
 .akilio-commerce-confirmation-actions {
   display: flex;
@@ -3222,7 +3225,7 @@
   padding: 6px 11px;
   cursor: pointer;
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
 }
 .akilio-commerce-confirm {
@@ -3240,7 +3243,7 @@
 .akilio-commerce-actions > small {
   width: 100%;
   color: #b91c1c;
-  font-size: 10px;
+  font-size: 12px;
 }
 .akilio-commerce-action-success {
   display: grid;
@@ -3253,7 +3256,7 @@
   background: #ecfdf5;
   color: #047857;
   padding: 8px 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .akilio-commerce-success-icon {
   display: grid;
@@ -3275,7 +3278,7 @@
 .akilio-commerce-action-success small {
   overflow: hidden;
   color: #059669;
-  font-size: 9px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3384,7 +3387,7 @@
   border-radius: 999px;
   background: rgba(127, 29, 29, 0.9);
   color: #fff;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 .akilio-stock--available {
@@ -3400,7 +3403,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #64748b;
-  font-size: 10px;
+  font-size: 12px;
 }
 .akilio-product-card h4 {
   margin: 4px 0 8px;
@@ -3427,7 +3430,7 @@
 }
 .akilio-product-price del {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
 }
 .akilio-product-action {
   width: 100%;
@@ -3442,7 +3445,7 @@
   background: var(--akilio-primary);
   color: var(--akilio-primary-foreground, #fff);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -3527,7 +3530,7 @@
 .akilio-product-specifications h5 {
   margin: 0 0 6px;
   color: #475569;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -3555,9 +3558,10 @@
   background: #fff;
   color: #334155;
   cursor: pointer;
-  padding: 2px 6px !important;
+  min-height: 28px;
+  padding: 3px 9px !important;
   font: inherit;
-  font-size: 11px !important;
+  font-size: 12px !important;
   line-height: 1.4 !important;
   max-width: 100%;
   overflow: hidden;
@@ -3608,7 +3612,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .akilio-product-specifications dt {
@@ -4053,7 +4057,7 @@
   margin-left: 0.3rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-  font-size: 0.68rem;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.01em;
   line-height: 1.2;
@@ -4635,4 +4639,54 @@
     height: auto;
     min-height: 0;
   }
+}
+
+.akilio-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+.akilio-root :is(.akilio-panel, .akilio-cart-panel):focus {
+  outline: none;
+}
+.akilio-root .akilio-thread:focus-visible {
+  outline: 2px solid var(--akilio-primary-text, var(--akilio-primary));
+  outline-offset: -3px;
+}
+
+/* Comfortable touch targets for small shopping controls. */
+@media (max-width: 640px), (pointer: coarse) {
+  .akilio-cart-quantity {
+    grid-template-columns: 36px minmax(24px, auto) 36px;
+  }
+  .akilio-cart-quantity button {
+    width: 36px;
+    height: 36px;
+  }
+  .akilio-cart-line-action,
+  .akilio-cart-line-action--remove,
+  .akilio-cart-line-confirmation button,
+  .akilio-cart-refresh,
+  .akilio-product-variant-option {
+    min-height: 36px;
+  }
+  .akilio-cart-close,
+  .akilio-feedback button {
+    width: 36px;
+    height: 36px;
+  }
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-composer-box:focus-within {
+  border-color: var(--akilio-primary-text, var(--akilio-primary));
+}
+.akilio-root .akilio-cart-refresh {
+  color: var(--akilio-primary-text, var(--akilio-primary));
+  font-size: 12px;
+  font-weight: 700;
 }

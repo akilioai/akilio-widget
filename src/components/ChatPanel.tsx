@@ -1,11 +1,13 @@
 import clsx from 'clsx';
 import {
   forwardRef,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react';
+import { useAnswerAnnouncement } from '../hooks/answer-announcement';
 import type { AkilioChatResponse, ChatPanelProps } from '../types';
 import { BrandLogo } from './BrandLogo';
 import { CartPanel } from './CartPanel';
@@ -82,28 +84,63 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
     const panelRef = useRef<HTMLElement | null>(null);
     const returnFocusRef = useRef<HTMLElement | null>(null);
 
+    const wasOpenRef = useRef<boolean | null>(null);
+
     useLayoutEffect(() => {
       const panel = panelRef.current;
       if (!panel) return;
+      const root = panel.getRootNode();
+      const active =
+        (root instanceof ShadowRoot && root.activeElement) ||
+        panel.ownerDocument.activeElement;
+      const wasOpen = wasOpenRef.current;
+      wasOpenRef.current = open;
       panel.toggleAttribute('inert', !open);
-      if (inline) return;
+      if (inline || wasOpen === open) return;
       if (open) {
-        const root = panel.getRootNode();
-        const active = root instanceof ShadowRoot
-          ? root.activeElement || panel.ownerDocument.activeElement
-          : panel.ownerDocument.activeElement;
+        // A chat that is open when the page loads must not take the focus.
+        if (wasOpen === null) return;
         returnFocusRef.current = active instanceof HTMLElement ? active : null;
         panel.focus({ preventScroll: true });
-      } else {
-        const target = returnFocusRef.current;
-        returnFocusRef.current = null;
-        if (target?.isConnected) target.focus({ preventScroll: true });
+        return;
       }
+      const body = panel.ownerDocument.body;
+      const target = returnFocusRef.current;
+      returnFocusRef.current = null;
+      // Leave the focus alone when the customer already moved elsewhere.
+      if (active && active !== body && !panel.contains(active)) return;
+      const next =
+        target?.isConnected && target !== body && !panel.contains(target)
+          ? target
+          : (root as ParentNode).querySelector<HTMLElement>('.akilio-launcher');
+      next?.focus({ preventScroll: true });
     }, [inline, open]);
 
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const composerRef = useRef<ComposerHandle | null>(null);
     const [cartOpen, setCartOpen] = useState(false);
+    const cartButtonRef = useRef<HTMLButtonElement | null>(null);
+    const closeCart = () => {
+      setCartOpen(false);
+      (cartButtonRef.current || panelRef.current)?.focus({
+        preventScroll: true,
+      });
+    };
+
+    // The consent buttons disappear once used, which would lose the focus.
+    const consentAnsweredRef = useRef(false);
+    const decideConsent = (decision: 'accepted' | 'rejected') => {
+      consentAnsweredRef.current = true;
+      onConsentDecision(decision);
+    };
+    useEffect(() => {
+      if (!consentAnsweredRef.current || consentDecision === 'pending') return;
+      consentAnsweredRef.current = false;
+      // Focusing the message box would open the keyboard on phones.
+      const touch = window.matchMedia?.('(pointer: coarse)').matches;
+      if (consentDecision === 'accepted' && !touch) composerRef.current?.focus();
+      else panelRef.current?.focus({ preventScroll: true });
+    }, [consentDecision]);
     const [supportContactTarget, setSupportContactTarget] =
       useState<HTMLDivElement | null>(null);
     const hasInlineHandoffOffer = Boolean(latestHandoffOffer(messages));
@@ -129,6 +166,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       []
     );
 
+    const announcement = useAnswerAnnouncement(messages, scrollRef, copy);
     const previousThread = useRef({ first: '', last: '', height: 0 });
     const follow = useRef(true);
     useLayoutEffect(() => {
@@ -148,11 +186,18 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
         ref={panelRef}
         id={panelId}
         role={inline ? undefined : 'dialog'}
-        tabIndex={inline ? undefined : -1}
+        tabIndex={-1}
         onKeyDown={(event) => {
-          if (inline || event.key !== 'Escape' || event.defaultPrevented || event.nativeEvent.isComposing) return;
+          if (
+            event.key !== 'Escape' ||
+            event.defaultPrevented ||
+            event.nativeEvent.isComposing ||
+            (inline && !cartOpen)
+          )
+            return;
           event.stopPropagation();
-          onClose();
+          if (cartOpen) closeCart();
+          else onClose();
         }}
         className={clsx(
           'akilio-panel',
@@ -217,9 +262,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 )}
                 {cart ? (
                   <button
+                    ref={cartButtonRef}
                     type='button'
                     className='akilio-header-cart'
-                    onClick={() => setCartOpen(true)}
+                    aria-expanded={cartOpen}
+                    onClick={() => setCartOpen((current) => !current)}
                     title={copy.cart}
                     aria-label={`${copy.cart}: ${cartItemCount}`}
                   >
@@ -275,7 +322,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             loading={cartLoading}
             copy={copy}
             locale={locale}
-            onClose={() => setCartOpen(false)}
+            onClose={closeCart}
             onRefresh={onRefreshCart}
             onAction={onCartAction}
           />
@@ -290,8 +337,10 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               follow.current =
                 node.scrollHeight - node.scrollTop - node.clientHeight < 80;
           }}
-          aria-live='polite'
-          aria-relevant='additions'
+          role='log'
+          aria-live='off'
+          aria-label={copy.conversation}
+          tabIndex={0}
         >
           {props.renderHandoverRequest && !hasInlineHandoffOffer && (
             <div
@@ -364,6 +413,10 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           )}
         </div>
 
+        <div className='akilio-sr-only' role='status' aria-live='polite'>
+          {announcement}
+        </div>
+
         {(privacyNotice || requireConsent) && consentDecision === 'pending' && (
           <section className='akilio-privacy' aria-label={copy.privacyTitle}>
             <div>
@@ -386,14 +439,14 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               <button
                 type='button'
                 className='akilio-privacy-decline'
-                onClick={() => onConsentDecision('rejected')}
+                onClick={() => decideConsent('rejected')}
               >
                 {copy.privacyDecline}
               </button>
               <button
                 type='button'
                 className='akilio-privacy-accept'
-                onClick={() => onConsentDecision('accepted')}
+                onClick={() => decideConsent('accepted')}
               >
                 {copy.privacyAcceptAction}
               </button>

@@ -3,6 +3,11 @@ import type { AkilioLanguagePack } from '../types';
 export const en = {
   direction: 'ltr',
   messages: {
+    you: 'You',
+    conversation: 'Conversation',
+    suggestedQuestions: 'Suggested questions',
+    suggestedActions: 'Suggested actions',
+    untitledSource: 'Untitled source',
     nativeReconnect: 'Reconnect',
     nativePushBlocked: 'Browser notifications blocked',
     nativePushBlockedHelp:

@@ -223,6 +223,7 @@ export const MessageBubble = memo(function MessageBubble({
 
   return (
     <div
+      data-akilio-message-id={message.id}
       className={clsx(
         'akilio-message-row',
         groupedWithPrevious && 'akilio-message-row--continuation',
@@ -236,6 +237,11 @@ export const MessageBubble = memo(function MessageBubble({
           message.error && 'akilio-bubble--error'
         )}
       >
+        {(isUser || message.error) && !groupedWithPrevious && (
+          <span className='akilio-sr-only'>
+            {isUser ? copy.you : copy.title}:{' '}
+          </span>
+        )}
         {!isUser && !message.error && !groupedWithPrevious && (
           <div className='akilio-bubble-meta'>
             {message.authorKind !== 'human' ? (
@@ -618,7 +624,8 @@ export const MessageBubble = memo(function MessageBubble({
         {!isUser && !message.error && message.suggestions?.length ? (
           <div
             className='akilio-response-suggestions'
-            aria-label='Suggested follow-up questions'
+            role='group'
+            aria-label={copy.suggestedQuestions}
           >
             {message.suggestions.map((suggestion) => (
               <button
@@ -643,7 +650,7 @@ export const MessageBubble = memo(function MessageBubble({
                   key={`${source.url || source.title}-${index}`}
                   className='akilio-source-card'
                 >
-                  <strong>{source.title || 'Untitled source'}</strong>
+                  <strong>{source.title || copy.untitledSource}</strong>
                   {typeof source.section_path === 'string' && (
                     <span>{source.section_path}</span>
                   )}

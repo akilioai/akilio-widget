@@ -941,6 +941,13 @@ export interface AkilioChatMessage {
 }
 
 export interface AkilioCopyOverrides {
+  /** Screen-reader author label for the customer's own messages. */
+  you?: string;
+  /** Screen-reader name of the message area. */
+  conversation?: string;
+  suggestedQuestions?: string;
+  suggestedActions?: string;
+  untitledSource?: string;
   nativeReconnect?: string;
   nativeRequest?: string;
   nativePushOn?: string;

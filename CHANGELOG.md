@@ -18,6 +18,17 @@ All notable changes to the Akilio widget are documented here.
 - Script-tag installations follow the workspace consent setting when
   `data-require-consent` is absent.
 
+### Accessibility
+
+- Opening the chat moves the focus into it, closing returns the focus, and a
+  chat that is open on page load no longer takes the focus from the page.
+- Escape closes a cart confirmation, then the cart, then the chat. The focus
+  stays in the cart after confirming, cancelling, or removing a line.
+- Screen readers announce each finished reply once and name the author of every
+  message. Suggestion groups and untitled sources are now translated.
+- Text is at least 12px, except the cart count, and shopping controls are larger.
+- The consent reminder and its review button are visible on phones.
+
 ### Fixed
 
 - Web addresses inside code samples are no longer rewritten.

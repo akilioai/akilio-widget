@@ -174,7 +174,11 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
   return (
     <form onSubmit={submit} className='akilio-composer'>
       {intentActions.length > 0 && (
-        <div className='akilio-intent-actions' aria-label='Suggested actions'>
+        <div
+          className='akilio-intent-actions'
+          role='group'
+          aria-label={copy.suggestedActions}
+        >
           {intentActions.map((action) => (
             <button
               key={action.intent}
