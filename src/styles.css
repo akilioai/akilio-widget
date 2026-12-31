@@ -81,9 +81,9 @@
   background: linear-gradient(
     135deg,
     var(--akilio-primary),
-    color-mix(in srgb, var(--akilio-primary) 80%, transparent)
+    var(--akilio-bubble-end, var(--akilio-primary))
   );
-  color: #fff !important;
+  color: var(--akilio-primary-foreground, #fff) !important;
   padding: 11px 16px 11px 12px;
   cursor: pointer;
   box-shadow:
@@ -681,7 +681,7 @@
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 22%, #d4d4d8);
   border-radius: 999px;
   background: color-mix(in srgb, var(--akilio-primary) 8%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 
 .akilio-stream-activity-content {
@@ -749,9 +749,9 @@
   background: linear-gradient(
     135deg,
     var(--akilio-primary),
-    color-mix(in srgb, var(--akilio-primary) 80%, transparent)
+    var(--akilio-bubble-end, var(--akilio-primary))
   );
-  color: #fff;
+  color: var(--akilio-primary-foreground, #fff);
 }
 
 .akilio-bubble--error {
@@ -765,7 +765,7 @@
   align-items: center;
   gap: 5px;
   margin-bottom: 8px;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-size: 10px;
   font-weight: 850;
   letter-spacing: 0.15em;
@@ -782,7 +782,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--akilio-primary) 11%, transparent);
   padding: 2px 7px;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   letter-spacing: 0;
   text-transform: none;
 }
@@ -816,7 +816,7 @@
   margin-top: 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--akilio-primary) 11%, transparent);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   padding: 4px 8px;
   font-size: 11px;
   font-weight: 700;
@@ -1134,7 +1134,7 @@
 }
 
 .akilio-answer a {
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -1239,7 +1239,7 @@
 
 .akilio-source-card a {
   overflow: hidden;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1272,7 +1272,7 @@
 .akilio-feedback button:hover,
 .akilio-feedback .akilio-feedback-active {
   border-color: color-mix(in srgb, var(--akilio-primary) 35%, #d4d4d8);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 
 .akilio-feedback button:disabled {
@@ -1282,7 +1282,7 @@
 
 .akilio-feedback .akilio-feedback-pending {
   border-color: color-mix(in srgb, var(--akilio-primary) 35%, #d4d4d8);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   opacity: 1;
 }
 
@@ -1431,7 +1431,7 @@
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 28%, #d4d4d8);
   border-radius: 999px;
   background: color-mix(in srgb, var(--akilio-primary) 7%, #fff);
-  color: color-mix(in srgb, var(--akilio-primary) 82%, #18181b);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   cursor: pointer;
   padding: 7px 11px;
   font: inherit;
@@ -1541,7 +1541,7 @@
 }
 
 .akilio-composer textarea::placeholder {
-  color: #a1a1aa;
+  color: #71717a;
 }
 
 .akilio-composer-submit {
@@ -1554,7 +1554,7 @@
   border: 0;
   border-radius: 999px;
   background: var(--akilio-primary);
-  color: #fff !important;
+  color: var(--akilio-primary-foreground, #fff) !important;
   cursor: pointer;
   padding: 0;
   transition:
@@ -1604,6 +1604,7 @@
 }
 
 .akilio-powered-by a {
+  color: var(--akilio-primary-text, var(--akilio-primary));
   text-decoration: none;
   font-weight: 700;
 }
@@ -1650,7 +1651,7 @@
   place-items: center;
   border-radius: 999px;
   background: color-mix(in srgb, var(--akilio-primary) 11%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 
 .akilio-coachmark-icon svg {
@@ -1887,7 +1888,7 @@
   color: #71717a;
 }
 .akilio-privacy a {
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-weight: 700;
 }
 .akilio-privacy label {
@@ -1975,7 +1976,7 @@
   background: linear-gradient(
     135deg,
     var(--akilio-primary),
-    var(--akilio-accent)
+    var(--akilio-bubble-end, var(--akilio-primary))
   );
   color: var(--akilio-primary-foreground);
 }
@@ -2033,7 +2034,7 @@
     background: linear-gradient(
       135deg,
       var(--akilio-primary),
-      var(--akilio-accent)
+      var(--akilio-bubble-end, var(--akilio-primary))
     );
     color: var(--akilio-primary-foreground);
   }
@@ -2222,12 +2223,12 @@
 .akilio-privacy-accept {
   border-color: var(--akilio-primary) !important;
   background: var(--akilio-primary);
-  color: #fff;
+  color: var(--akilio-primary-foreground, #fff);
 }
 .akilio-privacy-review {
   border: 0;
   background: transparent;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -2306,7 +2307,7 @@
   place-items: center;
   border-radius: 8px;
   background: color-mix(in srgb, var(--akilio-primary) 12%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 .akilio-contact-option-icon svg {
   width: 15px;
@@ -2345,11 +2346,11 @@
   border-color: color-mix(in srgb, var(--akilio-primary) 40%, #e2e8f0);
   box-shadow: 0 5px 14px
     color-mix(in srgb, var(--akilio-primary) 13%, transparent);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   transform: translateY(-1px);
 }
 .akilio-contact-options a:hover .akilio-contact-option-arrow {
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   transform: translateX(2px);
 }
 .akilio-contact-start,
@@ -2680,7 +2681,7 @@
   place-items: center;
   border-radius: 9px;
   background: color-mix(in srgb, var(--akilio-primary) 12%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 .akilio-commerce-icon svg {
   width: 15px;
@@ -2828,7 +2829,7 @@
   place-items: center;
   border-radius: 9px;
   background: color-mix(in srgb, var(--akilio-primary) 12%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 .akilio-cart-panel-icon svg {
   width: 16px;
@@ -2852,7 +2853,7 @@
 }
 .akilio-cart-refresh {
   padding: 4px 6px;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-size: 10px;
   font-weight: 700;
 }
@@ -2900,7 +2901,7 @@
   overflow: hidden;
   border-radius: 8px;
   background: #f1f5f9;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-size: 12px;
   font-weight: 800;
 }
@@ -2971,7 +2972,7 @@
   height: 20px;
   border: 0;
   background: transparent;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   cursor: pointer;
   font: inherit;
 }
@@ -2987,7 +2988,7 @@
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 27%, #cbd5e1);
   border-radius: 7px;
   background: transparent;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   padding: 2px 6px;
   font-size: 9px !important;
   font-weight: 750;
@@ -2996,7 +2997,7 @@
 }
 .akilio-cart-line-action:hover {
   background: color-mix(in srgb, var(--akilio-primary) 8%, transparent);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 .akilio-cart-line-action--remove {
   box-sizing: border-box;
@@ -3068,7 +3069,7 @@
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 28%, #cbd5e1);
   border-radius: 13px;
   background: linear-gradient(145deg, #fff, #f8fafc);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   padding: 8px 9px;
   box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
   cursor: pointer;
@@ -3096,7 +3097,7 @@
   place-items: center;
   border-radius: 10px;
   background: color-mix(in srgb, var(--akilio-primary) 11%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 .akilio-commerce-action-icon svg,
 .akilio-commerce-confirmation-icon svg {
@@ -3189,7 +3190,7 @@
   display: grid;
   place-items: center;
   background: color-mix(in srgb, var(--akilio-primary) 12%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 .akilio-commerce-confirmation-product > span {
   display: grid;
@@ -3362,7 +3363,7 @@
   height: 100%;
   display: grid;
   place-items: center;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-size: 30px;
   font-weight: 800;
   background: linear-gradient(
@@ -3511,7 +3512,7 @@
 }
 
 .akilio-product-description a {
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   font-weight: 650;
 }
 
@@ -3567,7 +3568,7 @@
 .akilio-product-variant-option--selected {
   border-color: var(--akilio-primary);
   background: color-mix(in srgb, var(--akilio-primary) 10%, #fff);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 
 .akilio-product-variant-option:focus-visible,
@@ -3817,7 +3818,7 @@
   border: 1px solid color-mix(in srgb, var(--akilio-primary) 26%, #d4d4d8);
   border-radius: 15px;
   background: color-mix(in srgb, var(--akilio-primary) 7%, #ffffff);
-  color: color-mix(in srgb, var(--akilio-primary) 72%, #18181b);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   cursor: pointer;
   padding: 8px 11px;
   text-align: left;
@@ -4163,7 +4164,7 @@
   height: 36px;
   flex-shrink: 0;
   border-radius: 11px;
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
   background: color-mix(in srgb, var(--akilio-primary) 12%, transparent);
 }
 .akilio-identity-card h3 {
@@ -4454,7 +4455,7 @@
   place-items: center;
   border-radius: 9px;
   background: color-mix(in srgb, var(--akilio-primary) 12%, transparent);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 
 .akilio-native-contact-icon svg,
@@ -4536,7 +4537,7 @@
 
 .akilio-native-push button[data-push-state='subscribed'] {
   background: color-mix(in srgb, var(--akilio-primary) 12%, transparent);
-  color: var(--akilio-primary);
+  color: var(--akilio-primary-text, var(--akilio-primary));
 }
 
 .akilio-native-push button:disabled {
@@ -4565,4 +4566,73 @@
   font-size: 12px;
   line-height: 1.4;
   white-space: normal;
+}
+
+/* The shared button reset inherits text color, which hides labels placed on the
+   brand color. Keep every filled control on its readable foreground. */
+.akilio-root
+  :is(
+    .akilio-contextual-submit,
+    .akilio-clarification-card > button,
+    .akilio-clarification-options button,
+    .akilio-human-confirmation-confirm,
+    .akilio-coachmark-action,
+    .akilio-privacy-accept,
+    .akilio-cart-checkout,
+    .akilio-cart-line-confirmation button:first-child,
+    .akilio-commerce-action--add_to_cart,
+    .akilio-commerce-confirm,
+    .akilio-product-action,
+    .akilio-identity-primary,
+    .akilio-native-contact-submit
+  ) {
+  color: var(--akilio-primary-foreground, #fff);
+}
+.akilio-root[data-akilio-color-mode]
+  .akilio-message-group.akilio-bubble--user
+  .akilio-message-time {
+  color: inherit;
+  opacity: 1;
+}
+.akilio-root[data-akilio-color-mode='dark'] .akilio-sources summary {
+  color: #d4d4d8;
+}
+
+/* Phones: keep the title readable and the close button always reachable. */
+@media (max-width: 480px) {
+  .akilio-header-topline {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .akilio-panel:not(.akilio-panel--inline) .akilio-header-title {
+    padding-inline-end: 44px;
+  }
+  .akilio-header-title {
+    flex: 1 1 100%;
+  }
+  .akilio-header-actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    margin-inline-start: -14px;
+  }
+  .akilio-header-actions .akilio-header-close {
+    position: absolute;
+    top: max(4px, env(safe-area-inset-top));
+    inset-inline-end: 6px;
+  }
+  .akilio-header-cart span {
+    top: 6px;
+    right: 5px;
+  }
+}
+
+/* Short windows, such as a phone held sideways: use the whole height so the
+   header never leaves the screen. */
+@media (max-height: 560px) {
+  .akilio-root[data-akilio-mode='floating'] .akilio-panel {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    height: auto;
+    min-height: 0;
+  }
 }

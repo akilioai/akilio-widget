@@ -3,14 +3,40 @@ import ReactMarkdown from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import remarkGfm from 'remark-gfm';
 
-function formatRawLinks(value: string): string {
-  const urlRegex =
-    /(?<!]\(|]\(<|href=["']|src=["'])(https?:\/\/[^\s<>"')]+)(?![^[]*\]\))/g;
-  return value.replace(urlRegex, (url) => {
-    const cleanUrl = url.replace(/[.,;:!?]+$/g, '');
-    const trailing = url.slice(cleanUrl.length);
-    return `[${cleanUrl}](${cleanUrl})${trailing}`;
-  });
+interface HtmlNode {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HtmlNode[];
+}
+
+/**
+ * Answers can repeat text planted in indexed content, and loading an image
+ * contacts its server immediately. Show a link that customers can choose to
+ * open instead.
+ */
+function imagesToLinks() {
+  const visit = (node: HtmlNode, insideLink: boolean) => {
+    node.children = node.children?.map((child) => {
+      if (child.type !== 'element' || child.tagName !== 'img') {
+        visit(child, insideLink || child.tagName === 'a');
+        return child;
+      }
+      const source = String(child.properties?.src || '');
+      const label = String(child.properties?.alt || '') || source;
+      const text: HtmlNode = { type: 'text', value: label };
+      return insideLink || !/^https?:\/\//i.test(source)
+        ? text
+        : {
+            type: 'element',
+            tagName: 'a',
+            properties: { href: source },
+            children: [text],
+          };
+    });
+  };
+  return (tree: HtmlNode) => visit(tree, false);
 }
 
 /** * Keep source markers inline by converting: * [source 3] -> [3](#source-3) * You can later map this href to real source targets. */
@@ -20,11 +46,6 @@ function formatSourceRefs(value: string): string {
   });
 }
 
-function preprocessContent(content: string): string {
-  const withLinks = formatRawLinks(content);
-  return formatSourceRefs(withLinks);
-}
-
 export const MarkdownAnswer = memo(function MarkdownAnswer({
   content,
 }: {
@@ -32,10 +53,10 @@ export const MarkdownAnswer = memo(function MarkdownAnswer({
 }) {
   return (
     <ReactMarkdown
-      rehypePlugins={[rehypeHighlight]}
+      rehypePlugins={[imagesToLinks, rehypeHighlight]}
       remarkPlugins={[remarkGfm]}
     >
-      {preprocessContent(content)}
+      {formatSourceRefs(content)}
     </ReactMarkdown>
   );
 });

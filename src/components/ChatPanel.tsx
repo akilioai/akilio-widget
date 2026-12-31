@@ -250,6 +250,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 {!inline && (
                   <button
                     type='button'
+                    className='akilio-header-close'
                     onClick={onClose}
                     title={copy.close}
                     aria-label={copy.close}

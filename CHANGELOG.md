@@ -9,6 +9,24 @@ All notable changes to the Akilio widget are documented here.
 
 ## Unreleased
 
+### Security and privacy
+
+- Page addresses and referrers no longer include private query parameters,
+  logins, or token fragments. Only parameters that identify a page or product,
+  such as `p`, `page_id`, `product_id`, and `variant`, are sent.
+- Images in answers are shown as links instead of loading from other websites.
+- Script-tag installations follow the workspace consent setting when
+  `data-require-consent` is absent.
+
+### Fixed
+
+- Web addresses inside code samples are no longer rewritten.
+- Server error pages and technical messages are replaced by the localized error
+  message. Explanations written by the API are still shown.
+- The title and close button stay visible on narrow phones and in short windows.
+- Text, icons, and links stay readable with any hex or `rgb()` brand color. A
+  configured foreground or hover color is replaced when it is too hard to read.
+
 ### Added
 
 - Added the updated `AkilioCommercePublicResponse` presentation inside assistant

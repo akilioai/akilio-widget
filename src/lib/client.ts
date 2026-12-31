@@ -24,6 +24,7 @@ import type {
   IntegrationType,
 } from '../types';
 import { detectIntegration } from './detector';
+import { publicPageUrl } from './page-url';
 import {
   subscribeNativeConversation,
   type NativeHandoverContact,
@@ -53,6 +54,8 @@ export class AkilioHttpError extends Error {
   payload: unknown;
   retryAfterSeconds?: number;
   errorCode?: string;
+  /** Explanation written by the API, when it sent one. */
+  customerMessage?: string;
 
   constructor(
     message: string,
@@ -79,11 +82,20 @@ export class AkilioStreamError extends Error {
   constructor(
     public code: string,
     message: string,
-    public errorCode?: string
+    public errorCode?: string,
+    /** Explanation written by the API, when it sent one. */
+    public customerMessage?: string
   ) {
     super(message);
     this.name = 'AkilioStreamError';
   }
+}
+
+/** Technical failures return undefined so the widget shows its own wording. */
+export function customerErrorMessage(error: unknown): string | undefined {
+  return error instanceof AkilioHttpError || error instanceof AkilioStreamError
+    ? error.customerMessage
+    : undefined;
 }
 
 /** Retry only a rejected stale conversation, never ambiguous network/tool failures. */
@@ -134,23 +146,28 @@ function joinUrl(baseUrl: string, path: string): string {
 async function parseJsonResponse<T>(response: Response): Promise<T> {
   const text = await response.text();
   let payload: any = {};
+  let readable = true;
   try {
     payload = text ? JSON.parse(text) : {};
   } catch {
+    // Proxies and web servers answer with HTML pages that are not for customers.
+    readable = false;
     payload = { detail: text };
   }
   if (!response.ok) {
-    const message =
-      payload?.detail ||
-      payload?.error ||
-      payload?.message ||
-      `Request failed with status ${response.status}`;
-    throw new AkilioHttpError(
-      message,
+    const detail = readable
+      ? [payload?.detail, payload?.error, payload?.message].find(
+          (value) => typeof value === 'string' && value.trim()
+        )
+      : undefined;
+    const failure = new AkilioHttpError(
+      detail || `Request failed with status ${response.status}`,
       response.status,
       payload,
       response.status === 429 ? getRetryAfterSeconds(response) : undefined
     );
+    failure.customerMessage = detail;
+    throw failure;
   }
   return payload as T;
 }
@@ -673,7 +690,7 @@ export class AkilioClient {
           screen_width: window.innerWidth,
           viewport_width: window.innerWidth,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          referrer: document.referrer || undefined,
+          referrer: publicPageUrl(document.referrer) || undefined,
         },
       }),
     });
@@ -995,6 +1012,7 @@ export class AkilioClient {
       }
       if (!dataLines.length) return;
       let data: Record<string, unknown>;
+      let readable = true;
       try {
         const parsed = JSON.parse(dataLines.join('\n')) as unknown;
         data =
@@ -1002,6 +1020,7 @@ export class AkilioClient {
             ? (parsed as Record<string, unknown>)
             : { value: parsed };
       } catch {
+        readable = false;
         data = { detail: dataLines.join('\n') };
       }
       handlers.onEvent?.({ event: eventName, data });
@@ -1015,15 +1034,15 @@ export class AkilioClient {
       } else if (eventName === 'final') {
         finalPayload = data as unknown as AkilioChatResponse;
       } else if (eventName === 'error') {
+        const detail = [data.detail, data.error, data.message].find(
+          (value): value is string =>
+            typeof value === 'string' && Boolean(value.trim())
+        );
         throw new AkilioStreamError(
           String(data.code || 'stream_failed'),
-          String(
-            data.detail ||
-              data.error ||
-              data.message ||
-              'Streaming request failed'
-          ),
-          typeof data.error_code === 'string' ? data.error_code : undefined
+          detail || 'Streaming request failed',
+          typeof data.error_code === 'string' ? data.error_code : undefined,
+          readable ? detail : undefined
         );
       }
     };

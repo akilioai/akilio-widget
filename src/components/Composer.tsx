@@ -166,7 +166,7 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
         className='akilio-composer-submit'
         title={loading ? copy.loading : copy.submit}
       >
-        <SendIcon color={'#FFF'} />
+        <SendIcon />
       </button>
     </>
   );

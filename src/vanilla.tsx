@@ -198,7 +198,11 @@ export function parseScriptOptions(
       : undefined,
     privacyNotice: dataset.privacyNotice,
     privacyNoticeUrl: dataset.privacyNoticeUrl,
-    requireConsent: parseBoolean(dataset.requireConsent),
+    // Leave this unset so the workspace's own consent setting applies.
+    requireConsent:
+      dataset.requireConsent === undefined
+        ? undefined
+        : parseBoolean(dataset.requireConsent),
     consentNoticeVersion: dataset.consentNoticeVersion || 'v1',
     analyticsConsent: validAnalyticsConsent(dataset.analyticsConsent)
       ? dataset.analyticsConsent

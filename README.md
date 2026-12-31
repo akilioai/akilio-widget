@@ -137,7 +137,9 @@ reader approaches the end of the document:
 ```
 
 Submitting opens the main chat and sends the question through its normal
-authenticated streaming flow with the current page URL and title. The prompt
+authenticated streaming flow with the current page URL and title. Private query
+parameters are removed from page URLs first; only parameters that identify a page
+or product, such as `page_id`, `product_id`, and `variant`, are kept. The prompt
 does not steal focus, stays hidden while chat is open, supports Escape and a
 dismiss button, and does not appear before required privacy consent is granted.
 It uses an `IntersectionObserver` end marker with a scroll fallback.

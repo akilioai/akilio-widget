@@ -75,5 +75,13 @@
     "react-dom": {
       "optional": false
     }
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.0",
+    "undici": "^7.30.1"
+  },
+  "resolutions": {
+    "cross-spawn": "^7.1.0",
+    "undici": "^7.30.1"
   }
 }

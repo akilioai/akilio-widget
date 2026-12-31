@@ -47,7 +47,7 @@ export function ContextualPrompt({
           disabled={!question.trim()}
           aria-label={placeholder}
         >
-          <SendIcon color='#fff' />
+          <SendIcon />
         </button>
       </form>
       {dismissible && (

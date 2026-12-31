@@ -40,9 +40,12 @@ import { CartCapabilitiesContext } from './lib/cart-capabilities';
 import {
   AkilioClient,
   AkilioHttpError,
+  customerErrorMessage,
   recoverMissingConversation,
 } from './lib/client';
+import { readableColors } from './lib/colors';
 import { resolveCopy } from './lib/copy';
+import { publicPageUrl } from './lib/page-url';
 import { addToStorefrontCart } from './lib/storefront-cart';
 import { resolveLanguagePack } from './locales';
 import widgetCss from './styles.css?inline';
@@ -106,9 +109,9 @@ function getCurrentPageContext(
   const base = typeof input === 'function' ? input() : input || {};
   if (typeof window === 'undefined') return base;
   return {
-    url: base.url || window.location.href,
     title: base.title || document.title,
     ...base,
+    url: publicPageUrl(base.url || window.location.href),
   };
 }
 
@@ -124,7 +127,7 @@ function normalizeEntryContext(
   };
   const truncate = (value: string | undefined, limit: number) =>
     value?.trim().slice(0, limit) || undefined;
-  const pageUrl = source.page?.url || page.url;
+  const pageUrl = publicPageUrl(source.page?.url || page.url);
   const pageContext = pageUrl
     ? {
         url: pageUrl,
@@ -172,7 +175,7 @@ function analyticsEntryContext(context: AkilioEntryContext | undefined) {
     origin: context.origin,
     page: context.page
       ? {
-          url: context.page.url,
+          url: publicPageUrl(context.page.url),
           section: context.page.section?.id
             ? { id: context.page.section.id }
             : undefined,
@@ -185,21 +188,29 @@ function analyticsEntryContext(context: AkilioEntryContext | undefined) {
 }
 function resolveTheme(
   config?: AkilioProjectConfig | null,
-  override?: AkilioWidgetProps['theme']
+  override?: AkilioWidgetProps['theme'],
+  colorMode: 'light' | 'dark' = 'light'
 ): Record<string, string> {
   const theme = { ...(config?.theme_config || {}), ...(override || {}) };
   const brand = config?.business_profile?.brand;
+  const primary = String(
+    override?.primary_color || brand?.primary_color || '#0F766E'
+  );
+  const hover = String(theme.primary_dark_color || '#115E59');
+  const foreground = String(theme.primary_foreground_color || '#ffffff');
+  const accent = String(
+    override?.accent_color || brand?.secondary_color || '#2563eb'
+  );
+  const readable = readableColors({ primary, hover, foreground, accent });
   return {
-    '--akilio-primary': String(
-      override?.primary_color || brand?.primary_color || '#0F766E'
-    ),
-    '--akilio-primary-hover': String(theme.primary_dark_color || '#115E59'),
-    '--akilio-primary-foreground': String(
-      theme.primary_foreground_color || '#ffffff'
-    ),
-    '--akilio-accent': String(
-      override?.accent_color || brand?.secondary_color || '#2563eb'
-    ),
+    '--akilio-primary': primary,
+    '--akilio-primary-hover': readable?.hover || hover,
+    '--akilio-primary-foreground': readable?.foreground || foreground,
+    '--akilio-primary-text':
+      (colorMode === 'dark' ? readable?.textOnDark : readable?.textOnLight) ||
+      primary,
+    '--akilio-bubble-end': readable?.bubbleEnd || primary,
+    '--akilio-accent': accent,
     '--akilio-radius': String(theme.radius || '22px'),
     '--akilio-panel-width': `${Number(theme.panel_width || 440)}px`,
     '--akilio-z-index': String(Number(theme.z_index || 2147483647)),
@@ -841,8 +852,8 @@ function AkilioWidgetContent({
     ]
   );
   const styleVars = useMemo(
-    () => resolveTheme(projectConfig, theme),
-    [projectConfig, theme]
+    () => resolveTheme(projectConfig, theme, effectiveColorMode),
+    [projectConfig, theme, effectiveColorMode]
   );
   const effectiveRequireConsent =
     requireConsent ?? projectConfig?.require_consent ?? false;
@@ -1590,7 +1601,7 @@ function AkilioWidgetContent({
             ? copy.rateLimited.replace('{seconds}', String(retryAfter))
             : native.isHuman
               ? copy.nativeFailed
-              : err.message || copy.requestFailed,
+              : customerErrorMessage(error) || copy.requestFailed,
           createdAt: nowIso(),
           error: true,
           nativeSendFailure: native.isHuman,
@@ -2553,7 +2564,7 @@ function AkilioWidgetContent({
             copy={{
               ...copy,
               description: configError
-                ? `${copy.description} ${copy.configFailed}: ${configError}`
+                ? `${copy.description} ${copy.configFailed}`
                 : copy.description,
             }}
             pushControl={
