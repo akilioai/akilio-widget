@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { AkilioResolvedCopy } from '../lib/copy';
 import type {
   AkilioAgentTool,
@@ -19,12 +19,18 @@ import type {
 import { BrandLogo } from './BrandLogo';
 import { ContactActions } from './ContactActions';
 import { RecapIcon, ThumbsDownIcon, ThumbsUpIcon, UserIcon } from './Icons';
-import { MarkdownAnswer } from './MarkdownAnswer';
+import { type AnswerCitations, MarkdownAnswer } from './MarkdownAnswer';
 import { ProductCards } from './ProductCards';
 
 function normalizeSources(sources?: AkilioSource[]): AkilioSource[] {
   return Array.isArray(sources)
-    ? sources.filter((source) => source?.title || source?.url)
+    ? sources
+        // Only cited sources are sent, so the position is not the number.
+        .map((source, position) => ({
+          ...source,
+          index: source?.index ?? position + 1,
+        }))
+        .filter((source) => source.title || source.url)
     : [];
 }
 
@@ -113,7 +119,37 @@ export const MessageBubble = memo(function MessageBubble({
     'pending' | 'sending' | 'done' | 'dismissed'
   >('pending');
   const [externalError, setExternalError] = useState(false);
-  const sources = normalizeSources(message.sources);
+  const sources = useMemo(
+    () => normalizeSources(message.sources),
+    [message.sources]
+  );
+  const citations = useMemo<AnswerCitations>(
+    () =>
+      new Map(
+        sources.map((source, position) => [
+          source.index as number,
+          {
+            position: position + 1,
+            label: `${copy.sources} ${position + 1}: ${source.title || copy.untitledSource}`,
+          },
+        ])
+      ),
+    [copy, sources]
+  );
+  const sourcesRef = useRef<HTMLDetailsElement | null>(null);
+  const showSource = (target: EventTarget) => {
+    const position = (target as HTMLElement).closest<HTMLElement>(
+      'button[data-source]'
+    )?.dataset.source;
+    const details = sourcesRef.current;
+    if (!position || !details) return;
+    details.open = true;
+    const card = details.querySelectorAll<HTMLElement>('.akilio-source-card')[
+      Number(position) - 1
+    ];
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView?.({ block: 'nearest' });
+  };
   const [confirmingHumanRequest, setConfirmingHumanRequest] = useState(false);
   const [humanRequestError, setHumanRequestError] = useState<string | null>(
     null
@@ -486,11 +522,14 @@ export const MessageBubble = memo(function MessageBubble({
           </section>
         )}
 
-        <div className={clsx('akilio-answer', isUser && 'akilio-answer--user')}>
+        <div
+          className={clsx('akilio-answer', isUser && 'akilio-answer--user')}
+          onClick={(event) => showSource(event.target)}
+        >
           {isUser || message.authorKind === 'human' ? (
             <p style={{ whiteSpace: 'pre-wrap' }}>{message.content}</p>
           ) : (
-            <MarkdownAnswer content={message.content} />
+            <MarkdownAnswer content={message.content} citations={citations} />
           )}
         </div>
 
@@ -640,7 +679,7 @@ export const MessageBubble = memo(function MessageBubble({
         ) : null}
 
         {!isUser && sources.length > 0 && (
-          <details className='akilio-sources'>
+          <details ref={sourcesRef} className='akilio-sources'>
             <summary>
               {copy.sources} · {sources.length}
             </summary>
@@ -649,8 +688,11 @@ export const MessageBubble = memo(function MessageBubble({
                 <div
                   key={`${source.url || source.title}-${index}`}
                   className='akilio-source-card'
+                  tabIndex={-1}
                 >
-                  <strong>{source.title || copy.untitledSource}</strong>
+                  <strong>
+                    {index + 1}. {source.title || copy.untitledSource}
+                  </strong>
                   {typeof source.section_path === 'string' && (
                     <span>{source.section_path}</span>
                   )}

@@ -43,10 +43,14 @@ export function useAnswerAnnouncement(
       replies
         .map((message) => {
           // Rendered text has no Markdown symbols to read aloud.
-          const text =
-            rows
-              .find((row) => row.dataset.akilioMessageId === message.id)
-              ?.querySelector('.akilio-answer')?.textContent || message.content;
+          const answer = rows
+            .find((row) => row.dataset.akilioMessageId === message.id)
+            ?.querySelector('.akilio-answer')
+            ?.cloneNode(true) as HTMLElement | undefined;
+          answer
+            ?.querySelectorAll('.source-ref')
+            .forEach((reference) => reference.remove());
+          const text = answer?.textContent || message.content;
           const products = message.commerce?.products.length;
           return [
             `${

@@ -6,6 +6,15 @@ export const en = {
     you: 'You',
     conversation: 'Conversation',
     suggestedQuestions: 'Suggested questions',
+    clearHistoryTitle: 'Clear this chat?',
+    clearHistoryDescription:
+      'The messages will be removed from this device. The team may keep a copy.',
+    clearHistoryConfirm: 'Clear chat',
+    forgetIdentityTitle: 'Forget your identity?',
+    forgetIdentityDescription:
+      'This also clears the chat from this device. You will need to verify your identity again.',
+    forgetIdentityConfirm: 'Forget me',
+    clearHistoryCancel: 'Cancel',
     suggestedActions: 'Suggested actions',
     untitledSource: 'Untitled source',
     nativeReconnect: 'Reconnect',

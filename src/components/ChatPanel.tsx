@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import {
   forwardRef,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
@@ -129,10 +130,42 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
 
     // The consent buttons disappear once used, which would lose the focus.
     const consentAnsweredRef = useRef(false);
+    const waitingQuestionRef = useRef<{
+      text: string;
+      followUp: boolean;
+    } | null>(null);
+    const privacyRef = useRef<HTMLElement | null>(null);
     const decideConsent = (decision: 'accepted' | 'rejected') => {
       consentAnsweredRef.current = true;
       onConsentDecision(decision);
     };
+    const ask = (text: string, followUp: boolean) => {
+      if (followUp) onSuggestion(text);
+      else void onSubmit(text).catch(() => undefined);
+    };
+    // A suggested question waits for the answer to the consent request.
+    const askWithConsent = (text: string, followUp = false) => {
+      if (!requireConsent || consentGranted) return ask(text, followUp);
+      waitingQuestionRef.current = { text, followUp };
+      if (consentDecision !== 'pending') onConsentDecision('pending');
+      window.setTimeout(() => privacyRef.current?.focus(), 0);
+    };
+    // Messages are memoized, so keep one stable callback for them.
+    const askWithConsentRef = useRef(askWithConsent);
+    useLayoutEffect(() => {
+      askWithConsentRef.current = askWithConsent;
+    });
+    const askFollowUp = useCallback(
+      (text: string) => askWithConsentRef.current(text, true),
+      []
+    );
+    useEffect(() => {
+      if (consentDecision === 'pending') return;
+      const waiting = waitingQuestionRef.current;
+      waitingQuestionRef.current = null;
+      if (waiting && consentDecision === 'accepted')
+        ask(waiting.text, waiting.followUp);
+    }, [consentDecision]);
     useEffect(() => {
       if (!consentAnsweredRef.current || consentDecision === 'pending') return;
       consentAnsweredRef.current = false;
@@ -141,6 +174,27 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
       if (consentDecision === 'accepted' && !touch) composerRef.current?.focus();
       else panelRef.current?.focus({ preventScroll: true });
     }, [consentDecision]);
+    const [clearing, setClearing] = useState<'chat' | 'identity' | null>(null);
+    const clearTriggerRef = useRef<HTMLElement | null>(null);
+    const clearCancelRef = useRef<HTMLButtonElement | null>(null);
+    useEffect(() => {
+      if (clearing) clearCancelRef.current?.focus({ preventScroll: true });
+    }, [clearing]);
+    const requestClear = (kind: 'chat' | 'identity', trigger: HTMLElement) => {
+      if (kind === 'chat' && !messages.length) return onClear();
+      clearTriggerRef.current = trigger;
+      setClearing(kind);
+    };
+    const cancelClear = () => {
+      setClearing(null);
+      clearTriggerRef.current?.focus({ preventScroll: true });
+    };
+    const confirmClear = () => {
+      if (clearing === 'identity') props.onForgetIdentity?.();
+      else onClear();
+      setClearing(null);
+      panelRef.current?.focus({ preventScroll: true });
+    };
     const [supportContactTarget, setSupportContactTarget] =
       useState<HTMLDivElement | null>(null);
     const hasInlineHandoffOffer = Boolean(latestHandoffOffer(messages));
@@ -167,18 +221,32 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
     );
 
     const announcement = useAnswerAnnouncement(messages, scrollRef, copy);
-    const previousThread = useRef({ first: '', last: '', height: 0 });
+    const previousThread = useRef({
+      first: '',
+      last: '',
+      question: '',
+      height: 0,
+    });
     const follow = useRef(true);
     useLayoutEffect(() => {
       const node = scrollRef.current;
       if (!node) return;
       const first = messages[0]?.id || '',
         last = messages[messages.length - 1]?.id || '';
+      const question =
+        messages.filter((message) => message.role === 'user').pop()?.id || '';
       const previous = previousThread.current;
+      // Customers expect to see what they just sent and its answer.
+      if (question && question !== previous.question) follow.current = true;
       if (previous.last === last && previous.first && previous.first !== first)
         node.scrollTop += node.scrollHeight - previous.height;
       else if (open && follow.current) node.scrollTop = node.scrollHeight;
-      previousThread.current = { first, last, height: node.scrollHeight };
+      previousThread.current = {
+        first,
+        last,
+        question,
+        height: node.scrollHeight,
+      };
     }, [messages, open, streamingMessage?.content, loading]);
 
     return (
@@ -192,11 +260,12 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
             event.key !== 'Escape' ||
             event.defaultPrevented ||
             event.nativeEvent.isComposing ||
-            (inline && !cartOpen)
+            (inline && !cartOpen && !clearing)
           )
             return;
           event.stopPropagation();
-          if (cartOpen) closeCart();
+          if (clearing) cancelClear();
+          else if (cartOpen) closeCart();
           else onClose();
         }}
         className={clsx(
@@ -276,7 +345,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 ) : null}
                 <button
                   type='button'
-                  onClick={onClear}
+                  onClick={(event) =>
+                    requestClear('chat', event.currentTarget)
+                  }
                   disabled={loading}
                   title={copy.clearHistory}
                   aria-label={copy.clearHistory}
@@ -286,7 +357,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
                 {props.onForgetIdentity && (
                   <button
                     type='button'
-                    onClick={props.onForgetIdentity}
+                    onClick={(event) =>
+                      requestClear('identity', event.currentTarget)
+                    }
                     disabled={loading}
                     title={copy.forgetIdentity}
                     aria-label={copy.forgetIdentity}
@@ -315,6 +388,47 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           </div>
         </header>
 
+        {clearing && (
+          <section
+            className='akilio-privacy akilio-clear-confirmation'
+            role='alertdialog'
+            aria-labelledby={`${panelId}-clear-title`}
+            aria-describedby={`${panelId}-clear-description`}
+          >
+            <div>
+              <strong id={`${panelId}-clear-title`}>
+                {clearing === 'identity'
+                  ? copy.forgetIdentityTitle
+                  : copy.clearHistoryTitle}
+              </strong>
+              <p id={`${panelId}-clear-description`}>
+                {clearing === 'identity'
+                  ? copy.forgetIdentityDescription
+                  : copy.clearHistoryDescription}
+              </p>
+            </div>
+            <div className='akilio-privacy-actions'>
+              <button
+                ref={clearCancelRef}
+                type='button'
+                className='akilio-privacy-decline'
+                onClick={cancelClear}
+              >
+                {copy.clearHistoryCancel}
+              </button>
+              <button
+                type='button'
+                className='akilio-clear-confirm'
+                disabled={loading}
+                onClick={confirmClear}
+              >
+                {clearing === 'identity'
+                  ? copy.forgetIdentityConfirm
+                  : copy.clearHistoryConfirm}
+              </button>
+            </div>
+          </section>
+        )}
         {props.handoverPanel}
         {cartOpen ? (
           <CartPanel
@@ -351,7 +465,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           {messages.length === 0 && !loading ? (
             <EmptyState
               copy={copy}
-              onSuggestion={onSubmit}
+              onSuggestion={(text) => askWithConsent(text)}
               widgetAvailable={widgetAvailable}
               showBranding={showBranding}
               primaryColor={primaryColor}
@@ -371,7 +485,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onFeedback={onFeedback}
               onProductClick={onProductClick}
               onCommerceAction={onCommerceAction}
-              onSuggestion={onSuggestion}
+              onSuggestion={askFollowUp}
               onProactiveAction={onProactiveAction}
               primaryColor={primaryColor}
               feedbackPending={feedbackPending}
@@ -392,7 +506,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
               onFeedback={onFeedback}
               onProductClick={onProductClick}
               onCommerceAction={onCommerceAction}
-              onSuggestion={onSuggestion}
+              onSuggestion={askFollowUp}
               onProactiveAction={onProactiveAction}
               primaryColor={primaryColor}
               feedbackPending={feedbackPending[streamingMessage.id]}
@@ -418,7 +532,12 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
         </div>
 
         {(privacyNotice || requireConsent) && consentDecision === 'pending' && (
-          <section className='akilio-privacy' aria-label={copy.privacyTitle}>
+          <section
+            ref={privacyRef}
+            tabIndex={-1}
+            className='akilio-privacy'
+            aria-label={copy.privacyTitle}
+          >
             <div>
               <strong>{copy.privacyTitle}</strong>
               <p>

@@ -29,8 +29,18 @@ All notable changes to the Akilio widget are documented here.
 - Text is at least 12px, except the cart count, and shopping controls are larger.
 - The consent reminder and its review button are visible on phones.
 
+### Changed
+
+- Clearing the chat and forgetting the identity ask for confirmation first.
+- Links in answers open in a new tab, so the chat stays open.
+- `[source N]` markers are buttons that open the matching source. They are
+  numbered like the visible source list; markers without a source are removed.
+
 ### Fixed
 
+- Suggested questions chosen before consent are sent once consent is given.
+- Sending a message scrolls the conversation back to the latest message.
+- Wide tables in answers scroll instead of squeezing their columns.
 - Web addresses inside code samples are no longer rewritten.
 - Server error pages and technical messages are replaced by the localized error
   message. Explanations written by the API are still shown.

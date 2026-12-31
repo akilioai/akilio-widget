@@ -860,6 +860,8 @@ Managed installations: omit host text/theme and presentation props to follow pub
 
 ### Clearing chat history
 
+The chat asks customers to confirm both actions below; the `reset()` and `forgetIdentity()` methods act immediately.
+
 **Clear chat history** (or `reset()`) starts a new conversation and carries over current verification for the same widget visitor until its original expiry. **Forget my identity** (or `forgetIdentity()`) also clears the browser’s anonymous widget credentials and leaves the new conversation unverified. Host-managed sign-in must be cleared by the host application.
 
 ## Native handover transport

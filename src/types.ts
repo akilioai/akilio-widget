@@ -267,6 +267,8 @@ export interface AkilioTextSelectionPromptProps {
 }
 
 export interface AkilioSource {
+  /** Number used by `[source N]` markers in the answer. */
+  index?: number;
   title?: string | null;
   url?: string | null;
   section_path?: unknown;
@@ -946,6 +948,13 @@ export interface AkilioCopyOverrides {
   /** Screen-reader name of the message area. */
   conversation?: string;
   suggestedQuestions?: string;
+  clearHistoryTitle?: string;
+  clearHistoryDescription?: string;
+  clearHistoryConfirm?: string;
+  forgetIdentityTitle?: string;
+  forgetIdentityDescription?: string;
+  forgetIdentityConfirm?: string;
+  clearHistoryCancel?: string;
   suggestedActions?: string;
   untitledSource?: string;
   nativeReconnect?: string;

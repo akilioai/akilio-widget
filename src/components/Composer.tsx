@@ -231,6 +231,8 @@ const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
           {copy.poweredBy}{' '}
           <a
             href={`https://akilio-ai.com?utm_medium=akilio_widget&utm_source=${slug}`}
+            target='_blank'
+            rel='noopener'
           >
             Akilio
           </a>

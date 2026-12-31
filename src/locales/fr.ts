@@ -6,6 +6,15 @@ export const fr = {
     you: 'Vous',
     conversation: 'Conversation',
     suggestedQuestions: 'Questions suggérées',
+    clearHistoryTitle: 'Effacer cette discussion ?',
+    clearHistoryDescription:
+      'Les messages seront supprimés de cet appareil. L’équipe peut en conserver une copie.',
+    clearHistoryConfirm: 'Effacer',
+    forgetIdentityTitle: 'Oublier votre identité ?',
+    forgetIdentityDescription:
+      'La discussion sera aussi effacée de cet appareil. Vous devrez vérifier à nouveau votre identité.',
+    forgetIdentityConfirm: 'Oublier',
+    clearHistoryCancel: 'Annuler',
     suggestedActions: 'Actions suggérées',
     untitledSource: 'Source sans titre',
     nativeReconnect: 'Reconnecter',
